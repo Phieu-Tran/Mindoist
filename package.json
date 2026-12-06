@@ -25,7 +25,8 @@
   },
   "pnpm": {
     "overrides": {
-      "shell-quote": "^1.11.0"
+      "shell-quote": "^1.11.0",
+      "cross-spawn@>=7.0.0 <7.1.0": "^7.1.2"
     },
     "onlyBuiltDependencies": [
       "esbuild",
