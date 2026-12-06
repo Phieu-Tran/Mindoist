@@ -270,10 +270,10 @@
     "dueTime": "Giờ hết hạn",
     "startDate": "Từ ngày",
     "completionTime": "Thời gian hoàn thành",
-    "dueDay": "Due day",
-    "timeline": "Timeline",
-    "deadline": "Deadline",
-    "deadlineTime": "Giờ Deadline",
+    "dueDay": "Ngày hạn",
+    "timeline": "Khoảng ngày",
+    "deadline": "Hạn chót",
+    "deadlineTime": "Giờ hạn",
     "plannedTime": "Khung giờ làm",
     "addPlannedTime": "Thêm khung giờ",
     "editPlannedTime": "Sửa {{range}}",
@@ -379,6 +379,7 @@
     "overdue": "Quá hạn {{duration}}",
     "minutes": "{{minutes}} phút",
     "hoursMinutes": "{{hours}} giờ {{minutes}} phút",
+    "days": "{{days}} ngày",
     "daysHours": "{{days}} ngày {{hours}} giờ"
   },
   "settings": {

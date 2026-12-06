@@ -146,7 +146,7 @@ export function TaskPlannedTimeEditor({ taskId, defaultDate, onChanged }: Props)
           return (
             <div
               key={block.id}
-              className="group flex min-h-9 items-center rounded-control bg-muted/65 text-xs"
+              className="group flex min-h-9 items-center rounded-control bg-muted/65 text-[12px]"
             >
               <button
                 type="button"
@@ -174,13 +174,13 @@ export function TaskPlannedTimeEditor({ taskId, defaultDate, onChanged }: Props)
           <button
             type="button"
             onClick={beginCreate}
-            className="flex min-h-9 items-center gap-1 rounded-control bg-muted/55 px-2 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-9 items-center gap-1 rounded-control bg-muted/55 px-2 text-[12px] text-muted-foreground transition-colors hover:bg-muted hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             {t('detail.addPlannedTime')}
           </button>
         )}
-        {loading && <span className="text-xs text-muted-foreground">{t('detail.plannedTimeLoading')}</span>}
+        {loading && <span className="text-[12px] text-muted-foreground">{t('detail.plannedTimeLoading')}</span>}
       </div>
 
       {editingId && (
@@ -191,7 +191,7 @@ export function TaskPlannedTimeEditor({ taskId, defaultDate, onChanged }: Props)
               type="date"
               value={draft.date}
               onChange={event => setDraft(current => ({ ...current, date: event.target.value }))}
-              className="min-h-9 min-w-0 rounded-control border border-input bg-background px-2 text-xs text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring"
+              className="min-h-9 min-w-0 rounded-control border border-input bg-background px-2 text-[12px] text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring"
             />
           </label>
           <label className="grid gap-1 text-[10px] font-medium text-muted-foreground">
@@ -200,7 +200,7 @@ export function TaskPlannedTimeEditor({ taskId, defaultDate, onChanged }: Props)
               type="time"
               value={draft.startTime}
               onChange={event => setDraft(current => ({ ...current, startTime: event.target.value }))}
-              className="min-h-9 w-[5.6rem] rounded-control border border-input bg-background px-2 text-xs tabular-nums text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring"
+              className="min-h-9 w-[5.6rem] rounded-control border border-input bg-background px-2 text-[12px] tabular-nums text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring"
             />
           </label>
           <label className="grid gap-1 text-[10px] font-medium text-muted-foreground">
@@ -209,7 +209,7 @@ export function TaskPlannedTimeEditor({ taskId, defaultDate, onChanged }: Props)
               type="time"
               value={draft.endTime}
               onChange={event => setDraft(current => ({ ...current, endTime: event.target.value }))}
-              className="min-h-9 w-[5.6rem] rounded-control border border-input bg-background px-2 text-xs tabular-nums text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring"
+              className="min-h-9 w-[5.6rem] rounded-control border border-input bg-background px-2 text-[12px] tabular-nums text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring"
             />
           </label>
           <div className="col-span-3 flex items-center justify-between gap-2">
@@ -230,7 +230,7 @@ export function TaskPlannedTimeEditor({ taskId, defaultDate, onChanged }: Props)
                 disabled={saving}
                 aria-label={t('detail.savePlannedTime')}
                 className={cn(
-                  'flex min-h-9 items-center gap-1 rounded-control bg-primary px-2.5 text-xs font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
+                  'flex min-h-9 items-center gap-1 rounded-control bg-primary px-2.5 text-[12px] font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
                 )}
               >
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />

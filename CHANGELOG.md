@@ -2,6 +2,16 @@
 
 Notable changes to Mindoist, grouped by date. This project doesn't cut versioned releases yet — entries are dated instead.
 
+## 2026-12-06 (interface)
+
+### Changed
+- Task rows are quieter. A late task says so once ("3 days overdue" instead of "Overdue · 3 days 11 hours overdue"), and drops the hours once it is a day or more late. When a task is due and which project it belongs to are plain text now; only tags, priority and repeat keep a filled pill. A task's colour is a slim bar at the left edge of its row instead of a tint across the whole row.
+- My Day: the page title comes first, then the countdown strip, the inbox note and the list. "Process inbox" is a plain text button rather than a filled one. On every task list the content stops at about 920 px wide instead of stretching across the window.
+- Task panel: the property row (project, tags, priority, colour, estimate, repeat) uses 12 px text in slightly taller controls (it was 10.5 px), and a chosen colour shows as its dot alone. Sub-tasks, the checklist and reminders show only their "add" line while they are empty; the titled card comes back once there is something in it.
+- Vietnamese: the last English labels in the task panel are translated (Due day → Ngày hạn, Timeline → Khoảng ngày, Deadline → Hạn chót, Giờ Deadline → Giờ hạn).
+
+### Validation
+- Unit tests updated for the colour bar and a new one for the single overdue label. Checked by eye in both UI kits on a local build with sample data (My Day, and the task panel with and without colour, tag and priority).
 ## 2026-12-06
 
 ### Changed

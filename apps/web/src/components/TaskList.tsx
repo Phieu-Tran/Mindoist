@@ -172,7 +172,14 @@ function TaskMeta({
   const due = getDueMeta(task, t, i18n.language);
   const countdownDate = task.deadline?.date ?? null;
   const countdownTime = task.deadline?.time ?? null;
-  const countdown = useCountdownLabel(countdownDate, countdownTime, task.completedAt);
+  const countdown = useCountdownLabel(countdownDate, countdownTime, task.completedAt, { coarseOverdue: true });
+  // "Overdue · 3 days overdue" said the same thing twice, on every late row.
+  // Once the countdown itself reads overdue, the generic word is dropped; a
+  // date range ("31/08 → 08/10") still carries information and stays.
+  const dueLabelIsRedundant = Boolean(
+    due && countdown?.urgency === 'overdue'
+    && due.label === t('meta.dueOverdue'),
+  );
   const priorityLabel = getPriorityLabel(task.priority);
   const priorityChipClass = getPriorityChipClass(task.priority);
   const project = task.projectId ? projectMap.get(task.projectId) : null;
@@ -189,15 +196,17 @@ function TaskMeta({
         // (e.g. "Today 14:00 · Due in 3h") instead of two separate badges —
         // testids on the inner spans stay distinct so both pieces remain
         // independently assertable.
-        <span className={cn('chip shrink-0', getDueChipClass(due.className))}>
+        <span className={cn('chip chip-plain shrink-0', getDueChipClass(due.className))}>
           <CalendarDays className="h-3 w-3" />
-          <span data-testid={`task-due-${task.id}`}>
-            {due.label}
-            {countdownTime && !task.completedAt && ` ${countdownTime}`}
-          </span>
+          {!dueLabelIsRedundant && (
+            <span data-testid={`task-due-${task.id}`}>
+              {due.label}
+              {countdownTime && !task.completedAt && ` ${countdownTime}`}
+            </span>
+          )}
           {countdown && (
             <>
-              <span aria-hidden="true" className="opacity-60">·</span>
+              {!dueLabelIsRedundant && <span aria-hidden="true" className="opacity-60">·</span>}
               <time
                 dateTime={countdownDate ?? undefined}
                 role="timer"
@@ -212,7 +221,7 @@ function TaskMeta({
         </span>
       )}
       {project && (
-        <span data-testid={`task-project-${task.id}`} className="chip chip-neutral shrink-0">
+        <span data-testid={`task-project-${task.id}`} className="chip chip-plain chip-neutral shrink-0">
           <span className={cn('w-1.5 h-1.5 rounded-full', projectColorClass(project.color))} />
           {project.name}
         </span>
@@ -340,13 +349,13 @@ const TaskRow = memo(function TaskRow({
       className={cn(
         "task-row-density group relative grid grid-cols-[2.75rem_minmax(0,1fr)] px-1 transition-colors",
         hasMeta && "task-row-density-has-meta",
-        "hover:shadow-sm focus-within:shadow-sm",
-        !identityColor && "hover:bg-card focus-within:bg-card",
-        identityColor && "bg-[var(--task-color-bg)]",
+        "hover:bg-card hover:shadow-sm focus-within:bg-card focus-within:shadow-sm",
+        // The row's colour (its own, else its project's) is a slim bar at the
+        // left edge, not a wash across the row: a list of late tasks already
+        // has red in every line, and seven tinted rows on top read as alarms.
+        identityColor && "task-row-identity",
         taskColorClass(identityColor),
-        isSelected && (identityColor
-          ? "shadow-sm"
-          : "bg-sidebar-accent/80 shadow-sm"),
+        isSelected && "bg-sidebar-accent/80 shadow-sm",
         isAnimating && "task-completing",
         isDragOver && "ring-2 ring-inset ring-primary bg-primary/5"
       )}

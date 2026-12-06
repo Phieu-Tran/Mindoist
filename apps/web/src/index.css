@@ -604,19 +604,28 @@
   --task-color-text: oklch(from var(--task-color-accent) 0.82 calc(c * 0.85) h);
 }
 
-/* Lists whisper, the calendar speaks. A task row (and its twin in the calendar's
-   planning panel) carries its project identity as a faint wash, so a long list
-   reads as a list rather than as stripes of colour; time blocks on the grid
-   keep the full tint above, because there colour is how you tell blocks apart.
+/* Lists whisper, the calendar speaks. A row in the calendar's planning panel
+   carries its project identity as a faint wash; time blocks on the grid keep
+   the full tint above, because there colour is how you tell blocks apart.
    Same hue-exact `oklch(from …)` form as the tokens above. */
-.task-row-density[class*="task-color-"],
 [data-calendar-backlog-task][class*="task-color-"] {
   --task-color-bg: oklch(from var(--task-color-accent) 0.972 calc(c * 0.10) h);
 }
 
-.dark .task-row-density[class*="task-color-"],
 .dark [data-calendar-backlog-task][class*="task-color-"] {
   --task-color-bg: oklch(from var(--task-color-accent) 0.245 calc(c * 0.20) h);
+}
+
+/* A task-list row is quieter still: no wash at all, only a slim bar of the
+   task's colour at its left edge. */
+.task-row-identity::before {
+  content: '';
+  position: absolute;
+  inset-block: 0.375rem;
+  left: 2px;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--task-color-accent);
 }
 
 /* Metadata chips (D3): same hue-safe relative-color-syntax recipe as
@@ -651,6 +660,12 @@
 .dark .chip-p2      { background: oklch(from var(--color-p2) 0.285 calc(c * 0.42) h); color: oklch(from var(--color-p2) 0.82 calc(c * 0.85) h); }
 .dark .chip-p3      { background: oklch(from var(--color-p3) 0.285 calc(c * 0.42) h); color: oklch(from var(--color-p3) 0.82 calc(c * 0.85) h); }
 .dark .chip-p4      { background: oklch(from var(--color-p4) 0.285 calc(c * 0.42) h); color: oklch(from var(--color-p4) 0.82 calc(c * 0.85) h); }
+
+/* Facts that repeat on nearly every row (when it is due, which project) are
+   plain text; only labels someone attached on purpose (tag, priority, repeat)
+   keep a filled pill. Declared after the fills above so it wins over them. */
+.chip.chip-plain,
+.dark .chip.chip-plain { background: transparent; padding-inline: 0 0.25rem; }
 
 /* Project color dots — same accents as the task colors above, so a
    project and a task tagged with the same color name match everywhere. */
