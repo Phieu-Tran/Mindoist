@@ -10,6 +10,9 @@ Notable changes to Mindoist, grouped by date. This project doesn't cut versioned
 - Task panel: the property row (project, tags, priority, colour, estimate, repeat) uses 12 px text in slightly taller controls (it was 10.5 px), and a chosen colour shows as its dot alone. Sub-tasks, the checklist and reminders show only their "add" line while they are empty; the titled card comes back once there is something in it.
 - Vietnamese: the last English labels in the task panel are translated (Due day → Ngày hạn, Timeline → Khoảng ngày, Deadline → Hạn chót, Giờ Deadline → Giờ hạn).
 
+### Fixed
+- Task lists sit in the middle of the window. After the width limit above they were pinned to the left, which left the right half of a wide monitor empty. Opening a task still slides the list over to make room for the panel.
+
 ### Validation
 - Unit tests updated for the colour bar and a new one for the single overdue label. Checked by eye in both UI kits on a local build with sample data (My Day, and the task panel with and without colour, tag and priority).
 ## 2026-12-06

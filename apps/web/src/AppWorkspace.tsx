@@ -1186,8 +1186,10 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
         <div className="flex min-w-0 gap-4">
           <div className="min-w-0 flex-1">
             {/* Rows used to stretch across the whole window: on a wide screen a
-                title and its chips sat at the far left of a 1,300 px line. */}
-            <div className="max-w-[66rem]">
+                title and its chips sat at the far left of a 1,300 px line. The
+                column is centred: pinned to the left it left half of a wide
+                monitor empty, which read as a broken layout. */}
+            <div className="mx-auto max-w-[66rem]">
             {sidebarView === 'completed' && <ReviewTabs active={sidebarView} onSelect={view => handleSidebarSelect(view)} />}
             {sidebarView === 'today' && inboxProcessOpen ? (
               <InboxProcess
