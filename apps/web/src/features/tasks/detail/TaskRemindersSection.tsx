@@ -24,9 +24,11 @@ interface Props {
 
 export function TaskRemindersSection({ reminders, reminderMenuOpen, customReminderTime, reminderMenuRef, onDelete, onToggleMenu, onAdd, onCustomTimeChange, onAddCustom }: Props) {
   const { t } = useTranslation('tasks');
+  // Same rule as sub-tasks and the checklist: empty, only the "add" line shows.
+  const empty = reminders.length === 0;
   return (
-    <div className="flex flex-col gap-1.5 rounded-xl bg-muted/25 p-3" data-testid="detail-reminders">
-      <span className="text-[0.7rem] font-semibold uppercase tracking-wide text-muted-foreground">{t('detail.reminders')}</span>
+    <div className={empty ? 'flex flex-col px-3' : 'flex flex-col gap-1.5 rounded-xl bg-muted/25 p-3'} data-testid="detail-reminders">
+      <span className={empty ? 'sr-only' : 'text-[0.7rem] font-semibold uppercase tracking-wide text-muted-foreground'}>{t('detail.reminders')}</span>
       <div className="flex flex-wrap items-center gap-1.5">
         {reminders.map(reminder => (
           <div key={reminder.id} className="group flex items-center gap-1 rounded-full bg-background/80 py-1 pl-2 pr-1 text-xs">
@@ -37,10 +39,12 @@ export function TaskRemindersSection({ reminders, reminderMenuOpen, customRemind
             </button>
           </div>
         ))}
-        {reminders.length === 0 && <span className="text-xs text-muted-foreground/60">{t('detail.noReminders')}</span>}
+        {empty && <span className="sr-only">{t('detail.noReminders')}</span>}
         <div className="relative" ref={reminderMenuRef}>
-          <button type="button" onClick={onToggleMenu} className="flex min-h-11 items-center gap-1 rounded-full bg-background/75 px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-background hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:min-h-8">
-            <Plus className="h-3.5 w-3.5" />{t('detail.addReminder')}
+          <button type="button" onClick={onToggleMenu} className={empty
+            ? 'flex min-h-11 items-center gap-2 rounded-control text-sm text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:min-h-9'
+            : 'flex min-h-11 items-center gap-1 rounded-full bg-background/75 px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-background hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:min-h-8'}>
+            <Plus className={empty ? 'h-4 w-4 shrink-0' : 'h-3.5 w-3.5'} />{empty ? <span className="pl-3">{t('detail.addReminder')}</span> : t('detail.addReminder')}
           </button>
           {reminderMenuOpen && (
             <div className="absolute left-0 top-full z-50 mt-1 w-52 rounded-panel border border-border bg-card py-1 shadow-lg">

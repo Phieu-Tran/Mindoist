@@ -1185,20 +1185,10 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
       ) : (
         <div className="flex min-w-0 gap-4">
           <div className="min-w-0 flex-1">
+            {/* Rows used to stretch across the whole window: on a wide screen a
+                title and its chips sat at the far left of a 1,300 px line. */}
+            <div className="max-w-[66rem]">
             {sidebarView === 'completed' && <ReviewTabs active={sidebarView} onSelect={view => handleSidebarSelect(view)} />}
-            {sidebarView === 'today' && <TodayCountdownWidget countdowns={countdowns} loading={countdownsLoading} />}
-            {sidebarView === 'today' && inboxTasks.length > 0 && (
-              <div className="inbox-banner mb-4 flex items-center justify-between gap-3 rounded-control border border-border bg-card px-3 py-2">
-                <p className="m-0 text-sm text-muted-foreground">{inboxTasks.length === 1 ? t('tasks:list.inboxPendingOne') : t('tasks:list.inboxPending', { count: inboxTasks.length })}</p>
-                <button
-                  type="button"
-                  className="min-h-10 shrink-0 rounded-control bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
-                  onClick={() => setInboxProcessOpen(true)}
-                >
-                  {t('tasks:list.processInbox')}
-                </button>
-              </div>
-            )}
             {sidebarView === 'today' && inboxProcessOpen ? (
               <InboxProcess
                 tasks={inboxTasks}
@@ -1222,6 +1212,22 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
                 </p>
               </div>
             </div>
+            {sidebarView === 'today' && <TodayCountdownWidget countdowns={countdowns} loading={countdownsLoading} />}
+            {sidebarView === 'today' && inboxTasks.length > 0 && (
+              <div className="inbox-banner mb-3 flex items-center justify-between gap-3 rounded-control border border-border bg-card py-1 pl-3 pr-1">
+                <p className="m-0 min-w-0 truncate text-sm text-muted-foreground">{inboxTasks.length === 1 ? t('tasks:list.inboxPendingOne') : t('tasks:list.inboxPending', { count: inboxTasks.length })}</p>
+                {/* A quiet text button: this is a side errand, and it used to be
+                    the loudest control on the page, in the same filled accent
+                    as "Add task". */}
+                <button
+                  type="button"
+                  className="min-h-9 shrink-0 rounded-control px-2.5 text-sm font-medium text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  onClick={() => setInboxProcessOpen(true)}
+                >
+                  {t('tasks:list.processInbox')}
+                </button>
+              </div>
+            )}
             {sidebarView === 'completed' && (
               <div className="mb-3 flex flex-wrap items-center gap-2">
               <label className="flex min-h-10 min-w-48 flex-1 items-center gap-2 rounded-control border border-border bg-card px-3 text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
@@ -1283,6 +1289,7 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
             />
               </>
             )}
+            </div>
           </div>
           {isXl && (
             <TaskSideRail

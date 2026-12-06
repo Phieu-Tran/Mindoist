@@ -27,9 +27,11 @@ export interface ChecklistSectionProps {
 
 export function ChecklistSection(props: ChecklistSectionProps) {
   const { t } = useTranslation('tasks');
+  // Same rule as the sub-task list: empty, only the "add" line shows.
+  const empty = props.checklistItems.length === 0;
   return (
-    <div data-testid="detail-checklist" className="flex flex-col gap-2 rounded-xl bg-muted/25 p-3">
-      <span className="text-[0.7rem] font-semibold uppercase tracking-wide text-muted-foreground">
+    <div data-testid="detail-checklist" className={cn('flex flex-col gap-2', empty ? 'px-3' : 'rounded-xl bg-muted/25 p-3')}>
+      <span className={cn('text-[0.7rem] font-semibold uppercase tracking-wide text-muted-foreground', empty && 'sr-only')}>
         {t('detail.checklist')}
         {props.checklistItems.length > 0 && ` · ${props.checklistItems.filter((item) => item.completedAt).length}/${props.checklistItems.length}`}
       </span>

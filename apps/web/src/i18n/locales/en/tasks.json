@@ -381,6 +381,7 @@
     "overdue": "{{duration}} overdue",
     "minutes": "{{minutes}}m",
     "hoursMinutes": "{{hours}}h {{minutes}}m",
+    "days": "{{days}}d",
     "daysHours": "{{days}}d {{hours}}h"
   },
   "settings": {

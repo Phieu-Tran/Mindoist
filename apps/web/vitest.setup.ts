@@ -148,6 +148,7 @@ i18n.use(initReactI18next).init({
         dueCountdown: {
           remaining: 'Due in {{duration}}',
           overdue: '{{duration}} overdue',
+          days: '{{days}}d',
           daysHours: '{{days}}d {{hours}}h',
           hoursMinutes: '{{hours}}h {{minutes}}m',
           minutes: '{{minutes}}m',
@@ -450,6 +451,7 @@ i18n.use(initReactI18next).init({
         dueCountdown: {
           remaining: 'Còn {{duration}}',
           overdue: 'Quá hạn {{duration}}',
+          days: '{{days}}n',
           daysHours: '{{days}}n {{hours}}g',
           hoursMinutes: '{{hours}}g {{minutes}}p',
           minutes: '{{minutes}}p',

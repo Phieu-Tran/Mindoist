@@ -112,12 +112,12 @@ export function TagsField({ taskId, value, tags, save, onChange, onCreateTag, on
   };
   return (
     <div ref={ref} className="relative shrink-0" title={error ?? undefined}>
-      <button ref={triggerRef} type="button" data-testid="detail-tags" onClick={() => setOpen((current) => !current)} aria-haspopup="dialog" aria-expanded={open} title={selectedTags.map((tag) => tag.name).join(', ') || t('detail.noTags')} className={cn('flex min-h-11 max-w-[11rem] items-center gap-1.5 rounded-md border-0 bg-background/75 px-2 text-xs font-medium transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:min-h-7', value.length === 0 && 'font-normal text-muted-foreground')}>
+      <button ref={triggerRef} type="button" data-testid="detail-tags" onClick={() => setOpen((current) => !current)} aria-haspopup="dialog" aria-expanded={open} title={selectedTags.map((tag) => tag.name).join(', ') || t('detail.noTags')} className={cn('flex min-h-11 max-w-[11rem] items-center gap-1.5 rounded-md border-0 bg-background/75 px-1.5 text-[12px] font-medium transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:min-h-8', value.length === 0 && 'font-normal text-muted-foreground')}>
         <Tag className="h-3 w-3 shrink-0" aria-hidden="true" /><span className="truncate text-left">{summary}</span><ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
       </button>
       <PopoverPanel open={open} onClose={close} anchorRef={triggerRef} containerRef={ref} panelRef={panelRef} role="dialog" aria-label={t('tags.manageTags')} className="absolute left-0 z-50 mt-1 w-[17rem] overflow-hidden rounded-xl border-0 bg-popover p-2 shadow-xl" heroClassName="w-[17rem] p-2">
           <div className="px-1 pb-1 pt-0.5">
-            <p className="m-0 text-xs font-semibold text-foreground">{t('tags.manageTags')}</p>
+            <p className="m-0 text-[12px] font-semibold text-foreground">{t('tags.manageTags')}</p>
             <p className="m-0 mt-0.5 text-[0.68rem] leading-4 text-muted-foreground">{t('tags.manageHint')}</p>
           </div>
           {onCreateTag && (
@@ -139,22 +139,22 @@ export function TagsField({ taskId, value, tags, save, onChange, onCreateTag, on
                 placeholder={`${t('tags.namePlaceholder')}…`}
                 autoComplete="off"
                 maxLength={60}
-                className="min-w-0 flex-1 rounded-md border-0 bg-transparent px-2 py-1.5 text-xs outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                className="min-w-0 flex-1 rounded-md border-0 bg-transparent px-2 py-1.5 text-[12px] outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
               />
               <button type="button" onClick={() => { void create(); }} disabled={!newTagName.trim() || creating} aria-label={t('tags.addTag')} aria-busy={creating} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground transition-[opacity,transform] hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
           )}
-          {(createError || deleteError || editError) && <p className="m-0 px-2 py-1.5 text-xs text-destructive" role="alert">{createError || deleteError || editError}</p>}
+          {(createError || deleteError || editError) && <p className="m-0 px-2 py-1.5 text-[12px] text-destructive" role="alert">{createError || deleteError || editError}</p>}
           <div className="mt-1 max-h-64 overflow-y-auto" role="listbox" aria-label={t('sidebar.tags')}>
-            {tags.length === 0 ? <p className="px-2 py-2 text-xs text-muted-foreground">{t('tags.empty')}</p> : tags.map((tag) => {
+            {tags.length === 0 ? <p className="px-2 py-2 text-[12px] text-muted-foreground">{t('tags.empty')}</p> : tags.map((tag) => {
               const selected = value.includes(tag.id);
               const confirming = deleteConfirmId === tag.id;
               return (
                 <div key={tag.id} role="presentation" className={cn('rounded-lg', confirming && 'bg-destructive/10')}>
                   <div className="flex items-center gap-1">
-                    <button type="button" role="option" data-testid={`detail-tag-${tag.id}`} aria-selected={selected} onClick={() => toggle(tag.id)} className={cn('flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:min-h-8', selected && 'bg-muted font-medium')}>
+                    <button type="button" role="option" data-testid={`detail-tag-${tag.id}`} aria-selected={selected} onClick={() => toggle(tag.id)} className={cn('flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-[12px] transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:min-h-8', selected && 'bg-muted font-medium')}>
                       <Check className={cn('h-3 w-3 shrink-0', !selected && 'opacity-0')} aria-hidden="true" />
                       <span className="truncate">#{tag.name}</span>
                     </button>
@@ -171,10 +171,10 @@ export function TagsField({ taskId, value, tags, save, onChange, onCreateTag, on
                   </div>
                   {editing === tag.id && (
                     <div className="flex flex-wrap gap-1 p-2">
-                      <input aria-label={t('tags.editName')} value={editName} onChange={event => setEditName(event.target.value)} disabled={editingPending} maxLength={120} className="min-w-0 flex-1 rounded border p-1 text-xs" />
+                      <input aria-label={t('tags.editName')} value={editName} onChange={event => setEditName(event.target.value)} disabled={editingPending} maxLength={120} className="min-w-0 flex-1 rounded border p-1 text-[12px]" />
                       <input type="color" aria-label={t('tags.color')} value={editColor || primitiveColors.slate[500]} onChange={event => setEditColor(event.target.value)} disabled={editingPending} className="h-8 w-8" />
-                      <button type="button" disabled={editingPending || !editName.trim()} onClick={() => void rename()} className="rounded bg-primary px-2 text-xs text-primary-foreground">{t('tags.save')}</button>
-                      <button type="button" disabled={editingPending} onClick={() => setEditing(null)} className="px-2 text-xs">{t('tags.cancel')}</button>
+                      <button type="button" disabled={editingPending || !editName.trim()} onClick={() => void rename()} className="rounded bg-primary px-2 text-[12px] text-primary-foreground">{t('tags.save')}</button>
+                      <button type="button" disabled={editingPending} onClick={() => setEditing(null)} className="px-2 text-[12px]">{t('tags.cancel')}</button>
                     </div>
                   )}
                   {confirming && (

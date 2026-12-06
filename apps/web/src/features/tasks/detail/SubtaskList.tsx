@@ -43,9 +43,14 @@ export function SubtaskList(props: SubtaskListProps) {
     if (event.key === 'Escape') props.onEditingCancel();
   };
 
+  // Empty, the section is only its "add" line: three titled cards around
+  // three lone inputs made the panel read as a blank form. The card and the
+  // visible heading come back once there is something in it.
+  const empty = props.subtasks.length === 0;
+
   return (
-    <div data-testid="detail-subtasks" className="flex flex-col gap-2 rounded-xl bg-muted/25 p-3">
-      <span className="text-[0.7rem] font-semibold uppercase tracking-wide text-muted-foreground">
+    <div data-testid="detail-subtasks" hidden={empty && Boolean(props.task.parentId)} className={cn('flex flex-col gap-2', empty ? 'px-3' : 'rounded-xl bg-muted/25 p-3')}>
+      <span className={cn('text-[0.7rem] font-semibold uppercase tracking-wide text-muted-foreground', empty && 'sr-only')}>
         {t('detail.subtasks')}
         {props.subtasks.length > 0 && ` · ${props.subtasks.filter((item) => item.completedAt).length}/${props.subtasks.length}`}
       </span>

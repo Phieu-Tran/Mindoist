@@ -255,7 +255,9 @@ describe('TaskList', () => {
     renderList([makeTask('1', 'Colorful task', null, { color: 'rose' })]);
     const taskEl = screen.getByTestId('task-1');
     expect(taskEl.className).toContain('task-color-rose');
-    expect(taskEl.className).toContain('bg-[var(--task-color-bg)]');
+    // A slim bar at the left edge, not a wash across the whole row.
+    expect(taskEl.className).toContain('task-row-identity');
+    expect(taskEl.className).not.toContain('bg-[var(--task-color-bg)]');
   });
 
   it('inherits the project color as the list-row identity', () => {
@@ -268,8 +270,8 @@ describe('TaskList', () => {
     );
     const taskEl = screen.getByTestId('task-1');
     expect(taskEl.className).toContain('task-color-jade');
+    expect(taskEl.className).toContain('task-row-identity');
     expect(taskEl.className).not.toContain('border-l-');
-    expect(taskEl.className).not.toContain('focus-within:bg-card');
   });
 
   it('shows P1 metadata instead of hiding the highest priority', () => {
@@ -335,17 +337,31 @@ describe('TaskList', () => {
     expect(taskEl.className).not.toContain('before:bg-primary');
   });
 
-  // Regression: `cn()` runs tailwind-merge, which treats bg-[var(--task-color-bg)]
-  // and bg-sidebar-accent/80 as one conflict group and keeps only the last — so
-  // selecting a colored task used to silently erase its tint. Selection on a
-  // colored row must therefore be a ring, never a background.
-  it('keeps the task color tint when a colored task is selected', () => {
+  // The colour bar is a pseudo-element, not a background, so selecting a
+  // coloured row can use the same background as any other row without
+  // tailwind-merge dropping one of two competing bg-* classes.
+  it('keeps the task color bar when a colored task is selected', () => {
     renderList([makeTask('1', 'Task', null, { color: 'indigo' })], false, null, 'inbox', { selectedTaskId: '1' });
     const taskEl = screen.getByTestId('task-1');
     expect(taskEl.className).toContain('task-color-indigo');
-    expect(taskEl.className).toContain('bg-[var(--task-color-bg)]');
-    expect(taskEl.className).not.toContain('bg-sidebar-accent');
+    expect(taskEl.className).toContain('task-row-identity');
+    expect(taskEl.className).toContain('bg-sidebar-accent/80');
     expect(taskEl.className).toContain('shadow-sm');
     expect(taskEl.className).not.toContain('ring-2');
+  });
+
+  it('says a task is overdue once, without the hours once it is days late', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(2026, 10, 16, 15, 0, 0));
+      renderList([makeTask('old', 'Renew domain', null, { dueDate: '2026-11-10' })]);
+      expect(screen.queryByTestId('task-due-old')).not.toBeInTheDocument();
+      const countdown = screen.getByTestId('task-countdown-old');
+      expect(countdown).toHaveTextContent('5d overdue');
+      expect(countdown.closest('.chip')).toHaveClass('chip-overdue', 'chip-plain');
+      expect(countdown.closest('.chip')?.textContent).toBe('5d overdue');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
