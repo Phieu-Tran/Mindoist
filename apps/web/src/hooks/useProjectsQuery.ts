@@ -6,6 +6,7 @@ import type {
 } from '@mindoist/shared/types';
 import { apiFetch } from '@/lib/api-client';
 import { queryKeys, referenceStaleTime } from '@/lib/query-client';
+import { isAwaitingServer } from '@/lib/query-snapshot';
 
 /** Query-backed project state. The legacy useProjects hook remains available for isolated consumers. */
 export function useProjectsQuery(enabled = true) {
@@ -50,7 +51,9 @@ export function useProjectsQuery(enabled = true) {
   return {
     projects: enabled ? (query.data ?? []) : [],
     loading: enabled && query.isPending,
-    loaded: !enabled || query.isFetched,
+    // A list restored from the last visit is not "loaded": a project created
+    // since would look missing.
+    loaded: !enabled || (query.isFetched && !isAwaitingServer(query)),
     error: query.error instanceof Error ? query.error.message : null,
     createProject,
     updateProject,

@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient } from '@tanstack/react-query';
 import {
   clearQuerySnapshots,
+  isAwaitingServer,
   isSnapshotKey,
   persistQuerySnapshot,
   restoreQuerySnapshot,
@@ -100,6 +101,24 @@ describe('query snapshot', () => {
     release();
     await vi.advanceTimersByTimeAsync(10);
     expect(records.size).toBe(0);
+  });
+
+  it('reports a restored list as waiting for the server until it answers, fails or is offline', async () => {
+    const { store } = memoryStore();
+    await store.set('u1', { savedAt: 1, entries: [{ key: todayKey, data: [{ id: 'old' }] }] });
+    const client = new QueryClient();
+    await restoreQuerySnapshot(client, 'u1', store);
+    const restored = client.getQueryState(todayKey)!;
+    const base = { data: restored.data, dataUpdatedAt: restored.dataUpdatedAt, isError: false, fetchStatus: 'fetching' };
+    expect(isAwaitingServer(base)).toBe(true);
+    // Also before the request has started (first render).
+    expect(isAwaitingServer({ ...base, fetchStatus: 'idle' })).toBe(true);
+    expect(isAwaitingServer({ ...base, isError: true })).toBe(false);
+    expect(isAwaitingServer({ ...base, fetchStatus: 'paused' })).toBe(false);
+    client.setQueryData(todayKey, [{ id: 'fresh' }]);
+    const answered = client.getQueryState(todayKey)!;
+    expect(isAwaitingServer({ ...base, data: answered.data, dataUpdatedAt: answered.dataUpdatedAt })).toBe(false);
+    expect(isAwaitingServer({ ...base, data: undefined, dataUpdatedAt: 0 })).toBe(false);
   });
 
   it('clears every saved list and survives a failing store', async () => {

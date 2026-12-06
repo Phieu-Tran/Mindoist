@@ -17,8 +17,22 @@ const DB_NAME = 'mindoist-query-snapshot';
 const STORE = 'snapshots';
 const SAVE_DELAY_MS = 1_500;
 const MAX_TASK_LISTS = 8;
-// Old enough that every query is stale and refetches on mount.
+// Old enough that every query is stale and refetches on mount. It also marks
+// the data as restored: nothing the server sends carries this timestamp.
 const RESTORED_UPDATED_AT = 1;
+
+/**
+ * True while a query shows a list restored from the last visit and the server
+ * has not answered yet. Fine to draw; not fine to decide from - "this task is
+ * not in the list" may only mean it was created since. A failed or paused
+ * (offline) request ends the wait: the restored list is then all there is.
+ */
+export function isAwaitingServer(query: { data: unknown; dataUpdatedAt: number; isError: boolean; fetchStatus: string }) {
+  return query.data !== undefined
+    && query.dataUpdatedAt === RESTORED_UPDATED_AT
+    && !query.isError
+    && query.fetchStatus !== 'paused';
+}
 
 interface SnapshotEntry {
   key: QueryKey;
