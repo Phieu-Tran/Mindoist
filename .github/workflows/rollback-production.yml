@@ -59,6 +59,7 @@ jobs:
       - name: Rebuild and redeploy previous web code
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_API_REGION: ${{ vars.VITE_API_REGION }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
