@@ -1,4 +1,5 @@
-import { refreshAccessToken } from './auth-tokens';
+import { getAccessToken, getRefreshToken, refreshAccessToken } from './auth-tokens';
+import { accessTokenSubject, isAccessTokenExpired } from './session-cache';
 
 /**
  * Retrofits automatic token renewal onto the whole app.
@@ -17,10 +18,27 @@ export function installAuthFetch() {
   const original = window.fetch.bind(window);
 
   window.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+    const sentToken = readBearer(input, init);
+
+    // A token that has already expired can only be refused. After an hour
+    // away, a page load used to send every request once to be told so, renew
+    // the token, then send them all again. Renew first and send them once.
+    if (sentToken && isAccessTokenExpired(sentToken)) {
+      const stored = getAccessToken();
+      if (stored === sentToken) {
+        if (getRefreshToken()) {
+          const renewed = await refreshAccessToken();
+          if (renewed && renewed !== sentToken) return original(input, withBearer(init, renewed));
+        }
+      } else if (stored && !isAccessTokenExpired(stored) && accessTokenSubject(stored) === accessTokenSubject(sentToken)) {
+        // Renewed already by an earlier request of the same session.
+        return original(input, withBearer(init, stored));
+      }
+    }
+
     const response = await original(input, init);
     if (response.status !== 401) return response;
 
-    const sentToken = readBearer(input, init);
     if (!sentToken) return response;
 
     const fresh = await refreshAccessToken();

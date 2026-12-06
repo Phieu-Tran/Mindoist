@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { queryClient as defaultQueryClient } from './lib/query-client';
+import { canUseQuerySnapshot, persistQuerySnapshot, restoreQuerySnapshot } from './lib/query-snapshot';
 import { lazy, Suspense, useState, useEffect, useCallback, useMemo } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -148,10 +149,35 @@ export default function AppWorkspace() {
   return <SessionWorkspace key={user.id} user={user} setPassword={setPassword} logout={logout} />;
 }
 
+// Longest the workspace waits for the saved lists before mounting without them.
+const SNAPSHOT_RESTORE_TIMEOUT_MS = 250;
+
 function SessionWorkspace(props: AuthenticatedWorkspaceProps) {
   const [client] = useState(() => new QueryClient({ defaultOptions: defaultQueryClient.getDefaultOptions() }));
   useEffect(() => () => client.clear(), [client]);
-  return <QueryClientProvider client={client}><AuthenticatedWorkspace {...props} /></QueryClientProvider>;
+  // The lists from the last visit go back into the cache before the workspace
+  // mounts, so it draws them straight away instead of an empty "loading"
+  // state; the usual requests still run and replace them.
+  const userId = props.user.id;
+  const [restored, setRestored] = useState(() => !canUseQuerySnapshot());
+  useEffect(() => {
+    if (!canUseQuerySnapshot()) return;
+    let active = true;
+    const finish = () => { if (active) setRestored(true); };
+    const timeout = window.setTimeout(finish, SNAPSHOT_RESTORE_TIMEOUT_MS);
+    void restoreQuerySnapshot(client, userId).finally(finish);
+    const stop = persistQuerySnapshot(client, userId);
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+      stop();
+    };
+  }, [client, userId]);
+  return (
+    <QueryClientProvider client={client}>
+      {restored ? <AuthenticatedWorkspace {...props} /> : <div className="min-h-screen bg-background" aria-busy="true" />}
+    </QueryClientProvider>
+  );
 }
 
 function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWorkspaceProps) {
