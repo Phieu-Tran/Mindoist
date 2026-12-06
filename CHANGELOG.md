@@ -2,6 +2,16 @@
 
 Notable changes to Mindoist, grouped by date. This project doesn't cut versioned releases yet — entries are dated instead.
 
+## 2026-12-06
+
+### Changed
+- The app gets its data much faster. The API used to run in the region nearest the visitor while the database sits in Mumbai, so every database query crossed regions (about 235 ms each) and the ten or so requests of an app start queued behind one another. The web app now asks for the API to run next to the database (`VITE_API_REGION`, set to `ap-south-1` on staging and production); a query then takes about 5 ms. Without the variable nothing changes.
+- The browser remembers the API's cross-origin permission for up to a day. It used to ask again after 5 seconds, which added an extra round trip to most API calls.
+- Scripts, styles and fonts are cached by the browser for good (their file names change whenever their content does). They used to be re-checked with the server after four hours.
+
+### Validation
+- Measured against production before the change. In the browser, opening My Day: `/auth/me` 1.9 s, then nine data requests of 2.3–4.4 s each, the last one done 6.7 s after the page opened. Eight parallel requests of one query each: 1.9–3.2 s in the default region, 0.25–0.6 s when run in `ap-south-1`.
+
 ## 2026-11-18
 
 ### Security
