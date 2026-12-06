@@ -6,6 +6,14 @@ import {
   getRefreshToken,
   storeTokens,
 } from '../lib/auth-tokens';
+import {
+  accessTokenSubject,
+  clearCachedUser,
+  readCachedUser,
+  sameUser,
+  writeCachedUser,
+} from '../lib/session-cache';
+import { clearQuerySnapshots } from '../lib/query-snapshot';
 
 const API = '/auth';
 
@@ -24,15 +32,39 @@ function consumeGoogleRedirectToken() {
   return token ? { token, refresh } : null;
 }
 
+/**
+ * The profile to show before the server has answered: the one cached for the
+ * stored session. Not on a Google redirect, which may be signing a different
+ * account in.
+ */
+function initialUser(): User | null {
+  if (!getToken()) return null;
+  if (typeof window !== 'undefined' && window.location.hash.includes('google_')) return null;
+  return readCachedUser();
+}
+
 export function useAuth() {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(initialUser);
+  const [loading, setLoading] = useState(() => user === null);
   const version = useRef(0);
+
+  const applyUser = useCallback((next: User) => {
+    writeCachedUser(next);
+    setUser(previous => (sameUser(previous, next) ? previous : next));
+  }, []);
+
+  const endSession = useCallback(() => {
+    clearCachedUser();
+    void clearQuerySnapshots();
+    setUser(null);
+  }, []);
 
   const fetchMe = useCallback(async () => {
     const requestVersion = ++version.current;
     const token = getToken();
     if (!token) {
+      clearCachedUser();
+      setUser(null);
       setLoading(false);
       return;
     }
@@ -40,16 +72,31 @@ export function useAuth() {
       const res = await fetch(`${API}/me`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (requestVersion !== version.current || getToken() !== token) return;
+      if (requestVersion !== version.current) return;
+      const current = getToken();
+      if (!current) {
+        // The token was refused and could not be renewed while this ran.
+        endSession();
+        return;
+      }
       if (!res.ok) {
         // A persisted session is invalid only when the server says so.
         // Transient 5xx responses must not turn an outage into a logout.
-        if (res.status === 401 || res.status === 403 || res.status === 404) clearTokens();
+        if (res.status === 401 || res.status === 403 || res.status === 404) {
+          clearTokens();
+          endSession();
+        }
         return;
       }
       const body = await res.json();
-      if (body.success && requestVersion === version.current && getToken() === token) {
-        setUser(body.data);
+      if (!body.success || requestVersion !== version.current) return;
+      // The stored token may have been renewed while this request ran (an
+      // expired or refused token is renewed). That is still this session, so the
+      // answer counts - it used to be dropped, which showed the login page to
+      // a signed-in user. A token for someone else is a different session.
+      const stored = getToken();
+      if (stored === token || (stored && accessTokenSubject(stored) === body.data?.id)) {
+        applyUser(body.data);
       }
     } catch {
       // Navigation/reload can abort this request. Keep the persisted token so
@@ -57,11 +104,15 @@ export function useAuth() {
     } finally {
       if (requestVersion === version.current) setLoading(false);
     }
-  }, []);
+  }, [applyUser, endSession]);
 
   useEffect(() => {
     const google = consumeGoogleRedirectToken();
-    if (google) storeTokens(google.token, google.refresh);
+    if (google) {
+      storeTokens(google.token, google.refresh);
+      // Possibly a different account from the one cached here.
+      clearCachedUser();
+    }
     fetchMe();
   }, [fetchMe]);
 
@@ -77,6 +128,7 @@ export function useAuth() {
     if (requestVersion !== version.current) return null;
     if (!body.success) return body.error || 'Login failed';
     storeTokens(body.data.accessToken, body.data.refreshToken);
+    writeCachedUser(body.data.user);
     setUser(body.data.user);
     return null;
     } catch { return 'Network error. Please try again.'; }
@@ -95,6 +147,7 @@ export function useAuth() {
     if (requestVersion !== version.current) return null;
     if (!body.success) return body.error || 'Registration failed';
     storeTokens(body.data.accessToken, body.data.refreshToken);
+    writeCachedUser(body.data.user);
     setUser(body.data.user);
     return null;
     } catch { return 'Network error. Please try again.'; }
@@ -135,6 +188,7 @@ export function useAuth() {
       });
       const body = await res.json();
       if (!body.success) return body.error || 'Onboarding failed';
+      writeCachedUser(body.data);
       setUser(body.data);
       return null;
     } catch {
@@ -159,7 +213,7 @@ export function useAuth() {
     const refreshToken = getRefreshToken();
     ++version.current;
     clearTokens();
-    setUser(null);
+    endSession();
     setLoading(false);
     if (token) {
       // The refresh token has to be handed over to be revoked - dropping it

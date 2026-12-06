@@ -3,6 +3,7 @@ import type { CreateTagRequest, Tag, UpdateTagRequest } from '@mindoist/shared/t
 import { apiFetch } from '@/lib/api-client';
 import { getAccessToken } from '@/lib/auth-tokens';
 import { queryKeys, referenceStaleTime } from '@/lib/query-client';
+import { isAwaitingServer } from '@/lib/query-snapshot';
 
 export function useTagsQuery(enabled = true) {
   const queryClient = useQueryClient();
@@ -51,6 +52,8 @@ export function useTagsQuery(enabled = true) {
   return {
     tags: enabled ? (query.data ?? []) : [],
     loading: enabled && query.isPending,
+    /** Showing the list saved at the last visit; the server has not answered yet. */
+    restoring: enabled && isAwaitingServer(query),
     error: query.error instanceof Error ? query.error.message : null,
     createTag,
     updateTag,

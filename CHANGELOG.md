@@ -2,6 +2,21 @@
 
 Notable changes to Mindoist, grouped by date. This project doesn't cut versioned releases yet — entries are dated instead.
 
+## 2026-12-06 (loading)
+
+### Changed
+- The app opens on what you saw last time instead of a blank "Loading". Your profile and the lists of the first screen (tasks, projects, tags, counts, countdowns, settings) are kept on this device; a page load draws them at once and replaces them when the server answers. The server is still asked every time, so a change made elsewhere shows up as soon as its answer arrives. A link that opens one task or tag still waits for that answer, so it never opens on out-of-date fields. Signing out removes everything kept on the device.
+- The page no longer waits for the "who am I" request before asking for tasks. The two used to run one after the other.
+- The API keeps its database connection open for two minutes between requests instead of five seconds. Nearly every request after a short pause used to open a new one first.
+
+### Fixed
+- Opening the app more than an hour after the last visit could show the login page to someone who was still signed in. The access token had expired and was renewed correctly, but the answer that came back with the renewed token was thrown away.
+- After an hour away, every request of a page load was sent once with the expired token only to be refused, then sent again after the token was renewed. The token is now renewed first, once, and each request goes out once.
+
+### Validation
+- New unit tests for the cached profile, token renewal and the saved lists (14 tests). Checked in a real browser against a local build with sample data and every API answer delayed by 3 seconds: the first row appeared after 6.3 s on a first visit, 0.17 s on the next visit, and 0.14 s with an expired token; a task renamed on the server replaced the saved one when the answer arrived; a link straight to a task created after the last save opened it once the server had answered; signing out left nothing stored.
+- Measured in production before the change, from a request that runs one database query: about 150 ms while everything is warm, 0.4-1.2 s after 7 seconds without a request.
+
 ## 2026-12-06 (interface)
 
 ### Changed

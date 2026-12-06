@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { queryClient as defaultQueryClient } from './lib/query-client';
+import { canUseQuerySnapshot, persistQuerySnapshot, restoreQuerySnapshot } from './lib/query-snapshot';
 import { lazy, Suspense, useState, useEffect, useCallback, useMemo } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -148,10 +149,35 @@ export default function AppWorkspace() {
   return <SessionWorkspace key={user.id} user={user} setPassword={setPassword} logout={logout} />;
 }
 
+// Longest the workspace waits for the saved lists before mounting without them.
+const SNAPSHOT_RESTORE_TIMEOUT_MS = 250;
+
 function SessionWorkspace(props: AuthenticatedWorkspaceProps) {
   const [client] = useState(() => new QueryClient({ defaultOptions: defaultQueryClient.getDefaultOptions() }));
   useEffect(() => () => client.clear(), [client]);
-  return <QueryClientProvider client={client}><AuthenticatedWorkspace {...props} /></QueryClientProvider>;
+  // The lists from the last visit go back into the cache before the workspace
+  // mounts, so it draws them straight away instead of an empty "loading"
+  // state; the usual requests still run and replace them.
+  const userId = props.user.id;
+  const [restored, setRestored] = useState(() => !canUseQuerySnapshot());
+  useEffect(() => {
+    if (!canUseQuerySnapshot()) return;
+    let active = true;
+    const finish = () => { if (active) setRestored(true); };
+    const timeout = window.setTimeout(finish, SNAPSHOT_RESTORE_TIMEOUT_MS);
+    void restoreQuerySnapshot(client, userId).finally(finish);
+    const stop = persistQuerySnapshot(client, userId);
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+      stop();
+    };
+  }, [client, userId]);
+  return (
+    <QueryClientProvider client={client}>
+      {restored ? <AuthenticatedWorkspace {...props} /> : <div className="min-h-screen bg-background" aria-busy="true" />}
+    </QueryClientProvider>
+  );
 }
 
 function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWorkspaceProps) {
@@ -168,7 +194,7 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
   const [inboxProcessOpen, setInboxProcessOpen] = useState(false);
   const [currentTagId, setCurrentTagId] = useState<string | undefined>();
   const [searchQuery, setSearchQuery] = useState('');
-  const { tasks, loading: tasksLoading, error: taskError, addTask, updateTask, moveTask, completeTask, completePomodoro, reopenTask, deleteTask, restoreTask, refetch: refetchTasks } = useTasksQuery(sidebarView, Boolean(user), currentProjectId, currentTagId);
+  const { tasks, loading: tasksLoading, restoring: tasksRestoring, error: taskError, addTask, updateTask, moveTask, completeTask, completePomodoro, reopenTask, deleteTask, restoreTask, refetch: refetchTasks } = useTasksQuery(sidebarView, Boolean(user), currentProjectId, currentTagId);
   const inboxQuery = useTasksQuery('inbox', Boolean(user) && sidebarView === 'today');
   // The API's `inbox` view returns every open task; the Inbox itself (and the
   // list at /tasks/inbox) is only what has neither a project nor a date. The
@@ -225,7 +251,7 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
     deleteProject,
     refetch: refetchProjects,
   } = useProjectsQuery(Boolean(user));
-  const { tags, loading: tagsLoading, error: tagsError, createTag, updateTag, deleteTag, refetch: refetchTags } = useTagsQuery(Boolean(user));
+  const { tags, loading: tagsLoading, restoring: tagsRestoring, error: tagsError, createTag, updateTag, deleteTag, refetch: refetchTags } = useTagsQuery(Boolean(user));
   const isNotesView = sidebarView === 'notes';
   const isSummaryView = sidebarView === 'summary';
   const summary = useSummaryTasks(Boolean(user) && isSummaryView);
@@ -298,15 +324,19 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
   }, [navigate, routerLocation.pathname, routerLocation.searchStr, routerLocation.state, user]);
 
   useEffect(() => {
-    if (!user || tagsLoading || tagsError || sidebarView !== 'tags' || !currentTagId) return;
+    if (!user || tagsLoading || tagsRestoring || tagsError || sidebarView !== 'tags' || !currentTagId) return;
     if (tags.some(tag => tag.id === currentTagId)) return;
     setCurrentTagId(undefined);
     setSidebarView('today');
     void navigate({ to: '/today', replace: true });
-  }, [currentTagId, navigate, sidebarView, tags, tagsError, tagsLoading, user]);
+  }, [currentTagId, navigate, sidebarView, tags, tagsError, tagsLoading, tagsRestoring, user]);
 
   useEffect(() => {
     if (!routeTaskId || tasksLoading || allTasksQuery.loading) return;
+    // Lists restored from the last visit are drawn at once, but a deep link is
+    // resolved against the server's answer: the task may be newer than the
+    // saved list, and the panel must open on its current fields.
+    if (tasksRestoring || allTasksQuery.restoring) return;
     // Selecting a task already gives us the full entity synchronously. Keep
     // that selection while the route changes instead of resolving the new
     // /tasks/:id URL against a task query that may still contain the previous
@@ -320,7 +350,7 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
     setSelectedTask(task || null);
     setRouteTaskId(undefined);
     if (!task) void navigate({ to: '/tasks', replace: true });
-  }, [allTasksQuery.loading, allTasksQuery.tasks, navigate, routeTaskId, selectedTask?.id, tasks, tasksLoading]);
+  }, [allTasksQuery.loading, allTasksQuery.restoring, allTasksQuery.tasks, navigate, routeTaskId, selectedTask?.id, tasks, tasksLoading, tasksRestoring]);
 
   useEffect(() => {
     if (!currentProjectId || projectsLoading || !projectsLoaded) return;

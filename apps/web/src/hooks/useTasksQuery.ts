@@ -14,6 +14,7 @@ import {
   updateTask as updateTaskRequest,
 } from '@/features/tasks/api';
 import { queryKeys } from '@/lib/query-client';
+import { isAwaitingServer } from '@/lib/query-snapshot';
 
 function mergeTask(current: Task | undefined, response: Task): Task {
   return {
@@ -173,6 +174,8 @@ export function useTasksQuery(view: SidebarView, enabled: boolean, projectId?: s
   return {
     tasks,
     loading: enabled && query.isPending,
+    /** Showing the list saved at the last visit; the server has not answered yet. */
+    restoring: enabled && isAwaitingServer(query),
     error: query.error instanceof Error ? query.error.message : null,
     addTask: (request: CreateTaskRequest) => addMutation.mutateAsync(request),
     updateTask: (id: string, request: UpdateTaskRequest) => updateMutation.mutateAsync({ id, request }),
