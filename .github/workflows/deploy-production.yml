@@ -39,6 +39,7 @@ jobs:
           SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
           SUPABASE_API_URL: ${{ vars.SUPABASE_API_URL }}
           VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_API_REGION: ${{ vars.VITE_API_REGION }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
           PAGES_URL: ${{ vars.PAGES_URL }}
@@ -93,6 +94,7 @@ jobs:
       - name: Build web for production
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_API_REGION: ${{ vars.VITE_API_REGION }}
           VITE_STATUS_PAGE_URL: ${{ vars.VITE_STATUS_PAGE_URL }}
           # UI kit default for this environment (legacy | heroui) and whether
           # Settings lets users switch. Unset = legacy + switcher shown.

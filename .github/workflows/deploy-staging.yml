@@ -42,6 +42,7 @@ jobs:
           SUPABASE_API_URL: ${{ vars.SUPABASE_API_URL }}
           STAGING_PAGES_ENABLED: ${{ vars.STAGING_PAGES_ENABLED }}
           VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_API_REGION: ${{ vars.VITE_API_REGION }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT }}
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
@@ -95,6 +96,7 @@ jobs:
         if: vars.STAGING_PAGES_ENABLED == 'true'
         env:
           VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_API_REGION: ${{ vars.VITE_API_REGION }}
           VITE_STATUS_PAGE_URL: ${{ vars.VITE_STATUS_PAGE_URL }}
           # UI kit default for this environment (legacy | heroui) and whether
           # Settings lets users switch. Unset = legacy + switcher shown.
