@@ -108,10 +108,11 @@ describe('ProjectWorkspace', () => {
   const showBoard = () => fireEvent.click(screen.getByRole('button', { name: 'Board' }));
 
   it('renames the project from its workspace heading', async () => {
+    const user = userEvent.setup();
     renderWorkspace();
-    fireEvent.click(screen.getByRole('button', { name: 'Rename Product launch' }));
+    await user.click(screen.getByRole('button', { name: 'Rename Product launch' }));
     fireEvent.change(screen.getByRole('textbox', { name: 'Project name' }), { target: { value: 'Launch command' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save project name' }));
+    await user.click(screen.getByRole('button', { name: 'Save project name' }));
     await waitFor(() => expect(onRenameProject).toHaveBeenCalledWith(project, 'Launch command'));
   });
 
@@ -160,10 +161,11 @@ describe('ProjectWorkspace', () => {
   });
 
   it('moves a Kanban card from its compact overflow menu', async () => {
+    const user = userEvent.setup();
     renderWorkspace();
     showBoard();
-    fireEvent.click(screen.getByRole('button', { name: 'Move Plan launch to another column' }));
-    fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Done' }));
+    await user.click(screen.getByRole('button', { name: 'Move Plan launch to another column' }));
+    await user.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: 'Done' }));
     await waitFor(() => expect(onMoveTask).toHaveBeenCalledWith(tasks[0], columns[1]));
   });
 
@@ -191,48 +193,53 @@ describe('ProjectWorkspace', () => {
     expect(screen.getByTestId('project-task-tag-tagged')).toHaveTextContent('+1');
   });
 
-  it('switches between the Kanban board and compact list view', () => {
+  it('switches between the Kanban board and compact list view', async () => {
+    const user = userEvent.setup();
     renderWorkspace();
     expect(screen.getByTestId('project-list')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Board' }));
+    await user.click(screen.getByRole('button', { name: 'Board' }));
     expect(screen.getByTestId('project-board')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'List' }));
+    await user.click(screen.getByRole('button', { name: 'List' }));
     expect(screen.queryByTestId('project-board')).not.toBeInTheDocument();
     expect(screen.getByTestId('project-list')).toBeInTheDocument();
     expect(screen.getByText('Plan launch')).toBeInTheDocument();
   });
 
   it('enables Calendar sync only for the current project', async () => {
+    const user = userEvent.setup();
     renderWorkspace();
-    fireEvent.click(screen.getByTestId('project-calendar-sync'));
+    await user.click(screen.getByTestId('project-calendar-sync'));
     await waitFor(() => expect(onUpdateCalendarSync).toHaveBeenCalledWith(project, true));
   });
 
   it('adds and renames columns with inline forms', async () => {
+    const user = userEvent.setup();
     renderWorkspace();
     showBoard();
-    fireEvent.click(screen.getAllByRole('button', { name: 'Add column' })[0]);
+    await user.click(screen.getAllByRole('button', { name: 'Add column' })[0]);
     fireEvent.change(screen.getByLabelText('New column'), { target: { value: 'Review' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Add' }));
+    await user.click(screen.getByRole('button', { name: 'Add' }));
     await waitFor(() => expect(hookMocks.createColumn).toHaveBeenCalledWith({ name: 'Review', color: 'slate', sortOrder: 2 }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Rename Backlog' }));
+    await user.click(screen.getByRole('button', { name: 'Rename Backlog' }));
     fireEvent.change(screen.getByRole('textbox', { name: 'Column name' }), { target: { value: 'Ideas' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Save column name' }));
+    await user.click(screen.getByRole('button', { name: 'Save column name' }));
     await waitFor(() => expect(hookMocks.updateColumn).toHaveBeenCalledWith('c1', { name: 'Ideas' }));
   });
 
   it('asks for an in-app confirmation before deleting a column', async () => {
+    const user = userEvent.setup();
     renderWorkspace();
     showBoard();
-    fireEvent.click(screen.getByRole('button', { name: 'Delete Backlog' }));
+    await user.click(screen.getByRole('button', { name: 'Delete Backlog' }));
     const confirmation = screen.getByText(/Delete “Backlog”/).closest('[role="alert"]');
     expect(confirmation).not.toBeNull();
-    fireEvent.click(within(confirmation as HTMLElement).getByRole('button', { name: 'Delete' }));
+    await user.click(within(confirmation as HTMLElement).getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(hookMocks.deleteColumn).toHaveBeenCalledWith('c1'));
   });
 
   it('asks for an in-app confirmation before deleting the project', async () => {
+    const user = userEvent.setup();
     const onDeleteProject = vi.fn().mockResolvedValue(undefined);
     render(
       <ProjectWorkspace
@@ -248,10 +255,10 @@ describe('ProjectWorkspace', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete project' }));
+    await user.click(screen.getByRole('button', { name: 'Delete project' }));
     const dialog = screen.getByRole('alertdialog');
     expect(within(dialog).getByText(/Delete “Product launch”/)).toBeInTheDocument();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Delete project' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Delete project' }));
     await waitFor(() => expect(onDeleteProject).toHaveBeenCalledWith(project));
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
   });
