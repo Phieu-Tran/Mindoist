@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Button, FieldError, Form, Input, Label, Link, TextField } from '@heroui/react';
+import { Alert, Button, FieldError, Form, Input, Label, TextField } from '@heroui/react';
 import { AuthLayout, SocialSignIn } from '@/ui/blocks/auth-layout/component';
 import { AuthLegalLinks } from '@/components/PublicSiteChrome';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -157,7 +157,7 @@ export function AuthSwitchLink({ prompt, label, onPress }: { prompt: string; lab
   return (
     <span>
       {prompt}{' '}
-      <Link className="cursor-pointer text-sm" onPress={onPress}>{label}</Link>
+      <Button variant="ghost" size="sm" className="h-auto min-w-0 px-1 font-medium text-accent" onPress={onPress}>{label}</Button>
     </span>
   );
 }

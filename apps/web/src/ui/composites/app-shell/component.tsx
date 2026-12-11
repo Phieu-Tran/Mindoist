@@ -49,6 +49,8 @@ export interface AppShellProps extends DomProps {
   scroll?: 'page' | 'main'
   /** id of the <main> element, e.g. for a skip link. */
   mainId?: string
+  /** Extra attributes for the phone menu button, e.g. a test id. */
+  menuButtonAttributes?: Record<`data-${string}`, string>
   className?: string
 }
 
@@ -66,6 +68,7 @@ export function AppShell({
   headerTone = 'default',
   scroll = 'page',
   mainId,
+  menuButtonAttributes,
   className,
   ...rest
 }: AppShellProps) {
@@ -86,7 +89,7 @@ export function AppShell({
         <div className={s.column()}>
           <header className={s.header()}>
             {sidebar && (
-              <Button isIconOnly size="sm" variant="ghost" aria-label={t('shell.openNav')} className="@5xl:hidden" onPress={() => setMobileOpen(true)}>
+              <Button {...menuButtonAttributes} isIconOnly size="sm" variant="ghost" aria-label={t('shell.openNav')} className="@5xl:hidden" onPress={() => setMobileOpen(true)}>
                 <Bars />
               </Button>
             )}

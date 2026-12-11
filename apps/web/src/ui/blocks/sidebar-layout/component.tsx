@@ -28,6 +28,9 @@ export interface SidebarLayoutProps extends DomProps {
   scroll?: 'page' | 'main'
   /** id of the content <main>, for a skip link. */
   mainId?: string
+  /** Extra attributes for the <nav> (e.g. a test id) and the phone menu button. */
+  navAttributes?: Record<`data-${string}`, string>
+  menuButtonAttributes?: Record<`data-${string}`, string>
   /** Extra content at the bottom of the sidebar, under the nav. */
   sidebarFooter?: (state: { collapsed: boolean }) => ReactNode
   children: ReactNode
@@ -37,16 +40,17 @@ export interface SidebarLayoutProps extends DomProps {
 const WIDTH = { full: '', xl: 'max-w-xl', '7xl': 'max-w-7xl' }
 
 /** The frame of a signed-in app: folding sidebar with sections, header with breadcrumbs, search and menus (shadcn sidebar blocks, Tabler vertical layout). */
-export function SidebarLayout({ brand, sections, activeId, breadcrumbs, search, actions, footer, contentWidth = '7xl', onNavigate, scroll, mainId, sidebarFooter, children, className, ...rest }: SidebarLayoutProps) {
+export function SidebarLayout({ brand, sections, activeId, breadcrumbs, search, actions, footer, contentWidth = '7xl', onNavigate, scroll, mainId, navAttributes, menuButtonAttributes, sidebarFooter, children, className, ...rest }: SidebarLayoutProps) {
   return (
     <AppShell {...rest}
       className={className ?? (scroll === 'main' ? undefined : 'min-h-screen')}
       brand={brand}
       scroll={scroll}
       mainId={mainId}
+      menuButtonAttributes={menuButtonAttributes}
       sidebar={({ collapsed }) => (
         <>
-          <SideNav sections={sections} activeId={activeId} collapsed={collapsed} onNavigate={onNavigate} />
+          <SideNav {...navAttributes} sections={sections} activeId={activeId} collapsed={collapsed} onNavigate={onNavigate} />
           {sidebarFooter?.({ collapsed })}
         </>
       )}

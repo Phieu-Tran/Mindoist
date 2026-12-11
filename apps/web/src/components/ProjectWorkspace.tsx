@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Calendar as CalendarSync, Check, CircleCheck as CheckCircle2, Grip as GripVertical, LayoutCells as LayoutDashboard, ListUl as List, Ellipsis as MoreHorizontal, Pencil, Plus, ArrowRotateLeft as RotateCcw, Tag as TagIcon, TrashBin as Trash2, Xmark as X } from '@gravity-ui/icons';
+import { Calendar as CalendarSync, Check, CircleCheck as CheckCircle2, Grip as GripVertical, LayoutCells as LayoutDashboard, ListUl as List, Ellipsis as MoreHorizontal, Pencil, Plus, ArrowRotateLeft as RotateCcw, Tag as TagIcon, TrashBin as Trash2, Xmark as X, FolderPlus } from '@gravity-ui/icons';
 import type { Project, ProjectColumn, Tag as TagType, Task } from '@mindoist/shared/types';
 import { useProjectColumns } from '../hooks/useApi';
 import { cn } from '@/lib/utils';
@@ -23,6 +23,8 @@ interface Props {
   onRenameProject?: (project: Project, name: string) => Promise<void>;
   onUpdateCalendarSync: (project: Project, enabled: boolean) => Promise<void>;
   onDeleteProject: (project: Project) => Promise<void>;
+  /** Opens "New sub-project" under this project. */
+  onAddSubproject?: (project: Project) => void;
   tags?: TagType[];
 }
 
@@ -37,6 +39,7 @@ export function ProjectWorkspace({
   onRenameProject,
   onUpdateCalendarSync,
   onDeleteProject,
+  onAddSubproject,
   tags = [],
 }: Props) {
   const { t } = useTranslation('tasks');
@@ -387,6 +390,12 @@ export function ProjectWorkspace({
               {t('workspace.list')}
             </button>
           </div>
+          {onAddSubproject && (
+            <button type="button" className="project-workspace-add-column" data-testid="project-add-subproject" onClick={() => onAddSubproject(project)}>
+              <FolderPlus className="h-4 w-4" aria-hidden="true" />
+              {t('projects.newSubproject')}
+            </button>
+          )}
           <button type="button" className="project-workspace-add-column" onClick={() => setAddColumnOpen(true)}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             {t('workspace.addColumn')}

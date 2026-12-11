@@ -192,6 +192,7 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
   const [settingsInitialCategory, setSettingsInitialCategory] = useState<SettingsCategory>('account');
   const [obsidianSettings, setObsidianSettings] = useState<ObsidianSettings>(() => loadObsidianSettings(user.id));
   const [projectDialogOpen, setProjectDialogOpen] = useState(false);
+  const [projectDialogParent, setProjectDialogParent] = useState<{ id: string; name: string } | null>(null);
   const [inboxProcessOpen, setInboxProcessOpen] = useState(false);
   const [currentTagId, setCurrentTagId] = useState<string | undefined>();
   const [searchQuery, setSearchQuery] = useState('');
@@ -808,10 +809,6 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
     handleSidebarSelect('projects', project.id);
   }, [createProject, handleSidebarSelect]);
 
-  const handleMoveProject = useCallback(async (projectId: string, parentId?: string) => {
-    await updateProject(projectId, { parentId: parentId || null });
-  }, [updateProject]);
-
   const viewTitle = useMemo(() => {
     if (currentProjectId) {
       const p = projects.find(pr => pr.id === currentProjectId);
@@ -1021,6 +1018,10 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
               onDeleteProject={async project => {
                 await deleteProject(project.id);
                 handleSidebarSelect('projects');
+              }}
+              onAddSubproject={project => {
+                setProjectDialogParent({ id: project.id, name: project.name });
+                setProjectDialogOpen(true);
               }}
             />
           </div>
@@ -1363,10 +1364,13 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
     )}
     <CreateProjectDialog
       open={projectDialogOpen}
-      onClose={() => setProjectDialogOpen(false)}
+      parentId={projectDialogParent?.id}
+      parentName={projectDialogParent?.name}
+      onClose={() => { setProjectDialogOpen(false); setProjectDialogParent(null); }}
       onCreate={async request => {
         await handleCreateProject(request);
         setProjectDialogOpen(false);
+        setProjectDialogParent(null);
       }}
     />
     <UndoToast

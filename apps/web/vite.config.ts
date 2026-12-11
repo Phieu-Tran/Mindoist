@@ -119,8 +119,6 @@ export default defineConfig({
           // check runs before the '/react/' rule, which would otherwise match
           // '@heroui/react'.
           if (/[\/](@heroui|react-aria|react-aria-components|@react-aria|react-stately|@react-stately|@internationalized|tailwind-variants)[\/]/.test(id)) return 'vendor-ui';
-          // Charts are only used by the lazily loaded review and admin screens.
-          if (/[\/](recharts|d3-[a-z-]+|victory-vendor|@reduxjs|immer|reselect|react-redux|es-toolkit|decimal\.js-light)[\/]/.test(id)) return 'vendor-charts';
           if (id.includes('@radix-ui')) return 'vendor-radix';
           if (id.includes('dexie')) return 'vendor-storage';
           if (

@@ -76,15 +76,15 @@ test.describe('Task Management E2E', () => {
     await page.getByTestId('sidebar-projects').click();
     await expect(page).toHaveURL(/\/projects$/);
     await expect(page.locator('#projects-overview-title')).toBeVisible();
-    await expect(page.getByTestId('sidebar-projects-toggle')).toBeVisible();
-    await expect(page.getByTestId('sidebar-settings')).toBeVisible();
+    await expect(page.getByTestId('sidebar-add-project')).toBeVisible();
+    await expect(page.getByTestId('user-menu')).toBeVisible();
   });
 
   test('[SHELL-02] creates and reloads a real tag view from the sidebar', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await login(page);
 
-    await page.getByTestId('sidebar-add-task').click();
+    await page.getByTestId('global-capture-trigger').click();
     await expect(page.getByTestId('global-quick-capture')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('global-quick-capture')).toBeHidden();
@@ -97,12 +97,12 @@ test.describe('Task Management E2E', () => {
     await expect(page).toHaveURL(/\/tags\/[^/]+$/);
     await expect(page.getByRole('heading', { name: `#${tagName}`, exact: true }).first()).toBeVisible();
     await expect(page.getByText('No tasks with this tag')).toBeVisible();
-    await expect(page.getByRole('button', { name: `#${tagName}`, exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('link', { name: `#${tagName}`, exact: true })).toHaveAttribute('aria-current', 'page');
 
     await page.reload();
     await expect(page).toHaveURL(/\/tags\/[^/]+$/);
     await expect(page.getByRole('heading', { name: `#${tagName}`, exact: true }).first()).toBeVisible();
-    await expect(page.getByRole('button', { name: `#${tagName}`, exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('link', { name: `#${tagName}`, exact: true })).toHaveAttribute('aria-current', 'page');
   });
 
   test('[TASK-01] loads the empty task workspace from the live API contract', async ({ page }) => {

@@ -50,7 +50,7 @@ export function AuthLayout({ brand, brandHref = '/', title, subtitle, children, 
             <Card.Content className="flex flex-col gap-4">{children}</Card.Content>
           </Card>
         </div>
-        {footer && <p className="text-center text-sm text-muted">{footer}</p>}
+        {footer && <div className="text-center text-sm text-muted">{footer}</div>}
       </div>
       {aside && (
         <aside aria-label={asideLabel} className="hidden flex-col justify-end gap-3 bg-gradient-to-br from-accent/80 via-accent/50 to-success/40 p-12 text-accent-foreground lg:flex">

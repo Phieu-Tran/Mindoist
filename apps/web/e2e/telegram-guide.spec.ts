@@ -28,7 +28,8 @@ test('Telegram usage guide stays readable at all supported breakpoints', async (
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await register(page);
-  await page.getByTestId('sidebar-settings').click();
+  await page.getByTestId('user-menu').click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   await page.getByTestId('settings-tab-integrations').click();
 
   const guide = page.getByTestId('telegram-usage-guide');

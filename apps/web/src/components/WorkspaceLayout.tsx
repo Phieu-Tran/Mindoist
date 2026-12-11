@@ -198,7 +198,7 @@ export function WorkspaceLayout({
         emptyText: t('tags.empty'),
         items: tags.map(tag => ({
           id: `tag:${tag.id}`,
-          label: tag.name,
+          label: `#${tag.name}`,
           href: viewToRoute('tags', undefined, undefined, tag.id),
           icon: <TagIcon />,
           attributes: { 'data-testid': `sidebar-tag-${tag.id}` },
@@ -230,6 +230,8 @@ export function WorkspaceLayout({
     <SidebarLayout
       scroll="main"
       mainId="main-content"
+      navAttributes={{ 'data-testid': 'sidebar' }}
+      menuButtonAttributes={{ 'data-testid': 'menu-toggle' }}
       contentWidth="full"
       brand={Brand}
       sections={sections}
