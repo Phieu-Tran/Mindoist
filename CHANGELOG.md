@@ -2,6 +2,12 @@
 
 Notable changes to Mindoist, grouped by date. This project doesn't cut versioned releases yet — entries are dated instead.
 
+## 2026-12-12 (My Day)
+
+### Changed
+- Task lists follow the kit's task list: each group (Overdue, Today, Anytime…) is a card with rows divided by a hairline, the selected task is tinted with the accent, and due, project, priority and tag labels are 12 px pills.
+- My Day: the countdowns are three separate cards (no frame around them), and the inbox note is an info banner with a "Process inbox" button.
+
 ## 2026-12-11 (UI kit)
 
 ### Changed

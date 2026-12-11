@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { WorkspaceLayout } from './components/WorkspaceLayout';
 import { PageHeader } from './ui/blocks/page-header/component';
+import { Alert, Button as HeroButton } from '@heroui/react';
 import { TaskList } from './components/TaskList';
 import { TaskInspectorBoundary as TaskInspector } from './components/TaskInspectorBoundary';
 import { TaskSideRail } from './components/TaskSideRail';
@@ -1236,19 +1237,16 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
             />
             {sidebarView === 'today' && <TodayCountdownWidget countdowns={countdowns} loading={countdownsLoading} />}
             {sidebarView === 'today' && inboxTasks.length > 0 && (
-              <div className="inbox-banner mb-3 flex items-center justify-between gap-3 rounded-control border border-border bg-surface py-1 pl-3 pr-1">
-                <p className="m-0 min-w-0 truncate text-sm text-muted">{inboxTasks.length === 1 ? t('tasks:list.inboxPendingOne') : t('tasks:list.inboxPending', { count: inboxTasks.length })}</p>
-                {/* A quiet text button: this is a side errand, and it used to be
-                    the loudest control on the page, in the same filled accent
-                    as "Add task". */}
-                <button
-                  type="button"
-                  className="min-h-9 shrink-0 rounded-control px-2.5 text-sm font-medium text-accent hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-                  onClick={() => setInboxProcessOpen(true)}
-                >
+              <Alert status="accent" className="inbox-banner mb-4 items-center">
+                <Alert.Indicator />
+                <Alert.Content>
+                  <Alert.Description>{inboxTasks.length === 1 ? t('tasks:list.inboxPendingOne') : t('tasks:list.inboxPending', { count: inboxTasks.length })}</Alert.Description>
+                </Alert.Content>
+                {/* A quiet button: processing the inbox is a side errand, not the page's main action. */}
+                <HeroButton size="sm" variant="secondary" className="shrink-0" onPress={() => setInboxProcessOpen(true)}>
                   {t('tasks:list.processInbox')}
-                </button>
-              </div>
+                </HeroButton>
+              </Alert>
             )}
             {sidebarView === 'completed' && (
               <div className="mb-3 flex flex-wrap items-center gap-2">

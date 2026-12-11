@@ -191,7 +191,7 @@ function TaskMeta({
   if (!taskHasMetadata(task, subtaskStat)) return null;
 
   return (
-    <div className="mt-1 flex min-w-0 flex-nowrap items-center gap-1 overflow-hidden">
+    <div className="mt-1.5 flex min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden">
       {due && (
         // One chip carries both the due label and the live countdown
         // (e.g. "Today 14:00 · Due in 3h") instead of two separate badges —
@@ -348,15 +348,15 @@ const TaskRow = memo(function TaskRow({
       onDrop={event => onRowDrop(task, event)}
       onDragEnd={onRowDragEnd}
       className={cn(
-        "task-row-density group relative grid grid-cols-[2.75rem_minmax(0,1fr)] px-1 transition-colors",
+        "task-row-density group relative grid grid-cols-[2.75rem_minmax(0,1fr)] px-2 transition-colors",
         hasMeta && "task-row-density-has-meta",
-        "hover:bg-surface hover:shadow-sm focus-within:bg-surface focus-within:shadow-sm",
+        "hover:bg-surface-hover focus-within:bg-surface-hover",
         // The row's colour (its own, else its project's) is a slim bar at the
         // left edge, not a wash across the row: a list of late tasks already
         // has red in every line, and seven tinted rows on top read as alarms.
         identityColor && "task-row-identity",
         taskColorClass(identityColor),
-        isSelected && "bg-default/80 shadow-sm",
+        isSelected && "bg-accent-soft hover:bg-accent-soft",
         isAnimating && "task-completing",
         isDragOver && "ring-2 ring-inset ring-accent bg-accent/5"
       )}
@@ -799,11 +799,11 @@ export function TaskList({ tasks, loading, error, onToggle, onSelect, onBulkComp
 
       {(view === 'completed' || view === 'today') && groupedTasks ? (
         Array.from(groupedTasks.entries()).map(([dayKey, dayTasks]) => (
-          <div key={dayKey} data-testid={`completed-group-${dayKey}`}>
-            <h4 className="px-1 pb-1 pt-5 text-xs font-semibold uppercase tracking-wide text-muted">
+          <div key={dayKey} data-testid={`completed-group-${dayKey}`} className="mt-6 first:mt-0">
+            <h4 className="px-3 pb-2 text-xs font-semibold uppercase tracking-wide text-muted">
               {view === 'today' ? t(`myDay.${dayKey}`) : formatDateHeading(dayKey, t, i18n.language)}
             </h4>
-            <div className="flex flex-col gap-0.5">
+            <div className="task-list-card flex flex-col overflow-hidden rounded-3xl bg-surface shadow-surface">
               {dayTasks.map((task, index) => (
                 <TaskRow
                   key={task.id}
@@ -837,11 +837,11 @@ export function TaskList({ tasks, loading, error, onToggle, onSelect, onBulkComp
         ))
       ) : groupedTasks ? (
         Array.from(groupedTasks.entries()).map(([dayKey, dayTasks]) => (
-          <div key={dayKey} data-testid={`group-${dayKey}`}>
-            <h4 className="px-1 pb-1 pt-5 text-xs font-semibold uppercase tracking-wide text-muted">
+          <div key={dayKey} data-testid={`group-${dayKey}`} className="mt-6 first:mt-0">
+            <h4 className="px-3 pb-2 text-xs font-semibold uppercase tracking-wide text-muted">
               {formatDateHeading(dayKey, t, i18n.language)}
             </h4>
-            <div className="flex flex-col gap-0.5">
+            <div className="task-list-card flex flex-col overflow-hidden rounded-3xl bg-surface shadow-surface">
               {dayTasks.map((task, index) => (
                 <TaskRow
                   key={task.id}
@@ -874,7 +874,7 @@ export function TaskList({ tasks, loading, error, onToggle, onSelect, onBulkComp
           </div>
         ))
       ) : (
-        <div className="flex flex-col gap-0.5">
+        <div className="task-list-card flex flex-col overflow-hidden rounded-3xl bg-surface shadow-surface">
           {displayTasks.map((task, index) => (
             <TaskRow
               key={task.id}
