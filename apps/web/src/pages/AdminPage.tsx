@@ -4,7 +4,13 @@ type GravityIcon = ComponentType<SVGProps<SVGSVGElement>>;
 import { useTranslation } from 'react-i18next';
 import { Pulse as Activity, Sparkles as Asterisk, FaceRobot as Bot, Bulb as BrainCircuit, Check, CircleCheck, CircleQuestion as CircleHelp, Key as KeyRound, ArrowsRotateRight as LoaderCircle, Pencil, PlugConnection as PlugZap, Plus, Route, ShieldCheck, Sparkles, Flask as TestTubeDiagonal, TrashBin as Trash2, TriangleExclamation as TriangleAlert, Persons as Users } from '@gravity-ui/icons';
 import { apiFetch } from '@/lib/api-client';
+import { Alert, Card, ListBox, Select, Tabs } from '@heroui/react';
 import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/ui/blocks/page-header/component';
+import { StatsRow } from '@/ui/blocks/stats-row/component';
+import { DataTable } from '@/ui/blocks/data-table/component';
+import { FilterBar } from '@/ui/blocks/filter-bar/component';
+import { EmptyBlock } from '@/ui/blocks/empty-block/component';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
@@ -129,46 +135,110 @@ export function AdminPage() {
   ] as const : [];
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-1 py-4 sm:px-4 sm:py-6" aria-labelledby="admin-title">
-      <header className="mb-6">
-        <p className="mb-1 text-xs font-semibold uppercase tracking-[0.16em] text-accent">Mindoist</p>
-        <h1 id="admin-title" className="m-0 text-2xl font-semibold tracking-tight sm:text-3xl">{t('title')}</h1>
-        <p className="mt-2 max-w-3xl text-sm text-muted">{t('subtitle')}</p>
-      </header>
+    <section className="mx-auto w-full max-w-7xl" aria-labelledby="admin-title">
+      <PageHeader
+        pretitle="Mindoist"
+        title={<span id="admin-title">{t('title')}</span>}
+        description={t('subtitle')}
+      >
+        <Tabs selectedKey={tab} onSelectionChange={key => setTab(key as Tab)}>
+          <Tabs.ListContainer>
+            <Tabs.List aria-label={t('title')}>
+              {(['overview', 'users', 'providers', 'audit'] as Tab[]).map(item => (
+                <Tabs.Tab key={item} id={item} className="whitespace-nowrap" data-testid={`admin-tab-${item}`}>
+                  {t(`tabs.${item}`)}
+                  <Tabs.Indicator />
+                </Tabs.Tab>
+              ))}
+            </Tabs.List>
+          </Tabs.ListContainer>
+        </Tabs>
+      </PageHeader>
 
-      <nav className="mb-6 flex gap-1 overflow-x-auto rounded-control border border-border bg-surface p-1" aria-label={t('title')}>
-        {(['overview', 'users', 'providers', 'audit'] as Tab[]).map(item => (
-          <button key={item} type="button" onClick={() => setTab(item)} aria-current={tab === item ? 'page' : undefined}
-            className={cn('min-h-10 whitespace-nowrap rounded-control px-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus', tab === item ? 'bg-accent text-accent-foreground' : 'text-muted hover:bg-default-hover hover:text-foreground')}>
-            {t(`tabs.${item}`)}
-          </button>
-        ))}
-      </nav>
-
-      {notice && <p role="status" className="mb-4 rounded-control border border-accent/20 bg-accent/10 px-3 py-2 text-sm">{notice}</p>}
-      {error && <div role="alert" className="mb-4 flex items-center justify-between gap-3 rounded-control border border-danger/30 bg-danger/10 px-3 py-2 text-sm text-danger"><span>{error}</span><Button variant="outline" size="sm" onClick={() => void loadTab(tab)}>{t('retry')}</Button></div>}
-      {loading ? <p role="status" className="py-12 text-center text-sm text-muted">{t('loading')}</p> : null}
+      {notice && (
+        <Alert status="accent" className="mb-4" role="status">
+          <Alert.Indicator />
+          <Alert.Content><Alert.Description>{notice}</Alert.Description></Alert.Content>
+        </Alert>
+      )}
+      {error && (
+        <Alert status="danger" className="mb-4" role="alert">
+          <Alert.Indicator />
+          <Alert.Content><Alert.Description>{error}</Alert.Description></Alert.Content>
+          <Button variant="outline" size="sm" onClick={() => void loadTab(tab)}>{t('retry')}</Button>
+        </Alert>
+      )}
+      {loading && tab !== 'users' && tab !== 'audit' ? <p role="status" className="py-12 text-center text-sm text-muted">{t('loading')}</p> : null}
 
       {!loading && tab === 'overview' && (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
-          {cards.map(([label, value, Icon]) => <article key={label} className="rounded-panel border border-border bg-surface p-4 shadow-sm"><Icon className="mb-5 h-5 w-5 text-accent" aria-hidden="true" /><p className="text-sm text-muted">{label}</p><p className="mt-1 text-3xl font-semibold tabular-nums">{value}</p></article>)}
-        </div>
+        <StatsRow
+          columns={5}
+          items={cards.map(([label, value, Icon], index) => ({ id: label, label, value, icon: <Icon />, slot: index, highlight: index === 0 }))}
+        />
       )}
 
-      {!loading && tab === 'users' && (
-        <div className="space-y-4">
-          <form className="flex max-w-md gap-2" onSubmit={event => { event.preventDefault(); void loadUsers(query); }}><Input value={query} onChange={event => setQuery(event.target.value)} aria-label={t('users.search')} placeholder={t('users.search')} /><Button type="submit" variant="outline">{t('users.search')}</Button></form>
-          {users.length === 0 ? <p className="rounded-panel border border-dashed border-border p-8 text-center text-sm text-muted">{t('users.empty')}</p> : (
-            <div className="grid gap-3">
-              {users.map(user => <article key={user.id} className="grid gap-3 rounded-panel border border-border bg-surface p-4 md:grid-cols-[minmax(0,1.5fr)_auto_auto_auto] md:items-center">
-                <div className="min-w-0"><p className="truncate font-medium">{user.name}</p><p className="truncate text-sm text-muted">{user.email}</p><p className="mt-1 text-xs text-muted">{user.telegramConnection?.telegramUsername ? `@${user.telegramConnection.telegramUsername}` : t('users.notConnected')}</p></div>
-                <label className="grid gap-1 text-xs text-muted">{t('users.role')}<select value={user.role} onChange={event => void updateUser(user.id, { role: event.target.value as AdminUser['role'] })} className="min-h-10 rounded-control border border-border bg-background px-2 text-sm text-foreground"><option value="USER">USER</option><option value="ADMIN">ADMIN</option></select></label>
-                <label className="grid gap-1 text-xs text-muted">{t('users.status')}<select value={user.status} onChange={event => void updateUser(user.id, { status: event.target.value as AdminUser['status'] })} className="min-h-10 rounded-control border border-border bg-background px-2 text-sm text-foreground"><option value="ACTIVE">ACTIVE</option><option value="SUSPENDED">SUSPENDED</option></select></label>
-                <Button variant="outline" size="sm" onClick={() => void apiFetch(`/admin/users/${user.id}/revoke-sessions`, { method: 'POST' }).catch(cause => setError(cause.message))}>{t('users.sessions')}</Button>
-              </article>)}
-            </div>
+      {tab === 'users' && (
+        <DataTable
+          aria-label={t('tabs.users')}
+          loading={loading}
+          rows={users}
+          getRowId={user => user.id}
+          getRowLabel={user => user.email}
+          pageSize={20}
+          toolbar={(
+            <FilterBar
+              search={{ value: query, onChange: setQuery, placeholder: t('users.search'), 'aria-label': t('users.search') }}
+            />
           )}
-        </div>
+          emptyState={<EmptyBlock size="sm" card={false} icon={<Users />} title={t('users.empty')} />}
+          columns={[
+            {
+              id: 'user', header: t('tabs.users'), isRowHeader: true, sortValue: user => user.email,
+              cell: user => (
+                <div className="min-w-0">
+                  <p className="truncate font-medium">{user.name}</p>
+                  <p className="truncate text-xs text-muted">{user.email}</p>
+                </div>
+              ),
+            },
+            {
+              id: 'telegram', header: 'Telegram',
+              cell: user => <span className="text-sm text-muted">{user.telegramConnection?.telegramUsername ? `@${user.telegramConnection.telegramUsername}` : t('users.notConnected')}</span>,
+            },
+            {
+              id: 'role', header: t('users.role'), sortValue: user => user.role,
+              cell: user => (
+                <Select aria-label={t('users.role')} selectedKey={user.role} onSelectionChange={key => void updateUser(user.id, { role: key as AdminUser['role'] })} className="w-32">
+                  <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
+                  <Select.Popover>
+                    <ListBox>
+                      <ListBox.Item id="USER" textValue="USER">USER<ListBox.ItemIndicator /></ListBox.Item>
+                      <ListBox.Item id="ADMIN" textValue="ADMIN">ADMIN<ListBox.ItemIndicator /></ListBox.Item>
+                    </ListBox>
+                  </Select.Popover>
+                </Select>
+              ),
+            },
+            {
+              id: 'status', header: t('users.status'), sortValue: user => user.status,
+              cell: user => (
+                <Select aria-label={t('users.status')} selectedKey={user.status} onSelectionChange={key => void updateUser(user.id, { status: key as AdminUser['status'] })} className="w-36">
+                  <Select.Trigger><Select.Value /><Select.Indicator /></Select.Trigger>
+                  <Select.Popover>
+                    <ListBox>
+                      <ListBox.Item id="ACTIVE" textValue="ACTIVE">ACTIVE<ListBox.ItemIndicator /></ListBox.Item>
+                      <ListBox.Item id="SUSPENDED" textValue="SUSPENDED">SUSPENDED<ListBox.ItemIndicator /></ListBox.Item>
+                    </ListBox>
+                  </Select.Popover>
+                </Select>
+              ),
+            },
+            {
+              id: 'sessions', header: t('users.sessions'), hideHeader: true, align: 'end',
+              cell: user => <Button variant="outline" size="sm" onClick={() => void apiFetch(`/admin/users/${user.id}/revoke-sessions`, { method: 'POST' }).catch(cause => setError(cause.message))}>{t('users.sessions')}</Button>,
+            },
+          ]}
+        />
       )}
 
       {!loading && tab === 'providers' && (
@@ -185,7 +255,7 @@ export function AdminPage() {
           </div>
 
           {formOpen && (
-            <form onSubmit={submitProvider} className="grid gap-5 rounded-panel border border-border bg-surface p-4 sm:p-5 lg:grid-cols-2" aria-label={editing ? t('providers.edit', { label: editing.label }) : t('providers.add')}>
+            <form onSubmit={submitProvider} className="grid gap-5 rounded-3xl bg-surface p-4 shadow-surface sm:p-5 lg:grid-cols-2" aria-label={editing ? t('providers.edit', { label: editing.label }) : t('providers.add')}>
               <header className="flex items-start gap-3 border-b border-border pb-4 lg:col-span-2">
                 <ProviderMark type={form.provider} active size="lg" />
                 <div className="min-w-0 flex-1">
@@ -293,7 +363,7 @@ export function AdminPage() {
                 const HealthIcon = health.Icon;
                 const isTesting = testingProviderId === provider.id;
                 return (
-                  <article key={provider.id} className="overflow-hidden rounded-panel border border-border bg-surface">
+                  <Card key={provider.id} className="overflow-hidden p-0">
                     <div className="p-4 sm:p-5">
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex min-w-0 items-center gap-3">
@@ -345,7 +415,7 @@ export function AdminPage() {
                       <Button variant="outline" size="sm" className="min-h-11 sm:min-h-9" disabled={testingProviderId !== null} aria-label={t('providers.test', { label: provider.label })} onClick={() => void testProvider(provider)}>{isTesting ? <LoaderCircle className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : <TestTubeDiagonal className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />}{isTesting ? t('providers.testing') : t('providers.testAction')}</Button>
                       <Button variant="ghost" size="sm" className="ml-auto min-h-11 text-danger hover:bg-danger/10 hover:text-danger sm:min-h-9" aria-label={t('providers.delete', { label: provider.label })} onClick={() => { if (window.confirm(t('providers.confirmDelete'))) void apiFetch(`/admin/providers/${provider.id}`, { method: 'DELETE' }).then(loadProviders).catch(cause => setError(cause.message)); }}><Trash2 className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />{t('providers.deleteAction')}</Button>
                     </div>
-                  </article>
+                  </Card>
                 );
               })}
             </div>
@@ -353,7 +423,23 @@ export function AdminPage() {
         </div>
       )}
 
-      {!loading && tab === 'audit' && (audit.length === 0 ? <p className="rounded-panel border border-dashed border-border p-8 text-center text-sm text-muted">{t('audit.empty')}</p> : <div className="overflow-x-auto rounded-panel border border-border"><table className="w-full min-w-[42rem] text-left text-sm"><thead className="bg-default/50 text-muted"><tr><th className="p-3">{t('audit.time')}</th><th className="p-3">{t('audit.actor')}</th><th className="p-3">{t('audit.action')}</th><th className="p-3">{t('audit.target')}</th></tr></thead><tbody>{audit.map(item => <tr key={item.id} className="border-t border-border"><td className="p-3">{new Date(item.createdAt).toLocaleString()}</td><td className="p-3">{item.actor?.email || 'System'}</td><td className="p-3 font-medium">{item.action}</td><td className="p-3 text-muted">{item.entityType}{item.entityId ? ` · ${item.entityId}` : ''}</td></tr>)}</tbody></table></div>)}
+      {tab === 'audit' && (
+        <DataTable
+          aria-label={t('tabs.audit')}
+          loading={loading}
+          rows={audit}
+          getRowId={item => item.id}
+          pageSize={25}
+          defaultSort={{ column: 'time', direction: 'descending' }}
+          emptyState={<EmptyBlock size="sm" card={false} title={t('audit.empty')} />}
+          columns={[
+            { id: 'time', header: t('audit.time'), sortValue: item => item.createdAt, cell: item => <span className="tabular-nums">{new Date(item.createdAt).toLocaleString()}</span> },
+            { id: 'actor', header: t('audit.actor'), sortValue: item => item.actor?.email || '', cell: item => item.actor?.email || 'System' },
+            { id: 'action', header: t('audit.action'), isRowHeader: true, sortValue: item => item.action, cell: item => <span className="font-medium">{item.action}</span> },
+            { id: 'target', header: t('audit.target'), cell: item => <span className="text-muted">{item.entityType}{item.entityId ? ` · ${item.entityId}` : ''}</span> },
+          ]}
+        />
+      )}
     </section>
   );
 }

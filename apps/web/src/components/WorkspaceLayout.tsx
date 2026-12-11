@@ -225,6 +225,8 @@ export function WorkspaceLayout({
   const openCapture = () => window.dispatchEvent(new Event('mindoist:global-capture'));
 
   return (
+    <>
+    <a href="#main-content" className="skip-link">{t('skipToMain')}</a>
     <SidebarLayout
       scroll="main"
       mainId="main-content"
@@ -274,9 +276,9 @@ export function WorkspaceLayout({
         </>
       )}
     >
-      <a href="#main-content" className="skip-link">{t('skipToMain')}</a>
       {children}
     </SidebarLayout>
+    </>
   );
 }
 

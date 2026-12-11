@@ -755,29 +755,6 @@ body {
     0 1px 10px -2px color-mix(in oklch, var(--focus) 30%, transparent);
 }
 
-/* Shell layout constants */
-:root {
-  --shell-sidebar-width: 15rem;
-  --shell-appbar-height: 3.5rem;
-  --shell-bottomnav-height: 3.75rem;
-  --shell-content-max: 55rem;
-}
-
-/* Tablet drawer overlay */
-.drawer-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  background: oklch(0 0 0 / 0.4);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--motion-quick) var(--ease-out);
-}
-.drawer-overlay[data-open="true"] {
-  opacity: 1;
-  pointer-events: auto;
-}
-
 /* ── Custom scrollbar ── */
 * {
   scrollbar-width: thin;
