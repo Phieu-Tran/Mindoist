@@ -64,7 +64,7 @@ export function ChecklistSection(props: ChecklistSectionProps) {
           }}
           placeholder={t('detail.addChecklistItem')}
           disabled={props.addingChecklistItem}
-          className="h-9 flex-1 border-transparent bg-background/80 text-sm focus-visible:border-ring"
+          className="h-9 flex-1 border-transparent bg-background/80 text-sm focus-visible:border-focus"
         />
       </div>
     </div>

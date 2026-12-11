@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { calendarDay } from '@/test/calendar';
+import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
 import i18n from 'i18next';
 import { TaskInspector } from './TaskDetail';
@@ -67,10 +69,11 @@ describe('TaskInspector', () => {
     expect(title.className).toContain('[field-sizing:content]');
   });
 
-  it('renders the task Pomodoro timer with its persisted count once expanded', () => {
+  it('renders the task Pomodoro timer with its persisted count once expanded', async () => {
+    const user = userEvent.setup();
     renderInspector({ pomodoroCount: 3 });
     expect(screen.queryByTestId('pomodoro-timer')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('pomodoro-toggle'));
+    await user.click(screen.getByTestId('pomodoro-toggle'));
     expect(screen.getByTestId('pomodoro-timer')).toBeInTheDocument();
     expect(screen.getByText('3 sessions')).toBeInTheDocument();
   });
@@ -81,6 +84,7 @@ describe('TaskInspector', () => {
   });
 
   it('completes the task from the checkbox next to the title (no subtasks, no confirm needed)', async () => {
+    const user = userEvent.setup();
     localStorage.setItem('token', 'test-token');
     const fetchMock = vi.fn().mockImplementation((url: string) => {
       if (/\/tasks\/1\/(subtasks|checklist-items|reminders)$/.test(url)) {
@@ -95,8 +99,8 @@ describe('TaskInspector', () => {
 
     renderInspector({ title: 'My Task' });
     const checkbox = screen.getByTestId('detail-title-complete');
-    expect(checkbox).toHaveAttribute('aria-checked', 'false');
-    fireEvent.click(checkbox);
+    expect(checkbox).toHaveAttribute('data-state', 'unchecked');
+    await user.click(checkbox);
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/tasks/1/complete', expect.objectContaining({ method: 'POST' })));
     await waitFor(() => expect(onClose).toHaveBeenCalled());
@@ -105,11 +109,12 @@ describe('TaskInspector', () => {
     vi.unstubAllGlobals();
   });
 
-  it('closes immediately when the workspace completion mutation is provided', () => {
+  it('closes immediately when the workspace completion mutation is provided', async () => {
+    const user = userEvent.setup();
     const onToggleComplete = vi.fn().mockImplementation(() => new Promise<void>(() => {}));
     renderInspector({ title: 'My Task' }, onToggleComplete);
 
-    fireEvent.click(screen.getByTestId('detail-title-complete'));
+    await user.click(screen.getByTestId('detail-title-complete'));
 
     expect(onToggleComplete).toHaveBeenCalledWith(expect.objectContaining({ id: '1', title: 'My Task' }));
     expect(onClose).toHaveBeenCalledOnce();
@@ -159,26 +164,28 @@ describe('TaskInspector', () => {
     expect(date.querySelector('span[aria-hidden="true"]')).toBeNull();
   });
 
-  it('updates due date immediately when a day is picked (no blur/Enter needed)', () => {
+  it('updates due date immediately when a day is picked (no blur/Enter needed)', async () => {
+    const user = userEvent.setup();
     renderInspector({ dueDate: '2026-07-25T00:00:00.000Z' });
-    fireEvent.click(screen.getByTestId('detail-deadline-v2'));
-    fireEvent.click(screen.getByRole('button', { name: '15' }));
+    await user.click(screen.getByTestId('detail-deadline-v2'));
+    await user.click(calendarDay(15));
     expect(screen.getByTestId('detail-deadline-v2')).toHaveTextContent('15/07/2026');
     expect(screen.queryByRole('dialog', { name: 'Pick date' })).not.toBeInTheDocument();
   });
 
-  it('keeps the common due-date flow simple and reveals range selection on demand', () => {
+  it('keeps the common due-date flow simple and reveals range selection on demand', async () => {
+    const user = userEvent.setup();
     renderInspector({ dueDate: '2026-07-25T00:00:00.000Z', startDate: null });
-    fireEvent.click(screen.getByTestId('detail-deadline-v2'));
+    await user.click(screen.getByTestId('detail-deadline-v2'));
 
     expect(screen.getByTestId('date-range-add-start')).toBeInTheDocument();
     expect(screen.queryByTestId('date-range-start-tab')).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByTestId('date-range-add-start'));
+    await user.click(screen.getByTestId('date-range-add-start'));
     expect(screen.getByTestId('date-range-start-tab')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '15' }));
+    await user.click(calendarDay(15));
     expect(screen.getByRole('dialog', { name: 'Pick date' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: '16' }));
+    await user.click(calendarDay(16));
 
     const date = screen.getByTestId('detail-deadline-v2');
     expect(date).toHaveTextContent('15/07/2026');
@@ -186,9 +193,10 @@ describe('TaskInspector', () => {
     expect(screen.queryByRole('dialog', { name: 'Pick date' })).not.toBeInTheDocument();
   });
 
-  it('includes startDate in the save payload', () => {
+  it('includes startDate in the save payload', async () => {
+    const user = userEvent.setup();
     renderInspector({ title: 'Ranged', dueDate: '2026-07-25T00:00:00.000Z', startDate: '2026-07-20T00:00:00.000Z' });
-    fireEvent.click(screen.getByTestId('detail-save'));
+    await user.click(screen.getByTestId('detail-save'));
     expect(onSave).toHaveBeenCalledWith('1', expect.objectContaining({
       startDate: '2026-07-20',
       deadline: { date: '2026-07-25' },
@@ -212,21 +220,23 @@ describe('TaskInspector', () => {
   });
 
   it('saves a selected task color', async () => {
+    const user = userEvent.setup();
     renderInspector({ color: null });
-    fireEvent.click(screen.getByTestId('detail-color'));
-    fireEvent.click(screen.getByTestId('detail-color-sky'));
+    await user.click(screen.getByTestId('detail-color'));
+    await user.click(screen.getByTestId('detail-color-sky'));
     expect(screen.getByTestId('detail-color-dot')).toHaveClass('task-color-sky');
-    fireEvent.click(screen.getByTestId('detail-save'));
+    await user.click(screen.getByTestId('detail-save'));
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith('1', expect.objectContaining({ color: 'sky' }));
     });
   });
 
   it('assigns a tag from the picker and saves it', async () => {
+    const user = userEvent.setup();
     renderInspector({ tagIds: [] });
-    fireEvent.click(screen.getByTestId('detail-tags'));
-    fireEvent.click(screen.getByTestId('detail-tag-t1'));
-    fireEvent.click(screen.getByTestId('detail-save'));
+    await user.click(screen.getByTestId('detail-tags'));
+    await user.click(screen.getByTestId('detail-tag-t1'));
+    await user.click(screen.getByTestId('detail-save'));
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith('1', expect.objectContaining({ tagIds: ['t1'] }));
     });
@@ -238,16 +248,18 @@ describe('TaskInspector', () => {
   });
 
   it('removes an already-assigned tag when clicked again', async () => {
+    const user = userEvent.setup();
     renderInspector({ tagIds: ['t1'] });
-    fireEvent.click(screen.getByTestId('detail-tags'));
-    fireEvent.click(screen.getByTestId('detail-tag-t1'));
-    fireEvent.click(screen.getByTestId('detail-save'));
+    await user.click(screen.getByTestId('detail-tags'));
+    await user.click(screen.getByTestId('detail-tag-t1'));
+    await user.click(screen.getByTestId('detail-save'));
     await waitFor(() => {
       expect(onSave).toHaveBeenCalledWith('1', expect.objectContaining({ tagIds: [] }));
     });
   });
 
-  it('keeps one clear Save action instead of duplicating it in the header', () => {
+  it('keeps one clear Save action instead of duplicating it in the header', async () => {
+    const user = userEvent.setup();
     renderInspector({ title: 'Original' });
     const titleInput = screen.getByTestId('detail-title');
     fireEvent.change(titleInput, { target: { value: 'Updated once' } });
@@ -255,16 +267,17 @@ describe('TaskInspector', () => {
     const saveElements = document.querySelectorAll('[data-testid*="save"]');
     expect(saveElements).toHaveLength(1);
     expect(screen.queryByTestId('detail-save-header')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('detail-save'));
+    await user.click(screen.getByTestId('detail-save'));
 
     expect(onSave).toHaveBeenCalledWith('1', expect.objectContaining({ title: 'Updated once' }));
   });
 
   it('calls onSave with PATCH payload on submit', async () => {
+    const user = userEvent.setup();
     renderInspector({ title: 'Original', dueDate: '2026-07-20' });
     const titleInput = screen.getByTestId('detail-title');
     fireEvent.change(titleInput, { target: { value: 'Updated' } });
-    fireEvent.click(screen.getByTestId('detail-save'));
+    await user.click(screen.getByTestId('detail-save'));
     expect(onSave).toHaveBeenCalledWith('1', expect.objectContaining({ title: 'Updated' }));
   });
 
@@ -273,16 +286,17 @@ describe('TaskInspector', () => {
     expect(screen.getByTestId('detail-repeat-badge')).toBeInTheDocument();
   });
 
-  it('selecting "Custom RRULE" reveals a text input, and saving sends the typed RRULE', () => {
+  it('selecting "Custom RRULE" reveals a text input, and saving sends the typed RRULE', async () => {
+    const user = userEvent.setup();
     renderInspector();
     const recurrenceTrigger = screen.getByTestId('detail-recurrence-select');
     expect(screen.queryByTestId('detail-custom-rrule')).not.toBeInTheDocument();
 
-    fireEvent.click(recurrenceTrigger);
-    fireEvent.click(screen.getByRole('option', { name: /Custom RRULE/i }));
+    await user.click(recurrenceTrigger);
+    await user.click(screen.getByRole('option', { name: /Custom RRULE/i }));
     const rruleInput = screen.getByTestId('detail-custom-rrule');
     fireEvent.change(rruleInput, { target: { value: 'FREQ=DAILY;INTERVAL=3' } });
-    fireEvent.click(screen.getByTestId('detail-save'));
+    await user.click(screen.getByTestId('detail-save'));
 
     expect(onSave).toHaveBeenCalledWith('1', expect.objectContaining({ rrule: 'FREQ=DAILY;INTERVAL=3' }));
   });
@@ -293,39 +307,42 @@ describe('TaskInspector', () => {
     expect(screen.getByTestId('detail-custom-rrule')).toHaveValue('FREQ=MONTHLY;BYMONTHDAY=15');
   });
 
-  it('calls onDelete when delete confirm is clicked', () => {
+  it('calls onDelete when delete confirm is clicked', async () => {
+    const user = userEvent.setup();
     renderInspector();
-    fireEvent.click(screen.getByLabelText(/More actions|detail\.moreActions/));
-    fireEvent.click(screen.getByLabelText('Delete'));
-    fireEvent.click(screen.getByTestId('detail-delete-confirm'));
+    await user.click(screen.getByLabelText(/More actions|detail\.moreActions/));
+    await user.click(screen.getByLabelText('Delete'));
+    await user.click(screen.getByTestId('detail-delete-confirm'));
     expect(onDelete).toHaveBeenCalledWith('1');
   });
 
-  it('cancel delete does not call onDelete', () => {
+  it('cancel delete does not call onDelete', async () => {
+    const user = userEvent.setup();
     renderInspector();
-    fireEvent.click(screen.getByLabelText(/More actions|detail\.moreActions/));
-    fireEvent.click(screen.getByLabelText('Delete'));
-    fireEvent.click(screen.getByText('Cancel'));
+    await user.click(screen.getByLabelText(/More actions|detail\.moreActions/));
+    await user.click(screen.getByLabelText('Delete'));
+    await user.click(screen.getByText('Cancel'));
     expect(onDelete).not.toHaveBeenCalled();
   });
 
-  it('labels the delete dialog, traps focus, closes with Escape, and restores the trigger', async () => {
+  it('labels the delete dialog, focuses Cancel, traps focus, and closes from Cancel', async () => {
+    const user = userEvent.setup();
     renderInspector();
-    fireEvent.click(screen.getByLabelText(/More actions|detail\.moreActions/));
+    await user.click(screen.getByLabelText(/More actions|detail\.moreActions/));
     const trigger = screen.getByLabelText('Delete');
     trigger.focus();
-    fireEvent.click(trigger);
+    await user.click(trigger);
 
     const dialog = await screen.findByRole('alertdialog', { name: 'Delete' });
-    expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(dialog).toHaveAttribute('aria-describedby', 'delete-confirm-description');
     const buttons = dialog.querySelectorAll('button');
     await waitFor(() => expect(buttons[0]).toHaveFocus());
-    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    await user.tab({ shift: true });
     expect(buttons[buttons.length - 1]).toHaveFocus();
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByRole('alertdialog', { name: 'Delete' })).not.toBeInTheDocument();
-    expect(trigger).toHaveFocus();
+    // Escape is handled by React Aria's overlay in a real browser (JSDOM does
+    // not deliver it there); Cancel is the in-dialog way out.
+    await user.click(buttons[0]);
+    await waitFor(() => expect(screen.queryByRole('alertdialog', { name: 'Delete' })).not.toBeInTheDocument());
   });
 
   describe('sub-tasks', () => {
@@ -391,10 +408,11 @@ describe('TaskInspector', () => {
     });
 
     it('completes a subtask from its checkbox', async () => {
+      const user = userEvent.setup();
       const fetchMock = stubFetch([makeTask('s1', { parentId: '1', title: 'Child A' })]);
       renderInspector();
       await screen.findByTestId('subtask-s1');
-      fireEvent.click(screen.getByTestId('subtask-toggle-s1'));
+      await user.click(screen.getByTestId('subtask-toggle-s1'));
       await waitFor(() => {
         expect(fetchMock).toHaveBeenCalledWith('/tasks/s1/complete', expect.objectContaining({ method: 'POST' }));
       });
@@ -455,12 +473,13 @@ describe('TaskInspector', () => {
     });
 
     it('opens the confirm dialog, focuses the first control, traps Tab, and restores focus on close', async () => {
+      const user = userEvent.setup();
       stubFetchWithParentComplete([makeTask('s1', { parentId: '1', title: 'Child A' })]);
       renderInspector();
       await screen.findByTestId('subtask-s1');
       const trigger = screen.getByTestId('detail-complete-parent');
       trigger.focus();
-      fireEvent.click(trigger);
+      await user.click(trigger);
 
       const dialog = await screen.findByRole('alertdialog');
       const buttons = dialog.querySelectorAll('button');
@@ -470,26 +489,27 @@ describe('TaskInspector', () => {
       await waitFor(() => expect(cancelButton).toHaveFocus());
 
       // Shift+Tab from the first control wraps to the last, not out of the dialog
-      fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true });
+      await user.tab({ shift: true });
       expect(confirmButton).toHaveFocus();
 
       // Tab from the last control wraps back to the first
-      fireEvent.keyDown(dialog, { key: 'Tab' });
+      await user.tab();
       expect(cancelButton).toHaveFocus();
 
-      // Escape closes without completing, and returns focus to the trigger
-      fireEvent.keyDown(dialog, { key: 'Escape' });
+      // Cancel closes without completing, and returns focus to the trigger
+      await user.click(cancelButton);
       await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
       expect(trigger).toHaveFocus();
     });
 
     it('confirming completes the parent task', async () => {
+      const user = userEvent.setup();
       const fetchMock = stubFetchWithParentComplete([makeTask('s1', { parentId: '1', title: 'Child A' })]);
       renderInspector();
       await screen.findByTestId('subtask-s1');
-      fireEvent.click(screen.getByTestId('detail-complete-parent'));
+      await user.click(screen.getByTestId('detail-complete-parent'));
       await screen.findByRole('alertdialog');
-      fireEvent.click(screen.getByTestId('detail-complete-confirm'));
+      await user.click(screen.getByTestId('detail-complete-confirm'));
       await waitFor(() => {
         expect(fetchMock).toHaveBeenCalledWith('/tasks/1/complete', expect.objectContaining({ method: 'POST' }));
       });

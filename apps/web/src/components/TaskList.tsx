@@ -134,7 +134,7 @@ function getPriorityChipClass(priority: number | null): string | null {
 }
 
 function getDueChipClass(dueClassName: string): string {
-  if (dueClassName.includes('destructive')) return 'chip-overdue';
+  if (dueClassName.includes('text-danger')) return 'chip-overdue';
   if (dueClassName.includes('text-accent')) return 'chip-today';
   return 'chip-neutral';
 }

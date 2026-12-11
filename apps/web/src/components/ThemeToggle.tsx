@@ -76,7 +76,7 @@ export function ThemeToggle({ variant = 'toggle' }: Props) {
   const label = t('common:themeToggle', { theme: resolved });
   return (
     <Tooltip delay={300}>
-      <Button isIconOnly size="sm" variant="ghost" aria-label={label} data-testid="theme-toggle" onPress={() => setTheme(next)}>
+      <Button isIconOnly size="sm" variant="ghost" aria-label={label} data-testid="theme-toggle" data-resolved-theme={resolved} onPress={() => setTheme(next)}>
         {resolved === 'dark' ? <Sun /> : <Moon />}
       </Button>
       <Tooltip.Content>

@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import type { Project, ProjectColumn, Task } from '@mindoist/shared/types';
 import { ProjectWorkspace } from './ProjectWorkspace';
 
@@ -150,11 +151,11 @@ describe('ProjectWorkspace', () => {
   });
 
   it('moves a task with the keyboard-accessible destination select', async () => {
+    const user = userEvent.setup();
     renderWorkspace();
-    const select = screen.getByRole('combobox', { name: 'Move Plan launch to another column' });
-    fireEvent.click(select);
-    await waitFor(() => expect(screen.getByRole('option', { name: 'Done' })).toBeInTheDocument());
-    fireEvent.click(screen.getByRole('option', { name: 'Done' }));
+    const select = screen.getAllByRole('button', { name: /Move Plan launch to another column/ })[0];
+    await user.click(select);
+    await user.click(await screen.findByRole('option', { name: 'Done' }));
     await waitFor(() => expect(onMoveTask).toHaveBeenCalledWith(tasks[0], columns[1]));
   });
 

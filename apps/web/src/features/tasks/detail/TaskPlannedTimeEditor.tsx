@@ -191,7 +191,7 @@ export function TaskPlannedTimeEditor({ taskId, defaultDate, onChanged }: Props)
               type="date"
               value={draft.date}
               onChange={event => setDraft(current => ({ ...current, date: event.target.value }))}
-              className="min-h-9 min-w-0 rounded-control border border-border bg-background px-2 text-[12px] text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-focus"
+              className="min-h-9 min-w-0 rounded-control border border-border bg-background px-2 text-[12px] text-foreground outline-none focus:border-focus focus:ring-2 focus:ring-focus"
             />
           </label>
           <label className="grid gap-1 text-[10px] font-medium text-muted">
@@ -200,7 +200,7 @@ export function TaskPlannedTimeEditor({ taskId, defaultDate, onChanged }: Props)
               type="time"
               value={draft.startTime}
               onChange={event => setDraft(current => ({ ...current, startTime: event.target.value }))}
-              className="min-h-9 w-[5.6rem] rounded-control border border-border bg-background px-2 text-[12px] tabular-nums text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-focus"
+              className="min-h-9 w-[5.6rem] rounded-control border border-border bg-background px-2 text-[12px] tabular-nums text-foreground outline-none focus:border-focus focus:ring-2 focus:ring-focus"
             />
           </label>
           <label className="grid gap-1 text-[10px] font-medium text-muted">
@@ -209,7 +209,7 @@ export function TaskPlannedTimeEditor({ taskId, defaultDate, onChanged }: Props)
               type="time"
               value={draft.endTime}
               onChange={event => setDraft(current => ({ ...current, endTime: event.target.value }))}
-              className="min-h-9 w-[5.6rem] rounded-control border border-border bg-background px-2 text-[12px] tabular-nums text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-focus"
+              className="min-h-9 w-[5.6rem] rounded-control border border-border bg-background px-2 text-[12px] tabular-nums text-foreground outline-none focus:border-focus focus:ring-2 focus:ring-focus"
             />
           </label>
           <div className="col-span-3 flex items-center justify-between gap-2">

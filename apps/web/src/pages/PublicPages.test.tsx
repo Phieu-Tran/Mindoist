@@ -22,8 +22,7 @@ describe('public pages', () => {
   it('introduces Mindoist and links to GitHub and the auth flow', () => {
     renderPublicPage(<LandingPage />);
 
-    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Mindoist');
-    expect(screen.getByRole('heading', { level: 2, name: /Plan what matters/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /Plan what matters/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /view source on github/i })).toHaveAttribute('href', GITHUB_URL);
     expect(screen.getAllByRole('link', { name: 'Get started' })[0]).toHaveAttribute('href', '/register');
     expect(screen.getAllByRole('link', { name: 'Privacy' })[0]).toHaveAttribute('href', '/privacy');

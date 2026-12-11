@@ -20,6 +20,15 @@ Object.defineProperty(Element.prototype, 'scrollIntoView', {
   value: () => {},
 });
 
+// HeroUI (Tabs indicator, overlays) waits for running animations through
+// Element.getAnimations, which JSDOM does not implement.
+if (!('getAnimations' in Element.prototype)) {
+  Object.defineProperty(Element.prototype, 'getAnimations', {
+    configurable: true,
+    value: () => [],
+  });
+}
+
 // Force UTC+7 timezone to match shared parser tests
 process.env.TZ = 'Asia/Bangkok';
 

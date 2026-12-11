@@ -145,7 +145,7 @@ export function AuthPage({
             <FieldError>{errors[field.name]}</FieldError>
           </TextField>
         ))}
-        <Button type="submit" fullWidth isPending={submitting} data-testid={submitTestId}>
+        <Button type="submit" fullWidth isPending={submitting} isDisabled={submitting} data-testid={submitTestId}>
           {submitting ? submittingLabel : submitLabel}
         </Button>
       </Form>

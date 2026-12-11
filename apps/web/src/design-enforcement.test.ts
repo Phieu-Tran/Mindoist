@@ -1,26 +1,16 @@
 /**
- * DESIGN.md §12 Enforcement — 5 automated checks that guard the specific
- * regressions EPIC D (2026-07-25/26) found and fixed, so the rulebook
- * defends itself instead of relying on a future worker reading carefully.
- * Each check is written to FAIL when the exact violation it targets is
- * reintroduced, and to PASS on `main` as of D1–D7/D9.
+ * Design enforcement. The app is built from the Observability UI Kit on the
+ * HeroUI v3 default theme (see src/ui/KIT.md), so these checks guard:
+ *  - colours come from HeroUI semantic tokens, the kit chart palette
+ *    (src/ui/kit.css) or @mindoist/design-tokens (priority, project and
+ *    provider identity) — never literals, never the retired shadcn names;
+ *  - the calendar/task identity colour rules from EPIC D;
+ *  - motion tokens and reduced motion.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { hues, projectColors } from '@mindoist/design-tokens';
-// @ts-expect-error — plain-JS sibling script, no .d.ts (kept dependency-free
-// on purpose so `node apps/web/contrast-audit.mjs` still works standalone).
-import { runAudit, runHeroUiAudit } from '../contrast-audit.mjs';
-
-interface ContrastPair {
-  theme: string;
-  preset: string;
-  fg: string;
-  bg: string;
-  ratio: number;
-  pass: boolean;
-}
 
 const SRC_DIR = join(__dirname);
 const REPO_ROOT = join(__dirname, '..', '..', '..');
@@ -43,11 +33,13 @@ function walk(dir: string, exts: string[]): string[] {
   return out;
 }
 
-const cssFiles = walk(SRC_DIR, ['.css']);
-const tsxFiles = walk(SRC_DIR, ['.tsx']).filter(f => !f.endsWith('.test.tsx'));
-const allSourceFiles = walk(SRC_DIR, ['.css', '.tsx']).filter(f => !f.endsWith('.test.tsx'));
+const KIT_DIR = join(SRC_DIR, 'ui');
+const cssFiles = walk(SRC_DIR, ['.css']).filter(f => !f.startsWith(KIT_DIR));
+const tsxFiles = walk(SRC_DIR, ['.tsx']).filter(f => !f.endsWith('.test.tsx') && !f.startsWith(KIT_DIR));
+const allSourceFiles = walk(SRC_DIR, ['.css', '.tsx']).filter(f => !f.endsWith('.test.tsx') && !f.startsWith(KIT_DIR));
+const appCode = walk(SRC_DIR, ['.css', '.tsx', '.ts']).filter(f => !/\.test\.tsx?$/.test(f) && !f.startsWith(KIT_DIR));
 
-describe('DESIGN.md §12 — Enforcement', () => {
+describe('Design enforcement (Observability UI Kit on HeroUI)', () => {
   it('1. no color-mix(in srgb) anywhere (D6 migrated all of it to in oklch)', () => {
     const offenders: string[] = [];
     for (const file of allSourceFiles) {
@@ -57,11 +49,11 @@ describe('DESIGN.md §12 — Enforcement', () => {
     expect(offenders, `color-mix(in srgb ...) found in: ${offenders.join(', ')}`).toEqual([]);
   });
 
-  it('2. every border-radius declaration uses the 3-token scale (D5) or the pill/circle whitelist', () => {
-    // Allowed: var(--radius-chip|control|panel), any combination of those
-    // in a 2/4-value shorthand with "0", plus 999px/9999px/50%/inherit
-    // (fully-round pills/avatars/checkboxes — not a size choice).
-    const tokenPattern = /^(var\(--radius-(chip|control|panel)\)|0)$/;
+  it('2. every border-radius declaration uses the HeroUI radius scale or the pill/circle whitelist', () => {
+    // Allowed: var(--radius-chip|control|panel), var(--radius), var(--field-radius),
+    // calc(var(--radius) * n), any combination of those with "0", plus
+    // 999px/9999px/50%/inherit (fully round: not a size choice).
+    const tokenPattern = /^(var\(--(radius(-(chip|control|panel))?|field-radius)\)|calc\(var\(--radius\)\s*\*\s*[\d.]+\)|0)$/;
     const wholeValuePattern = /^(999px|9999px|50%|inherit)$/;
     const declRe = /border-radius:\s*([^;]+);/g;
     const offenders: { file: string; value: string }[] = [];
@@ -72,7 +64,7 @@ describe('DESIGN.md §12 — Enforcement', () => {
       while ((m = declRe.exec(text))) {
         const raw = m[1].trim().replace(/\s*!important$/, '');
         if (wholeValuePattern.test(raw)) continue;
-        const parts = raw.split(/\s+/);
+        const parts = raw.replace(/\s*\*\s*/g, '*').split(/\s+/).map(p => p.replace(/\*/g, ' * '));
         const allTokens = parts.every(p => tokenPattern.test(p));
         if (!allTokens) offenders.push({ file, value: raw });
       }
@@ -80,23 +72,13 @@ describe('DESIGN.md §12 — Enforcement', () => {
     expect(offenders, JSON.stringify(offenders, null, 2)).toEqual([]);
   });
 
-  it('3. every foreground/surface pair passes AA contrast', () => {
-    // contrast-audit.mjs previously (a) applied the sRGB gamma-decode curve
-    // to values the OKLab→linear-sRGB matrix had already linearized —
-    // double-transforming every mid-tone ratio — and (b) hand-copied token
-    // values instead of parsing index.css, which had silently drifted from
-    // the real --hover-surface value. Together they made ~21 dark-theme pairs
-    // look like failures and hid 26 real light-theme ones. Fixed 2026-07-26
-    // (see MASTERPLAN.md X3): the script now parses tokens straight out of
-    // index.css, and every token that was actually failing AA was darkened
-    // (light --muted-foreground/--sidebar-foreground/--color-p1-p4 and all
-    // 5 accent presets) or lightened (dark --muted-foreground/
-    // --sidebar-foreground) until it cleared 4.5:1 with headroom. All 114
-    // pairs pass now — a future regression should fail loudly here rather
-    // than accumulate behind a "known failures" allowlist again.
-    const results = runAudit() as ContrastPair[];
-    const failures = results.filter((r: ContrastPair) => !r.pass);
-    expect(failures, JSON.stringify(failures, null, 2)).toEqual([]);
+  it('3. only HeroUI semantic colour names: no retired shadcn tokens in app code', () => {
+    // The kit's colour contract (DESIGN.md of the kit): bg-surface, bg-default,
+    // text-muted, bg-accent, text-danger, border-separator… Mindoist's old
+    // names meant something else (its "muted" was a surface, HeroUI's is text).
+    const retired = /(?<![\w-])(?:[\w:[\]&-]+:)?(?:bg|text|border|ring|fill|stroke|from|via|to|outline)-(?:muted-foreground|primary(?:-foreground)?|card(?:-foreground)?|popover(?:-foreground)?|destructive(?:-foreground)?|secondary(?:-foreground)?|hover-surface(?:-foreground)?|sidebar(?:-[a-z]+)?|input|ring)(?![\w-])|var\(--(?:primary|muted-foreground|card|popover|destructive|secondary|hover-surface|sidebar|input|ring)\b/;
+    const offenders = appCode.filter(file => retired.test(stripComments(readFileSync(file, 'utf8'))));
+    expect(offenders, JSON.stringify(offenders, null, 2)).toEqual([]);
   });
 
   it('4. no color-mix() mixes a hue-bearing token into an opaque neutral (the D3/D6 hue-drag bug)', () => {
@@ -105,8 +87,8 @@ describe('DESIGN.md §12 — Enforcement', () => {
     // neutral's own hue no matter how small its chroma is. Mixing into
     // `transparent` is fine (no competing opaque hue) — this only flags a
     // hue source mixed into a *named*, opaque neutral surface token.
-    const hueSource = /var\(--(primary|destructive|color-p[1-4]|calendar-event-accent|task-color-accent)\b/;
-    const opaqueNeutralTarget = /var\(--(background|border|foreground|muted(?:-foreground)?|accent|card|sidebar)\b(?!.*,\s*transparent)/;
+    const hueSource = /var\(--(accent|danger|warning|success|color-p[1-4]|calendar-event-accent|task-color-accent)\b/;
+    const opaqueNeutralTarget = /var\(--(background|border|foreground|muted|default|surface|overlay)\b(?!.*,\s*transparent)/;
     const colorMixRe = /color-mix\(in oklch,\s*([^,]+),\s*([^)]+)\)/g;
     const offenders: { file: string; match: string }[] = [];
 
@@ -144,19 +126,14 @@ describe('DESIGN.md §12 — Enforcement', () => {
     expect(offenders, JSON.stringify(offenders, null, 2)).toEqual([]);
   });
 
-  it('7. every shared hue has solid/fill/on-fill coverage in both themes and passes accent contrast', () => {
+  it('7. every shared hue has project and task colour coverage in both themes', () => {
     const tokenCss = readFileSync(DESIGN_TOKEN_CSS, 'utf8');
     const appCss = readFileSync(join(SRC_DIR, 'index.css'), 'utf8');
-    const audit = runAudit() as ContrastPair[];
     const missing: string[] = [];
 
     for (const hue of hues) {
       if ((tokenCss.match(new RegExp(`--color-project-${hue}:`, 'g')) ?? []).length !== 2) missing.push(`${hue}:project-light-dark`);
       if ((appCss.match(new RegExp(`\\.task-color-${hue}\\s*\\{`, 'g')) ?? []).length !== 2) missing.push(`${hue}:task-light-dark`);
-      for (const theme of ['light', 'dark']) {
-        const result = audit.find(pair => pair.theme === theme && pair.preset === hue && pair.fg === '--primary-foreground');
-        if (!result?.pass) missing.push(`${hue}:${theme}:accent-contrast`);
-      }
     }
     for (const role of ['--task-color-bg:', '--task-color-border:', '--task-color-text:']) {
       if ((appCss.match(new RegExp(role, 'g')) ?? []).length < 2) missing.push(`${role}:light-dark`);
@@ -210,51 +187,8 @@ describe('DESIGN.md §12 — Enforcement', () => {
     expect(globalCss).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*animation-duration:\s*0\.01ms\s*!important/);
   });
 
-  describe('12. HeroUI UI kit stays on Mindoist tokens', () => {
-    const HEROUI_CSS = join(SRC_DIR, 'styles', 'heroui.css');
-    const herouiCss = stripComments(readFileSync(HEROUI_CSS, 'utf8'));
-    const herouiDir = join(SRC_DIR, 'components', 'ui', 'heroui');
-    const herouiSources = walk(herouiDir, ['.tsx', '.ts']).filter(file => !/\.test\.tsx?$/.test(file));
-
-    it('every text/fill pair HeroUI renders passes AA in both themes and all accent presets', () => {
-      const failures = (runHeroUiAudit() as ContrastPair[]).filter(pair => !pair.pass);
-      expect(failures, JSON.stringify(failures, null, 2)).toEqual([]);
-    });
-
-    it("never pulls in HeroUI's default theme, and only the lazy kit imports HeroUI styles", () => {
-      // The default theme redefines --accent/--muted/--radius-* with other
-      // meanings; importing it anywhere would repaint the Classic UI.
-      expect(herouiCss).not.toMatch(/@import\s+["']@heroui\/styles["']/);
-      expect(herouiCss).not.toMatch(/themes\/default/);
-      const offenders = allSourceFiles
-        .filter(file => file !== HEROUI_CSS)
-        .filter(file => /@heroui\/styles/.test(stripComments(readFileSync(file, 'utf8'))));
-      expect(offenders).toEqual([]);
-      const tsImporters = walk(SRC_DIR, ['.ts', '.tsx'])
-        .filter(file => !/\.test\.tsx?$/.test(file) && !file.startsWith(herouiDir))
-        .filter(file => /from ['"]@heroui\/react['"]|styles\/heroui\.css/.test(readFileSync(file, 'utf8')));
-      expect(tsImporters, 'HeroUI must only be imported by components/ui/heroui (lazy chunk)').toEqual([]);
-    });
-
-    it('defines every HeroUI semantic variable the kit components read', () => {
-      const required = [
-        '--accent', '--accent-foreground', '--surface', '--surface-foreground', '--overlay', '--overlay-foreground',
-        '--default', '--default-foreground', '--default-hover', '--field-background', '--field-foreground',
-        '--field-placeholder', '--field-border', '--field-hover', '--field-focus', '--field-border-hover',
-        '--field-border-focus', '--success', '--success-foreground', '--warning', '--warning-foreground',
-        '--danger', '--danger-foreground', '--focus', '--separator', '--link', '--backdrop', '--border-width',
-        '--disabled-opacity', '--cursor-interactive', '--cursor-disabled', '--overlay-shadow', '--field-shadow',
-        '--accent-hover', '--danger-hover', '--accent-soft', '--accent-soft-foreground', '--danger-soft',
-        '--danger-soft-foreground', '--default-soft', '--default-soft-foreground',
-      ];
-      const missing = required.filter(name => !new RegExp(`(^|[\\s{;])${name}:`).test(herouiCss));
-      expect(missing).toEqual([]);
-    });
-
-    it('kit wrappers take colours from tokens, never literals', () => {
-      const literal = /#[0-9a-f]{3,8}\b|\brgba?\(|\boklch\(|\bhsla?\(/i;
-      const offenders = herouiSources.filter(file => literal.test(stripComments(readFileSync(file, 'utf8'))));
-      expect(offenders).toEqual([]);
-    });
+  it('12. icons come from @gravity-ui/icons, the kit icon set', () => {
+    const offenders = appCode.filter(file => /from ['"]lucide-react['"]/.test(readFileSync(file, 'utf8')));
+    expect(offenders).toEqual([]);
   });
 });

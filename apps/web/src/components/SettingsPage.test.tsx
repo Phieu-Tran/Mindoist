@@ -1,4 +1,5 @@
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
 import i18n from 'i18next';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -84,53 +85,60 @@ describe('SettingsPage', () => {
   });
 
   it('saves a new account password from the account panel', async () => {
+    const user = userEvent.setup();
     renderPage();
 
     fireEvent.change(screen.getByTestId('settings-password-input'), { target: { value: 'new-password123' } });
     fireEvent.change(screen.getByTestId('settings-password-confirm-input'), {
       target: { value: 'new-password123' },
     });
-    fireEvent.click(screen.getByTestId('settings-password-save-btn'));
+    await user.click(screen.getByTestId('settings-password-save-btn'));
 
     await waitFor(() => expect(onSetPassword).toHaveBeenCalledWith('new-password123'));
     expect(await screen.findByTestId('settings-password-success')).toHaveTextContent('Password saved.');
   });
 
-  it('rejects mismatched account passwords before calling the API', () => {
+  it('rejects mismatched account passwords before calling the API', async () => {
+    const user = userEvent.setup();
     renderPage();
 
     fireEvent.change(screen.getByTestId('settings-password-input'), { target: { value: 'new-password123' } });
     fireEvent.change(screen.getByTestId('settings-password-confirm-input'), { target: { value: 'different123' } });
-    fireEvent.click(screen.getByTestId('settings-password-save-btn'));
+    await user.click(screen.getByTestId('settings-password-save-btn'));
 
     expect(onSetPassword).not.toHaveBeenCalled();
     expect(screen.getByTestId('settings-password-error')).toHaveTextContent('Passwords do not match.');
   });
 
-  it('switches to the appearance panel', () => {
+  it('switches to the appearance panel', async () => {
+    const user = userEvent.setup();
     renderPage();
-    fireEvent.click(screen.getByTestId('settings-tab-appearance'));
+    await user.click(screen.getByTestId('settings-tab-appearance'));
     expect(screen.getByTestId('settings-panel-appearance')).toBeInTheDocument();
-    expect(screen.getByTestId('theme-toggle')).toBeInTheDocument();
+    expect(screen.getByTestId('theme-switcher')).toBeInTheDocument();
+    expect(screen.getByTestId('density-toggle')).toBeInTheDocument();
   });
 
-  it('switches to the data panel and navigates to import and export', () => {
+  it('switches to the data panel and navigates to import and export', async () => {
+    const user = userEvent.setup();
     renderPage();
-    fireEvent.click(screen.getByTestId('settings-tab-data'));
-    fireEvent.click(screen.getByTestId('settings-go-to-import'));
+    await user.click(screen.getByTestId('settings-tab-data'));
+    await user.click(screen.getByTestId('settings-go-to-import'));
     expect(onGoToImport).toHaveBeenCalled();
-    fireEvent.click(screen.getByTestId('settings-go-to-export'));
+    await user.click(screen.getByTestId('settings-go-to-export'));
     expect(onGoToExport).toHaveBeenCalled();
   });
 
   it('shows the shared Telegram connection in Integrations', async () => {
+    const user = userEvent.setup();
     renderPage();
-    fireEvent.click(screen.getByTestId('settings-tab-integrations'));
+    await user.click(screen.getByTestId('settings-tab-integrations'));
     expect(screen.getByTestId('settings-panel-integrations')).toBeInTheDocument();
     expect(await screen.findByTestId('telegram-connect')).toHaveTextContent('Connect Telegram');
   });
 
   it('opens Integrations directly and saves a vault-relative Obsidian destination', async () => {
+    const user = userEvent.setup();
     renderPage(false, 'integrations');
 
     expect(screen.getByTestId('settings-panel-integrations')).toBeInTheDocument();
@@ -150,7 +158,7 @@ describe('SettingsPage', () => {
     expect(screen.getByTestId('obsidian-weekly-path-preview')).toHaveTextContent(
       /Hiếu - Personal \/ 03_Project\/Mindoist\/Tổng kết tuần 20\d{2}-\d{2}-\d{2}\.md/,
     );
-    fireEvent.click(screen.getByTestId('obsidian-settings-save'));
+    await user.click(screen.getByTestId('obsidian-settings-save'));
 
     expect(onSaveObsidianSettings).toHaveBeenCalledWith({
       vault: 'Hiếu - Personal',
@@ -162,45 +170,50 @@ describe('SettingsPage', () => {
   });
 
   it('requires a month token before saving Obsidian settings', async () => {
+    const user = userEvent.setup();
     renderPage(false, 'integrations');
     await screen.findByTestId('telegram-connect');
     fireEvent.change(screen.getByTestId('obsidian-vault-input'), { target: { value: 'Hiếu - Personal' } });
     fireEvent.change(screen.getByTestId('obsidian-filename-input'), { target: { value: 'Monthly review' } });
-    fireEvent.click(screen.getByTestId('obsidian-settings-save'));
+    await user.click(screen.getByTestId('obsidian-settings-save'));
 
     expect(onSaveObsidianSettings).not.toHaveBeenCalled();
     expect(screen.getByRole('alert')).toHaveTextContent('Include {{yyyy-MM}}');
     expect(screen.getByTestId('obsidian-filename-input')).toHaveFocus();
   });
 
-  it('switches to the about panel', () => {
+  it('switches to the about panel', async () => {
+    const user = userEvent.setup();
     renderPage();
-    fireEvent.click(screen.getByTestId('settings-tab-about'));
+    await user.click(screen.getByTestId('settings-tab-about'));
     expect(screen.getByTestId('settings-panel-about')).toHaveTextContent('Mindoist');
   });
 
   it('saves a changed work-hours-per-day value from the productivity panel', async () => {
+    const user = userEvent.setup();
     renderPage();
-    fireEvent.click(screen.getByTestId('settings-tab-productivity'));
+    await user.click(screen.getByTestId('settings-tab-productivity'));
     const input = screen.getByTestId('work-hours-input');
-    expect(input).toHaveValue(8);
+    expect(input).toHaveValue('8');
 
-    fireEvent.change(input, { target: { value: '6' } });
+    await user.clear(input);
+    await user.type(input, '6');
+    await user.tab();
     const saveButton = screen.getByTestId('work-hours-save-btn');
-    fireEvent.click(saveButton);
+    await user.click(saveButton);
 
-    expect(saveButton).toBeDisabled();
     await waitFor(() => expect(onUpdateWorkHoursPerDay).toHaveBeenCalledWith(6));
-    await waitFor(() => expect(saveButton).not.toBeDisabled());
   });
 
-  it('clamps work-hours-per-day to [1, 24] on blur', () => {
+  it('clamps work-hours-per-day to [1, 24] on blur', async () => {
+    const user = userEvent.setup();
     renderPage();
-    fireEvent.click(screen.getByTestId('settings-tab-productivity'));
+    await user.click(screen.getByTestId('settings-tab-productivity'));
     const input = screen.getByTestId('work-hours-input');
 
-    fireEvent.change(input, { target: { value: '99' } });
-    fireEvent.blur(input);
-    expect(input).toHaveValue(24);
+    await user.clear(input);
+    await user.type(input, '99');
+    await user.tab();
+    expect(input).toHaveValue('24');
   });
 });

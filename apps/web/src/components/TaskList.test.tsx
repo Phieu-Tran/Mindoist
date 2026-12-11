@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
 import i18n from 'i18next';
 import { TaskList } from './TaskList';
@@ -144,28 +145,31 @@ describe('TaskList', () => {
     }
   });
 
-  it('calls onToggle when checkbox is clicked', () => {
+  it('calls onToggle when checkbox is clicked', async () => {
+    const user = userEvent.setup();
     const task = makeTask('1', 'Buy milk');
     renderList([task]);
-    fireEvent.click(screen.getByTestId('task-toggle-1'));
+    await user.click(screen.getByTestId('task-toggle-1'));
     expect(onToggle).toHaveBeenCalledWith(task);
   });
 
-  it('excludes tasks awaiting creation from bulk actions', () => {
+  it('excludes tasks awaiting creation from bulk actions', async () => {
+    const user = userEvent.setup();
     const saved = [makeTask('1', 'First saved'), makeTask('2', 'Second saved')];
     const onBulkComplete = vi.fn();
     renderList([...saved, makeTask('optimistic-3', 'Still saving')], false, null, 'inbox', { onBulkComplete });
     expect(screen.getByTestId('task-optimistic-3')).toHaveAttribute('inert');
-    fireEvent.click(screen.getByTestId('task-select-1'));
-    fireEvent.click(screen.getByTestId('bulk-select-visible'));
-    fireEvent.click(screen.getByTestId('bulk-complete'));
+    await user.click(screen.getByTestId('task-select-1'));
+    await user.click(screen.getByTestId('bulk-select-visible'));
+    await user.click(screen.getByTestId('bulk-complete'));
     expect(onBulkComplete).toHaveBeenCalledWith(saved);
   });
 
-  it('calls onSelect when task title is clicked', () => {
+  it('calls onSelect when task title is clicked', async () => {
+    const user = userEvent.setup();
     const task = makeTask('1', 'Buy milk');
     renderList([task]);
-    fireEvent.click(screen.getByTestId('task-title-1'));
+    await user.click(screen.getByTestId('task-title-1'));
     expect(onSelect).toHaveBeenCalledWith(task);
   });
 
@@ -183,9 +187,10 @@ describe('TaskList', () => {
     expect(screen.getByTestId('retry-btn')).toBeInTheDocument();
   });
 
-  it('retry button calls onRetry', () => {
+  it('retry button calls onRetry', async () => {
+    const user = userEvent.setup();
     renderList([], false, 'Network error');
-    fireEvent.click(screen.getByTestId('retry-btn'));
+    await user.click(screen.getByTestId('retry-btn'));
     expect(onRetry).toHaveBeenCalled();
   });
 
@@ -279,7 +284,8 @@ describe('TaskList', () => {
     expect(screen.getByTestId('task-priority-1')).toHaveTextContent('P1');
   });
 
-  it('selects visible tasks for bulk completion', () => {
+  it('selects visible tasks for bulk completion', async () => {
+    const user = userEvent.setup();
     const tasks = [
       makeTask('1', 'Open one'),
       makeTask('2', 'Open two'),
@@ -289,27 +295,29 @@ describe('TaskList', () => {
 
     renderList(tasks, false, null, 'all', { onBulkComplete });
     expect(screen.queryByTestId('bulk-action-bar')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('task-select-1'));
-    fireEvent.click(screen.getByTestId('bulk-select-visible'));
+    await user.click(screen.getByTestId('task-select-1'));
+    await user.click(screen.getByTestId('bulk-select-visible'));
 
     expect(screen.getByTestId('bulk-selected-count')).toHaveTextContent('3 selected');
-    fireEvent.click(screen.getByTestId('bulk-complete'));
+    await user.click(screen.getByTestId('bulk-complete'));
     expect(onBulkComplete).toHaveBeenCalledWith([tasks[0], tasks[1]]);
   });
 
-  it('bulk deletes the selected task rows', () => {
+  it('bulk deletes the selected task rows', async () => {
+    const user = userEvent.setup();
     const tasks = [makeTask('1', 'Keep'), makeTask('2', 'Delete me')];
     const onBulkDelete = vi.fn();
 
     renderList(tasks, false, null, 'all', { onBulkDelete });
-    fireEvent.click(screen.getByTestId('task-select-2'));
+    await user.click(screen.getByTestId('task-select-2'));
 
     expect(screen.getByTestId('bulk-selected-count')).toHaveTextContent('1 selected');
-    fireEvent.click(screen.getByTestId('bulk-delete'));
+    await user.click(screen.getByTestId('bulk-delete'));
     expect(onBulkDelete).toHaveBeenCalledWith([tasks[1]]);
   });
 
-  it('uses the shared controlled selection used by keyboard shortcuts', () => {
+  it('uses the shared controlled selection used by keyboard shortcuts', async () => {
+    const user = userEvent.setup();
     const onBulkSelectionChange = vi.fn();
     renderList(
       [makeTask('1', 'First'), makeTask('2', 'Second')],
@@ -324,7 +332,7 @@ describe('TaskList', () => {
     );
 
     expect(screen.getByTestId('bulk-selected-count')).toHaveTextContent('2 selected');
-    fireEvent.click(screen.getByTestId('task-select-1'));
+    await user.click(screen.getByTestId('task-select-1'));
     expect([...onBulkSelectionChange.mock.calls[0][0]]).toEqual(['2']);
   });
 

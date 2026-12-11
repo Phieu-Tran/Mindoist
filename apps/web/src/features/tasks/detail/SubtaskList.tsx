@@ -123,7 +123,7 @@ export function SubtaskList(props: SubtaskListProps) {
             }}
             placeholder={t('detail.addSubtask')}
             disabled={props.addingSubtask}
-            className="h-9 flex-1 border-transparent bg-background/80 text-sm focus-visible:border-ring"
+            className="h-9 flex-1 border-transparent bg-background/80 text-sm focus-visible:border-focus"
           />
         </div>
       )}

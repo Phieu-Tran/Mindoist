@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { calendarDay } from '@/test/calendar';
+import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
 import i18n from 'i18next';
 import { CountdownList } from './CountdownList';
@@ -57,29 +59,32 @@ describe('CountdownList', () => {
   });
 
   it('submits the add form with title, date, and color', async () => {
+    const user = userEvent.setup();
     renderList([]);
-    fireEvent.click(screen.getByTestId('countdown-add-toggle'));
+    await user.click(screen.getByTestId('countdown-add-toggle'));
     fireEvent.change(screen.getByTestId('countdown-title-input'), { target: { value: 'Trip' } });
-    fireEvent.click(screen.getByTestId('countdown-date-input'));
-    fireEvent.click(screen.getByText('15', { selector: 'button' }));
-    fireEvent.click(screen.getByTestId('countdown-submit'));
+    await user.click(screen.getByTestId('countdown-date-input'));
+    await user.click(calendarDay(15));
+    await user.click(screen.getByTestId('countdown-submit'));
     const today = new Date();
     const expectedDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-15`;
     expect(onCreate).toHaveBeenCalledWith(expect.objectContaining({ title: 'Trip', targetDate: expectedDate }));
   });
 
-  it('deletes a countdown', () => {
+  it('deletes a countdown', async () => {
+    const user = userEvent.setup();
     renderList([makeCountdown('1', 'Birthday', '2999-01-01T00:00:00.000Z')]);
-    fireEvent.click(screen.getByLabelText('Delete countdown'));
+    await user.click(screen.getByLabelText('Delete countdown'));
     expect(onDelete).toHaveBeenCalledWith('1');
   });
 
   it('edits an existing countdown without creating a duplicate', async () => {
+    const user = userEvent.setup();
     renderList([makeCountdown('1', 'Birthday', '2030-06-15T00:00:00.000Z')]);
-    fireEvent.click(screen.getByLabelText(/Edit countdown|countdown\.edit/));
+    await user.click(screen.getByLabelText(/Edit countdown|countdown\.edit/));
     expect(screen.getByTestId('countdown-title-input')).toHaveValue('Birthday');
     fireEvent.change(screen.getByTestId('countdown-title-input'), { target: { value: 'Family birthday' } });
-    fireEvent.click(screen.getByTestId('countdown-submit'));
+    await user.click(screen.getByTestId('countdown-submit'));
 
     await waitFor(() => expect(onUpdate).toHaveBeenCalledWith(
       '1',
