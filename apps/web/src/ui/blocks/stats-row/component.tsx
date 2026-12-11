@@ -31,6 +31,8 @@ export interface StatItem {
   data?: number[]
   /** The one number that matters most: an accent card (use once per row). */
   highlight?: boolean
+  /** Extra attributes for the card, e.g. a test id. */
+  attributes?: Record<`data-${string}`, string>
 }
 
 export interface StatsRowProps extends DomProps {
@@ -52,7 +54,7 @@ const trendText = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(
 
 function Highlight({ s, locale }: { s: StatItem; locale?: string }) {
   return (
-    <div className="relative overflow-hidden rounded-3xl p-5 text-accent-foreground shadow-surface" style={{ background: 'linear-gradient(135deg, var(--accent), color-mix(in oklch, var(--accent) 55%, var(--chart-7)))' }}>
+    <div {...s.attributes} className="relative overflow-hidden rounded-3xl p-5 text-accent-foreground shadow-surface" style={{ background: 'linear-gradient(135deg, var(--accent), color-mix(in oklch, var(--accent) 55%, var(--chart-7)))' }}>
       <span className="pointer-events-none absolute -end-10 -top-12 size-40 rounded-full bg-white/10" aria-hidden />
       <span className="pointer-events-none absolute -bottom-16 end-16 size-32 rounded-full bg-white/10" aria-hidden />
       <div className="relative flex items-center gap-2 text-sm opacity-90">
@@ -86,7 +88,7 @@ function Highlight({ s, locale }: { s: StatItem; locale?: string }) {
 
 function StatCard({ s, locale }: { s: StatItem; locale?: string }) {
   return (
-    <Card>
+    <Card {...s.attributes}>
       <Card.Content className="flex flex-col gap-4">
         <div className="flex items-center gap-3">
           {s.icon && (

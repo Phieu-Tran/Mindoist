@@ -2,7 +2,12 @@ import { useMemo, useState } from 'react';
 import { TriangleExclamation as AlertTriangle, ChartColumn as BarChart3, CircleCheck as CheckCircle2, Circle, Target } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import type { Project, Tag, Task, TimeBlock } from '@mindoist/shared/types';
-import { Button } from './ui/button';
+import { Alert, Button, ListBox, Select, Skeleton, ToggleButton, ToggleButtonGroup } from '@heroui/react';
+import { PageHeader } from '@/ui/blocks/page-header/component';
+import { StatsRow } from '@/ui/blocks/stats-row/component';
+import { ChartCard } from '@/ui/blocks/chart-card/component';
+import { EmptyBlock } from '@/ui/blocks/empty-block/component';
+import { BarChart } from '@/ui/composites/bar-chart/component';
 import { cn } from '@/lib/utils';
 import { SummaryCalendar } from './SummaryCalendar';
 import { SummaryPlannedActual } from './SummaryPlannedActual';
@@ -191,171 +196,174 @@ export function SummaryDashboard({
 
   if (loading) {
     return (
-      <div data-testid="summary-loading" className="grid gap-4 animate-pulse" aria-label={t('summary.loading')}>
-        <div className="h-9 w-52 rounded-md bg-default" />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-          {[0, 1, 2, 3, 4].map(item => <div key={item} className="h-28 rounded-xl bg-default" />)}
+      <div data-testid="summary-loading" className="flex flex-col gap-4" aria-label={t('summary.loading')} aria-busy="true">
+        <Skeleton className="h-9 w-52 rounded-lg" />
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+          {[0, 1, 2, 3, 4].map(item => <Skeleton key={item} className="h-28 rounded-3xl" />)}
         </div>
-        <div className="h-64 rounded-xl bg-default" />
+        <Skeleton className="h-64 rounded-3xl" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div data-testid="summary-error" role="alert" className="rounded-xl border border-danger/30 bg-danger/10 p-5 text-sm text-danger">
-        <p className="m-0">{error}</p>
-        <Button type="button" variant="outline" size="sm" className="mt-3" onClick={onRetry}>
-          {t('list.retry')}
-        </Button>
-      </div>
+      <Alert status="danger" data-testid="summary-error">
+        <Alert.Indicator />
+        <Alert.Content>
+          <Alert.Description>{error}</Alert.Description>
+        </Alert.Content>
+        <Button size="sm" variant="secondary" onPress={onRetry}>{t('list.retry')}</Button>
+      </Alert>
     );
   }
 
+  const rangeSwitch = (
+    <ToggleButtonGroup
+      aria-label={t('summary.range')}
+      size="sm"
+      selectionMode="single"
+      disallowEmptySelection
+      selectedKeys={[range]}
+      onSelectionChange={keys => {
+        const [next] = [...keys];
+        if (next === 'week' || next === 'month' || next === 'year') setRange(next);
+      }}
+    >
+      {trendRanges.map(nextRange => (
+        <ToggleButton key={nextRange} id={nextRange} data-testid={`summary-range-${nextRange}`}>
+          {t(`summary.${nextRange}`)}
+        </ToggleButton>
+      ))}
+    </ToggleButtonGroup>
+  );
+
+  const projectFilter = (
+    <Select
+      aria-label={t('summary.projectFilter')}
+      selectedKey={projectId}
+      onSelectionChange={key => setProjectId(String(key))}
+      className="w-52"
+      data-testid="summary-project-filter"
+    >
+      <Select.Trigger>
+        <Select.Value />
+        <Select.Indicator />
+      </Select.Trigger>
+      <Select.Popover>
+        <ListBox>
+          <ListBox.Item id="all" textValue={t('summary.allProjects')}>{t('summary.allProjects')}<ListBox.ItemIndicator /></ListBox.Item>
+          <ListBox.Item id="none" textValue={t('summary.noProject')}>{t('summary.noProject')}<ListBox.ItemIndicator /></ListBox.Item>
+          {projects.map(project => (
+            <ListBox.Item key={project.id} id={project.id} textValue={project.name}>{project.name}<ListBox.ItemIndicator /></ListBox.Item>
+          ))}
+        </ListBox>
+      </Select.Popover>
+    </Select>
+  );
+
+  const priorityLabel = (priority: 1 | 2 | 3 | 4 | 'none') => (priority === 'none' ? t('detail.noPriority') : `P${priority}`);
+
   return (
-    <section data-testid="summary-dashboard" className="summary-dashboard" aria-labelledby="summary-title">
-      <header className="summary-header">
-        <div>
-          <p className="summary-eyebrow">{t('summary.eyebrow')}</p>
-          <h2 id="summary-title" className="summary-title">{t('summary.title')}</h2>
-          <p className="summary-subtitle">{t('summary.subtitle')}</p>
-        </div>
-        <label className="summary-project-filter">
-          <span>{t('summary.projectFilter')}</span>
-          <select data-testid="summary-project-filter" value={projectId} onChange={event => setProjectId(event.target.value)}>
-            <option value="all">{t('summary.allProjects')}</option>
-            <option value="none">{t('summary.noProject')}</option>
-            {projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
-          </select>
-        </label>
-      </header>
+    <section data-testid="summary-dashboard" aria-labelledby="summary-title" className="flex flex-col gap-6">
+      <PageHeader
+        className="mb-0"
+        pretitle={t('summary.eyebrow')}
+        title={<span id="summary-title">{t('summary.title')}</span>}
+        description={t('summary.subtitle')}
+        actions={<>{projectFilter}{rangeSwitch}</>}
+      />
 
       {tasks.length === 0 ? (
-        <div data-testid="summary-empty" className="summary-empty">
-          <BarChart3 aria-hidden="true" />
-          <h3>{t('summary.emptyTitle')}</h3>
-          <p>{t('summary.emptyDescription')}</p>
-        </div>
+        <EmptyBlock
+          data-testid="summary-empty"
+          dashed
+          icon={<BarChart3 />}
+          title={t('summary.emptyTitle')}
+          description={t('summary.emptyDescription')}
+        />
       ) : (
         <>
-          <div className="summary-stats">
-            <article data-testid="summary-total" className="summary-stat">
-              <Target aria-hidden="true" />
-              <div><span>{t('summary.total')}</span><strong>{stats.total}</strong></div>
-            </article>
-            <article data-testid="summary-open" className="summary-stat">
-              <Circle aria-hidden="true" />
-              <div><span>{t('summary.open')}</span><strong>{stats.open}</strong></div>
-            </article>
-            <article data-testid="summary-completed" className="summary-stat summary-stat-success">
-              <CheckCircle2 aria-hidden="true" />
-              <div><span>{t('summary.completed')}</span><strong>{stats.completed}</strong><small>{stats.completionRate}%</small></div>
-            </article>
-            <article data-testid="summary-completed-period" className="summary-stat summary-stat-success">
-              <BarChart3 aria-hidden="true" />
-              <div><span>{t(`summary.${range}`)}</span><strong>{stats.completedInPeriod}</strong></div>
-            </article>
-            <article data-testid="summary-overdue" className="summary-stat summary-stat-danger">
-              <AlertTriangle aria-hidden="true" />
-              <div><span>{t('summary.overdue')}</span><strong>{stats.overdue}</strong></div>
-            </article>
-          </div>
+          <StatsRow
+            columns={5}
+            items={[
+              { id: 'total', label: t('summary.total'), value: stats.total, icon: <Target />, slot: 0, attributes: { 'data-testid': 'summary-total' } },
+              { id: 'open', label: t('summary.open'), value: stats.open, icon: <Circle />, slot: 3, attributes: { 'data-testid': 'summary-open' } },
+              { id: 'completed', label: t('summary.completed'), value: stats.completed, caption: `${stats.completionRate}%`, icon: <CheckCircle2 />, highlight: true, attributes: { 'data-testid': 'summary-completed' } },
+              { id: 'period', label: t(`summary.${range}`), value: stats.completedInPeriod, icon: <BarChart3 />, slot: 2, attributes: { 'data-testid': 'summary-completed-period' } },
+              { id: 'overdue', label: t('summary.overdue'), value: stats.overdue, icon: <AlertTriangle />, slot: 7, attributes: { 'data-testid': 'summary-overdue' } },
+            ]}
+          />
 
-          <div className="summary-grid">
+          <div className="grid gap-4 xl:grid-cols-2">
             <SummaryPlannedActual
               from={timeStoryRange.from}
               to={timeStoryRange.to}
               taskIds={filteredTasks.map(task => task.id)}
               timeBlocks={timeBlocks}
             />
-            <article className="summary-panel summary-trend-panel">
-              <div className="summary-panel-heading">
-                <div>
-                  <h3>{t('summary.trend')}</h3>
-                  <p>{t('summary.trendDescription')}</p>
-                </div>
-                <div className="summary-range" role="group" aria-label={t('summary.range')}>
-                  {trendRanges.map(nextRange => (
-                    <button
-                      key={nextRange}
-                      type="button"
-                      data-testid={`summary-range-${nextRange}`}
-                      aria-pressed={range === nextRange}
-                      onClick={() => setRange(nextRange)}
-                    >
-                      {t(`summary.${nextRange}`)}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <div className={cn('summary-trend', range === 'month' && 'summary-trend-month', range === 'year' && 'summary-trend-year')} role="list" aria-label={t('summary.trendAria', { range: t(`summary.${range}`) })}>
-                {trend.map(day => (
-                  <div key={day.key} role="listitem" className="summary-trend-column" aria-label={t('summary.bucketCompleted', { date: day.key, count: day.count })}>
-                    <span className="summary-trend-value">{day.count || ''}</span>
-                    <span className={`summary-trend-bar summary-level-${day.level}`} aria-hidden="true" />
-                    <span className="summary-trend-label">{day.label}</span>
-                  </div>
-                ))}
-              </div>
-            </article>
+            <ChartCard
+              title={t('summary.trend')}
+              description={t('summary.trendDescription')}
+              footer={<span className="sr-only">{t('summary.trendAria', { range: t(`summary.${range}`) })}</span>}
+            >
+              <BarChart
+                categories={trend.map(bucket => bucket.label)}
+                series={[{ id: 'completed', name: t('summary.completed'), data: trend.map(bucket => bucket.count), slot: 0 }]}
+                height={220}
+              />
+            </ChartCard>
 
-            <article className="summary-panel">
-              <div className="summary-panel-heading"><h3>{t('summary.byPriority')}</h3></div>
-              <div className="summary-bars">
-                {priorityData.map(item => (
-                  <div key={item.priority} className="summary-bar-row" data-testid={`summary-priority-${item.priority}`}>
-                    <span className={`summary-priority-marker summary-priority-${item.priority}`} aria-hidden="true" />
-                    <span className="summary-bar-label">{item.priority === 'none' ? t('detail.noPriority') : `P${item.priority}`}</span>
-                    <span className="summary-bar-track"><span className={`summary-bar-fill summary-priority-${item.priority} summary-level-${item.level}`} /></span>
-                    <strong>{item.count}</strong>
-                  </div>
-                ))}
-              </div>
-            </article>
+            <ChartCard title={t('summary.byPriority')}>
+              <BarChart
+                orientation="horizontal"
+                showValues
+                categories={priorityData.map(item => priorityLabel(item.priority))}
+                series={[{ id: 'tasks', name: t('summary.total'), data: priorityData.map(item => item.count), slot: 3 }]}
+              />
+            </ChartCard>
 
-            <article className="summary-panel">
-              <div className="summary-panel-heading">
-                <h3>{projectId === 'all' ? t('summary.byProject') : t('summary.projectTasks')}</h3>
-              </div>
+            <ChartCard title={projectId === 'all' ? t('summary.byProject') : t('summary.projectTasks')}>
               {projectId === 'all' ? (
-                <div className="summary-bars">
-                  {projectData.map(item => (
-                    <div key={item.id} className="summary-bar-row">
-                      <span className="summary-bar-label summary-project-label">{item.name}</span>
-                      <span className="summary-bar-track"><span className={`summary-bar-fill summary-project-fill summary-level-${item.level}`} /></span>
-                      <strong>{item.count}</strong>
-                    </div>
-                  ))}
-                </div>
+                <BarChart
+                  orientation="horizontal"
+                  showValues
+                  categories={projectData.map(item => item.name)}
+                  series={[{ id: 'tasks', name: t('summary.total'), data: projectData.map(item => item.count), slot: 0 }]}
+                />
               ) : periodTasks.length === 0 ? (
-                <p data-testid="summary-project-tasks-empty" className="summary-day-empty">{t('summary.noTasksForProject')}</p>
+                <EmptyBlock size="sm" card={false} data-testid="summary-project-tasks-empty" title={t('summary.noTasksForProject')} />
               ) : (
-                <ul data-testid="summary-project-tasks" className="summary-day-tasks">
+                <ul data-testid="summary-project-tasks" className="flex flex-col">
                   {periodTasks.map(task => (
                     <li key={task.id}>
-                      <button type="button" onClick={() => onSelectTask?.(task)}>
-                        <span className={`summary-agenda-priority summary-priority-${task.priority != null && task.priority >= 1 && task.priority <= 4 ? task.priority : 'none'}`} aria-hidden="true" />
-                        <span className={cn('summary-agenda-title', task.completedAt && 'summary-agenda-completed')}>{task.title}</span>
-                        <span className="summary-agenda-meta">
+                      <button
+                        type="button"
+                        onClick={() => onSelectTask?.(task)}
+                        className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-start text-sm hover:bg-default"
+                      >
+                        <span className={cn('size-2 shrink-0 rounded-full', `summary-priority-${task.priority != null && task.priority >= 1 && task.priority <= 4 ? task.priority : 'none'}`)} aria-hidden="true" />
+                        <span className={cn('min-w-0 flex-1 truncate', task.completedAt && 'text-muted line-through')}>{task.title}</span>
+                        <span className="text-xs text-muted tabular-nums">
                           {[task.deadline?.date, task.priority != null ? `P${task.priority}` : null].filter(Boolean).join(' · ')}
                         </span>
-                        {task.completedAt && <CheckCircle2 aria-label={t('summary.completed')} />}
+                        {task.completedAt && <CheckCircle2 className="text-success" aria-label={t('summary.completed')} />}
                       </button>
                     </li>
                   ))}
                 </ul>
               )}
-            </article>
-
-            <SummaryCalendar
-              tasks={filteredTasks}
-              projects={projects}
-              tags={tags}
-              onSelectTask={onSelectTask}
-              obsidianSettings={obsidianSettings}
-              onConfigureObsidian={onConfigureObsidian}
-            />
+            </ChartCard>
           </div>
+
+          <SummaryCalendar
+            tasks={filteredTasks}
+            projects={projects}
+            tags={tags}
+            onSelectTask={onSelectTask}
+            obsidianSettings={obsidianSettings}
+            onConfigureObsidian={onConfigureObsidian}
+          />
         </>
       )}
     </section>
