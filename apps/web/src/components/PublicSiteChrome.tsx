@@ -20,7 +20,7 @@ function LanguageButton() {
   const { i18n, t } = useTranslation();
   const vi = getPublicLocale(i18n.resolvedLanguage) === 'vi';
   return (
-    <Button size="sm" variant="ghost" onPress={() => void i18n.changeLanguage(vi ? 'en' : 'vi')}>
+    <Button size="sm" variant="ghost" className="hidden sm:inline-flex" onPress={() => void i18n.changeLanguage(vi ? 'en' : 'vi')}>
       {vi ? t('language.en') : t('language.vi')}
     </Button>
   );

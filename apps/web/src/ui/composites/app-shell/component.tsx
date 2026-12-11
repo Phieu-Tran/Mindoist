@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import { createContext, useContext, useMemo, useState, type ReactNode } from 'react'
 import { Button, Drawer, ScrollShadow } from '@heroui/react'
 import { Bars, LayoutSideContentLeft } from '@gravity-ui/icons'
 import { tv } from 'tailwind-variants'
@@ -54,6 +54,13 @@ export interface AppShellProps extends DomProps {
   className?: string
 }
 
+/** Lets content inside the shell close the phone navigation drawer, e.g. before opening a dialog from it. */
+const AppShellContext = createContext<{ closeMobileNav: () => void } | null>(null)
+
+export function useAppShell() {
+  return useContext(AppShellContext)
+}
+
 /** Application frame: sidebar, header, content, footer, mobile drawer (AntD Layout, Tabler page layouts). */
 export function AppShell({
   sidebar,
@@ -76,8 +83,10 @@ export function AppShell({
   const [collapsed, setCollapsed] = useState(defaultCollapsed)
   const [mobileOpen, setMobileOpen] = useState(false)
   const s = shell({ sidebarPosition, collapsed, stickyHeader, headerTone, scroll })
+  const shellApi = useMemo(() => ({ closeMobileNav: () => setMobileOpen(false) }), [])
 
   return (
+    <AppShellContext.Provider value={shellApi}>
     <div {...rest} className={s.root({ className })}>
       <div className={s.frame()}>
         {sidebar && (
@@ -131,5 +140,6 @@ export function AppShell({
         </Drawer>
       )}
     </div>
+    </AppShellContext.Provider>
   )
 }

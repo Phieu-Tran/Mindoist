@@ -97,12 +97,12 @@ test.describe('Task Management E2E', () => {
     await expect(page).toHaveURL(/\/tags\/[^/]+$/);
     await expect(page.getByRole('heading', { name: `#${tagName}`, exact: true }).first()).toBeVisible();
     await expect(page.getByText('No tasks with this tag')).toBeVisible();
-    await expect(page.getByRole('link', { name: `#${tagName}`, exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByTestId('sidebar').getByRole('link', { name: `#${tagName}`, exact: true })).toHaveAttribute('aria-current', 'page');
 
     await page.reload();
     await expect(page).toHaveURL(/\/tags\/[^/]+$/);
     await expect(page.getByRole('heading', { name: `#${tagName}`, exact: true }).first()).toBeVisible();
-    await expect(page.getByRole('link', { name: `#${tagName}`, exact: true })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByTestId('sidebar').getByRole('link', { name: `#${tagName}`, exact: true })).toHaveAttribute('aria-current', 'page');
   });
 
   test('[TASK-01] loads the empty task workspace from the live API contract', async ({ page }) => {
@@ -371,14 +371,14 @@ test.describe('Task Management E2E', () => {
     await page.getByTestId('global-quick-capture-submit').click();
     await expect(page.getByTestId('global-quick-capture')).toBeHidden();
     await expect(page.getByTestId('task-list').getByText(title, { exact: true })).toBeVisible();
-    const myDayHeading = page.getByRole('heading', { level: 2, name: 'My Day' });
+    const myDayHeading = page.getByRole('heading', { level: 1, name: 'My Day' });
     await expect(myDayHeading).toBeVisible();
 
     await page.getByText(title, { exact: true }).click();
     await expect(page.getByTestId('task-detail')).toBeVisible();
     await expect(page).toHaveURL(/\/tasks\/[0-9a-f-]{36}$/);
     await expect(myDayHeading).toBeVisible();
-    await expect(page.getByRole('heading', { level: 2, name: 'All tasks' })).toHaveCount(0);
+    await expect(page.getByRole('heading', { level: 1, name: 'All tasks' })).toHaveCount(0);
 
     await page.reload();
     await expect(page.getByTestId('task-detail')).toBeVisible();

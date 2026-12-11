@@ -83,7 +83,8 @@ test.describe('Google account onboarding', () => {
     await expect(page.getByTestId('sidebar')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Make this workspace yours' })).toHaveCount(0);
 
-    await page.getByRole('button', { name: 'Logout' }).click();
+    await page.getByTestId('user-menu').click();
+    await page.getByRole('menuitem', { name: 'Logout' }).click();
     await page.getByLabel('Email').fill(email);
     await page.getByLabel('Password', { exact: true }).fill(backupPassword);
     await page.getByRole('button', { name: 'Login' }).click();

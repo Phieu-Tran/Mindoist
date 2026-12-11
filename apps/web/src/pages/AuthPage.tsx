@@ -141,11 +141,11 @@ export function AuthPage({
             fullWidth
           >
             <Label>{field.label}</Label>
-            <Input ref={node => { inputs.current[field.name] = node; }} data-testid={field.testId} />
-            <FieldError>{errors[field.name]}</FieldError>
+            <Input ref={node => { inputs.current[field.name] = node; }} data-testid={field.testId} className="min-h-11" />
+            <FieldError id={`${field.testId}-error`}>{errors[field.name]}</FieldError>
           </TextField>
         ))}
-        <Button type="submit" fullWidth isPending={submitting} isDisabled={submitting} data-testid={submitTestId}>
+        <Button type="submit" size="lg" fullWidth isPending={submitting} isDisabled={submitting} data-testid={submitTestId}>
           {submitting ? submittingLabel : submitLabel}
         </Button>
       </Form>

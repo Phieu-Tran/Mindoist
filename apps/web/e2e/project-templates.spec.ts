@@ -32,8 +32,9 @@ async function openProjectDialog(page: Page) {
         const menu = page.getByTestId('menu-toggle');
         await expect(menu).toBeVisible();
         await menu.click();
-        await expect(addProject).toBeVisible();
-        await addProject.click();
+        const drawerAddProject = page.getByRole('dialog').getByTestId('sidebar-add-project');
+        await expect(drawerAddProject).toBeVisible();
+        await drawerAddProject.click();
       }
       await expect(page.getByTestId('create-project-dialog')).toBeVisible();
       return;

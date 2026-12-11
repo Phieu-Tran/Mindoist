@@ -260,7 +260,7 @@ test('[CALENDAR-04] selecting a time range creates a task with persisted planned
   await projectDialog.getByRole('textbox', { name: 'Project name' }).fill('Jade focus');
   await projectDialog.getByRole('button', { name: 'Jade' }).click();
   await projectDialog.getByRole('button', { name: 'Create' }).click();
-  await expect(page.getByRole('button', { name: 'Jade focus', exact: true })).toBeVisible();
+  await expect(page.getByTestId('sidebar').getByRole('link', { name: 'Jade focus', exact: true })).toBeVisible();
   await page.goto('/calendar?view=day&plan=0');
   const dayGrid = page.locator('.mindoist-time-grid').first();
   await expect(dayGrid).toBeVisible();

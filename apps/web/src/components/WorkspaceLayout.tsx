@@ -18,6 +18,7 @@ import {
 import { SidebarLayout } from '@/ui/blocks/sidebar-layout/component';
 import { UserMenu } from '@/ui/blocks/header-menus/component';
 import type { SideNavItem, SideNavSection } from '@/ui/composites/side-nav/component';
+import { useAppShell } from '@/ui/composites/app-shell/component';
 import { viewToRoute } from '@/lib/app-routing';
 import { projectColorClass } from '@/lib/project-colors';
 import { cn } from '@/lib/utils';
@@ -58,6 +59,25 @@ function Brand({ collapsed }: { collapsed: boolean }) {
       <img src="/favicon.svg" alt="" width="28" height="28" className="size-7 shrink-0 rounded-lg" aria-hidden="true" />
       {!collapsed && <span className="truncate">{t('app.title', { ns: 'common' })}</span>}
     </span>
+  );
+}
+
+/** "Add project" in the Projects section title. On phones it closes the drawer first, so the dialog is not opened behind it. */
+function AddProjectButton({ onPress }: { onPress: () => void }) {
+  const { t } = useTranslation('tasks');
+  const shell = useAppShell();
+  return (
+    <Button
+      isIconOnly
+      size="sm"
+      variant="ghost"
+      className="size-6 min-w-6"
+      aria-label={t('projects.addProject')}
+      data-testid="sidebar-add-project"
+      onPress={() => { shell?.closeMobileNav(); onPress(); }}
+    >
+      <Plus className="size-3.5" />
+    </Button>
   );
 }
 
@@ -104,8 +124,8 @@ function AddTagButton({ tags, onCreateTag, onSelectTag }: { tags: Tag[]; onCreat
             className="flex flex-col gap-2"
             onSubmit={event => { event.preventDefault(); void submit(); }}
           >
-            <TextField value={name} onChange={setName} isInvalid={Boolean(error)} autoFocus aria-label={t('tags.namePlaceholder')}>
-              <Label>{t('tags.addTag')}</Label>
+            <TextField value={name} onChange={setName} isInvalid={Boolean(error)} autoFocus>
+              <Label>{t('tags.namePlaceholder')}</Label>
               <Input placeholder={t('tags.namePlaceholder')} data-testid="sidebar-tag-input" />
             </TextField>
             {error && <p role="alert" className="text-xs text-danger">{error}</p>}
@@ -180,11 +200,7 @@ export function WorkspaceLayout({
       },
       {
         title: t('sidebar.projects'),
-        action: onNewProject ? (
-          <Button isIconOnly size="sm" variant="ghost" className="size-6 min-w-6" aria-label={t('projects.addProject')} data-testid="sidebar-add-project" onPress={onNewProject}>
-            <Plus className="size-3.5" />
-          </Button>
-        ) : undefined,
+        action: onNewProject ? <AddProjectButton onPress={onNewProject} /> : undefined,
         items: [
           { ...view('projects', t('projects.allProjects', { defaultValue: t('sidebar.projects') }), <FolderOpen />), attributes: { 'data-testid': 'sidebar-projects', 'data-view': 'projects' } },
           ...projectItems(null),
