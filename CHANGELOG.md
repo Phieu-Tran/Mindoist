@@ -15,6 +15,9 @@ Notable changes to Mindoist, grouped by date. This project doesn't cut versioned
 - Projects overview shows project cards; a project page has "New sub-project" (it used to be a "+" on each sidebar row). Dragging a project onto another in the sidebar to nest it is no longer available.
 - Public pages: new landing page sections, site header and footer; Privacy and Terms have an "On this page" rail.
 - Icons come from one set (Gravity UI) everywhere.
+- Calendar: the month view is the kit's month grid (six weeks, today circled, events as slim pills, "+N more" opens the rest of the day). Double-click or Enter on a day still adds an all-day task, and tasks and deadlines can still be dropped onto a day. The calendar, its toolbar and the planning panel sit on card surfaces with HeroUI buttons; the phone Plan / Calendar switch is a segmented control.
+- Project page: the header is the standard page header (rename in place, calendar sync, Board / List, new sub-project, add column, delete); board columns and cards, and the list, are card surfaces.
+- Countdown, Notes, Import, the task panel, the new-project dialog and Quick Capture use the same surfaces, empty states and error banners as the rest of the app.
 
 ### Fixed
 - Menus and pickers opened from the task panel (More actions, dates, selects) could appear without a background when the HeroUI kit was on.
