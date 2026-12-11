@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Alert, Button } from '@heroui/react';
 import type { Countdown, Task, UpdateTaskRequest } from '@mindoist/shared/types';
 import type { GCalEvent } from '../hooks/useApi';
 import { cn } from '@/lib/utils';
@@ -297,7 +298,13 @@ export function CalendarView({
             onChangeView={changeView}
           />
           </div>
-          {(projectionError || projectionLoadError) && <div role="alert" className="mb-2 flex items-center justify-between rounded-control bg-danger/10 px-3 py-2 text-xs text-danger"><span>{projectionError || (projectionLoadError instanceof Error ? projectionLoadError.message : t('calendar.projectionLoadFailed'))}</span><button type="button" className="font-medium underline-offset-2 hover:underline" onClick={() => { setProjectionError(null); void loadProjection(); }}>{t('calendar.retry')}</button></div>}
+          {(projectionError || projectionLoadError) && (
+            <Alert status="danger" role="alert" className="mb-2">
+              <Alert.Indicator />
+              <Alert.Content><Alert.Description>{projectionError || (projectionLoadError instanceof Error ? projectionLoadError.message : t('calendar.projectionLoadFailed'))}</Alert.Description></Alert.Content>
+              <Button size="sm" variant="secondary" onPress={() => { setProjectionError(null); void loadProjection(); }}>{t('calendar.retry')}</Button>
+            </Alert>
+          )}
           <CalendarGridView
             anchorDate={anchorDate}
             projection={projection}

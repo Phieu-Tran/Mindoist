@@ -79,7 +79,7 @@ export function CalendarPlanningPanel({ tasks, todayTasks, backlogTasks, project
       data-task-id={task.id}
       onDragStart={event => startDrag(task, event)}
       onClick={() => onSelectTask(task)}
-      className={cn('mb-0.5 flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-sm transition-colors hover:bg-default/60', colorClass(task, task.projectId ? projectMap.get(task.projectId)?.color : null), task.completedAt && 'line-through opacity-50', focused === index && 'bg-default shadow-sm', extra)}
+      className={cn('mb-0.5 flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-start text-sm transition-colors hover:bg-default', colorClass(task, task.projectId ? projectMap.get(task.projectId)?.color : null), task.completedAt && 'line-through opacity-50', focused === index && 'bg-accent-soft text-accent-soft-foreground', extra)}
     >
       <span className="min-w-0 flex-1 truncate">{task.title}</span>
       {task.estimateMin ? <small className="shrink-0 text-muted">{duration(task.estimateMin)}</small> : null}
@@ -88,9 +88,9 @@ export function CalendarPlanningPanel({ tasks, todayTasks, backlogTasks, project
 
   let backlogIndex = todayTasks.length + overdue.length;
   return (
-    <PersistentResizablePanel className="calendar-panel flex shrink-0 flex-col overflow-hidden rounded-panel border border-border bg-surface" label={t('calendar.planningPanel')} storageKey="mindoist:panel:calendar-plan-width" defaultWidth={280} minWidth={240} maxWidth={480}>
-      <header className="shrink-0 px-3 pb-2 pt-3">
-        <strong className="block text-sm text-foreground">{t('calendar.planningPanel')}</strong>
+    <PersistentResizablePanel className="calendar-panel flex shrink-0 flex-col overflow-hidden rounded-3xl bg-surface shadow-surface" label={t('calendar.planningPanel')} storageKey="mindoist:panel:calendar-plan-width" defaultWidth={280} minWidth={240} maxWidth={480}>
+      <header className="shrink-0 px-4 pb-2 pt-4">
+        <h2 className="text-sm font-semibold text-foreground">{t('calendar.planningPanel')}</h2>
         <p className="sr-only">{t('calendar.planningPanelHint')}</p>
       </header>
       <PlanningCeremony
@@ -109,7 +109,7 @@ export function CalendarPlanningPanel({ tasks, todayTasks, backlogTasks, project
           await Promise.all(tasksToMove.map(task => onUpdateTask(task.id, { deadline: { date: dayKey(tomorrow) } })));
         }}
       />
-      <section className="mx-2 shrink-0 rounded-lg bg-default/35 p-2">
+      <section className="mx-2 shrink-0 rounded-2xl bg-surface-secondary p-2">
         <header className="flex items-center justify-between px-1 pb-1"><strong>{t('calendar.panelToday')}</strong><span className="text-xs text-muted">{todayTasks.length}</span></header>
         <div className="max-h-[24vh] overflow-y-auto">
           {todayTasks.length ? todayTasks.map((task, index) => renderTask(task, index)) : <p className="py-2 text-center text-xs text-muted">{t('calendar.panelEmptyToday')}</p>}
@@ -127,7 +127,7 @@ export function CalendarPlanningPanel({ tasks, todayTasks, backlogTasks, project
           {groups.map(([id, group]) => {
             const start = backlogIndex;
             backlogIndex += group.tasks.length;
-            return <div key={id}><h4 className="mb-1 mt-2 text-[10px] uppercase tracking-wide text-muted">{group.label}</h4>{group.tasks.map((task, index) => renderTask(task, start + index))}</div>;
+            return <div key={id}><h4 className="mb-1 mt-2 px-1 text-xs font-semibold tracking-wide text-muted uppercase">{group.label}</h4>{group.tasks.map((task, index) => renderTask(task, start + index))}</div>;
           })}
           {!backlogTasks.length && <p className="py-3 text-center text-xs text-muted">{t('calendar.panelEmptyBacklog')}</p>}
         </div>

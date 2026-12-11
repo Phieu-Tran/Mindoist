@@ -1,5 +1,6 @@
 import { LayoutSideContentLeft as PanelLeftOpen, LayoutSideContentLeft as PanelLeftClose, Calendar as CalendarIcon } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
+import { Button, ToggleButton, ToggleButtonGroup } from '@heroui/react';
 
 interface Props {
   panelOpen: boolean;
@@ -30,14 +31,17 @@ export function CalendarHeader({ panelOpen, togglePanel, hasGcalEvents }: Props)
           </span>
         )}
       </div>
-      <button
-        type="button"
-        onClick={togglePanel}
+      <Button
+        isIconOnly
+        size="sm"
+        variant={panelOpen ? 'secondary' : 'ghost'}
+        onPress={togglePanel}
         className="calendar-panel-toggle"
         aria-label={panelOpen ? t('calendar.closePanel') : t('calendar.openPanel')}
+        aria-pressed={panelOpen}
       >
-        {panelOpen ? <PanelLeftClose className="h-4 w-4" aria-hidden="true" /> : <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />}
-      </button>
+        {panelOpen ? <PanelLeftClose aria-hidden="true" /> : <PanelLeftOpen aria-hidden="true" />}
+      </Button>
     </div>
   );
 }
@@ -51,9 +55,20 @@ export function CalendarHeader({ panelOpen, togglePanel, hasGcalEvents }: Props)
 export function CalendarMobileModeSwitch({ panelOpen, togglePanel }: Pick<Props, 'panelOpen' | 'togglePanel'>) {
   const { t } = useTranslation('tasks');
   return (
-    <div className="calendar-mobile-mode" role="group" aria-label={t('calendar.mobileMode')}>
-      <button type="button" aria-pressed={panelOpen} onClick={() => !panelOpen && togglePanel()}>{t('calendar.plan')}</button>
-      <button type="button" aria-pressed={!panelOpen} onClick={() => panelOpen && togglePanel()}>{t('sidebar.calendar')}</button>
-    </div>
+    <ToggleButtonGroup
+      className="calendar-mobile-mode"
+      aria-label={t('calendar.mobileMode')}
+      selectionMode="single"
+      disallowEmptySelection
+      fullWidth
+      selectedKeys={[panelOpen ? 'plan' : 'calendar']}
+      onSelectionChange={keys => {
+        const [next] = [...keys];
+        if ((next === 'plan') !== panelOpen) togglePanel();
+      }}
+    >
+      <ToggleButton id="plan">{t('calendar.plan')}</ToggleButton>
+      <ToggleButton id="calendar">{t('sidebar.calendar')}</ToggleButton>
+    </ToggleButtonGroup>
   );
 }
