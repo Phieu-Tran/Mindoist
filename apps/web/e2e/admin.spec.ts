@@ -31,10 +31,11 @@ test('[ADMIN-01] manages an encrypted AI provider from the admin-only UI', async
   await prisma.user.update({ where: { id: user.id }, data: { role: 'ADMIN' } });
   await page.reload();
 
-  await page.getByTestId('sidebar-admin').click();
+  await page.getByTestId('user-menu').click();
+  await page.getByRole('menuitem', { name: 'Admin Console' }).click();
   await expect(page).toHaveURL(/\/admin$/);
   await expect(page.locator('#admin-title')).toBeVisible();
-  await page.getByRole('button', { name: 'AI Providers' }).click();
+  await page.getByRole('tab', { name: 'AI Providers' }).click();
   await page.getByRole('button', { name: 'Add provider' }).click();
 
   const form = page.getByRole('form', { name: 'Add provider' });
@@ -81,7 +82,7 @@ test('[ADMIN-01] manages an encrypted AI provider from the admin-only UI', async
     },
   });
   await page.reload();
-  await page.getByRole('button', { name: 'AI Providers' }).click();
+  await page.getByRole('tab', { name: 'AI Providers' }).click();
   await expect(page.getByText('Working')).toBeVisible();
   await expect(page.getByText('128 ms')).toBeVisible();
   await expect(page.getByText('Not reported')).toBeVisible();

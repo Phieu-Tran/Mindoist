@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Link2, Unlink } from 'lucide-react';
+import { Link as Link2, LinkSlash as Unlink } from '@gravity-ui/icons';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useGoogleCalendarStatus } from '@/hooks/useApi';
@@ -43,7 +43,7 @@ export function GoogleConnectButton({ className, iconOnly = false }: Props = {})
       variant="ghost"
       size={iconOnly ? 'icon' : 'sm'}
       onClick={handleDisconnect}
-      className={cn('gap-1.5 text-xs text-muted-foreground', className)}
+      className={cn('gap-1.5 text-xs text-muted', className)}
       data-testid="gcal-disconnect"
       aria-label={t('tasks:gcal.disconnect')}
       title={iconOnly ? t('tasks:gcal.disconnect') as string : undefined}
@@ -56,7 +56,7 @@ export function GoogleConnectButton({ className, iconOnly = false }: Props = {})
       variant="ghost"
       size={iconOnly ? 'icon' : 'sm'}
       onClick={handleConnect}
-      className={cn('gap-1.5 text-xs text-muted-foreground', className)}
+      className={cn('gap-1.5 text-xs text-muted', className)}
       data-testid="gcal-connect"
       aria-label={t('tasks:gcal.connect')}
       title={iconOnly ? t('tasks:gcal.connect') as string : undefined}

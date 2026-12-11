@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Languages } from 'lucide-react';
+import { Globe as Languages } from '@gravity-ui/icons';
 import { Button } from './ui/button';
 
 interface Props {
@@ -40,11 +40,11 @@ export function LanguageSwitcher({ variant = 'outline' }: Props) {
         variant="ghost"
         size="sm"
         onClick={toggle}
-        className="w-full justify-start gap-2 text-sidebar-foreground"
+        className="w-full justify-start gap-2 text-muted"
       >
         <Languages className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span className="flex-1 text-left">{t('appearance.language', { ns: 'common' })}</span>
-        <span className="text-xs text-muted-foreground">{nextLabel}</span>
+        <span className="text-xs text-muted">{nextLabel}</span>
       </Button>
     );
   }

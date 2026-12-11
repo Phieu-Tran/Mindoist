@@ -4,8 +4,7 @@ test.describe('Public product and legal pages', () => {
   test('homepage introduces Mindoist and exposes verification links without authentication', async ({ page }) => {
     await page.goto('/');
 
-    await expect(page.getByRole('heading', { level: 1, name: 'Mindoist' })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 2, name: /Plan what matters/i })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: /Plan what matters/i })).toBeVisible();
     await expect(page.getByRole('link', { name: /View source on GitHub/i })).toHaveAttribute(
       'href',
       'https://github.com/Phieu-Tran/Mindoist',

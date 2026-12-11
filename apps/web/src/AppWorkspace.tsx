@@ -5,13 +5,14 @@ import { lazy, Suspense, useState, useEffect, useCallback, useMemo } from 'react
 import { AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useRouterState } from '@tanstack/react-router';
-import { AppShell } from './components/AppShell';
+import { WorkspaceLayout } from './components/WorkspaceLayout';
+import { PageHeader } from './ui/blocks/page-header/component';
 import { TaskList } from './components/TaskList';
 import { TaskInspectorBoundary as TaskInspector } from './components/TaskInspectorBoundary';
 import { TaskSideRail } from './components/TaskSideRail';
 import { CreateProjectDialog } from './components/CreateProjectDialog';
 import { SyncCenter } from './components/SyncCenter';
-import { Search } from 'lucide-react';
+import { Magnifier as Search } from '@gravity-ui/icons';
 import { GlobalQuickCapture } from './components/GlobalQuickCapture';
 import { matchesTaskSearch } from './features/command-bar/model';
 import { InboxProcess } from './components/InboxProcess';
@@ -127,7 +128,7 @@ export default function AppWorkspace() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background text-foreground">
-        <div role="status" className="text-sm font-medium text-muted-foreground">
+        <div role="status" className="text-sm font-medium text-muted">
           {t('auth:loading')}
         </div>
       </div>
@@ -191,6 +192,7 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
   const [settingsInitialCategory, setSettingsInitialCategory] = useState<SettingsCategory>('account');
   const [obsidianSettings, setObsidianSettings] = useState<ObsidianSettings>(() => loadObsidianSettings(user.id));
   const [projectDialogOpen, setProjectDialogOpen] = useState(false);
+  const [projectDialogParent, setProjectDialogParent] = useState<{ id: string; name: string } | null>(null);
   const [inboxProcessOpen, setInboxProcessOpen] = useState(false);
   const [currentTagId, setCurrentTagId] = useState<string | undefined>();
   const [searchQuery, setSearchQuery] = useState('');
@@ -807,10 +809,6 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
     handleSidebarSelect('projects', project.id);
   }, [createProject, handleSidebarSelect]);
 
-  const handleMoveProject = useCallback(async (projectId: string, parentId?: string) => {
-    await updateProject(projectId, { parentId: parentId || null });
-  }, [updateProject]);
-
   const viewTitle = useMemo(() => {
     if (currentProjectId) {
       const p = projects.find(pr => pr.id === currentProjectId);
@@ -899,40 +897,36 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
       }}
       onDismiss={() => setCalendarDraft(null)}
     />
-    <AppShell
+    <WorkspaceLayout
       sidebarView={sidebarView}
       currentProjectId={currentProjectId}
       currentTagId={currentTagId}
       counts={counts}
       projects={projects}
       tags={tags}
+      user={user}
       onSidebarSelect={handleSidebarSelect}
       onLogout={logout}
-      onCreateProject={handleCreateProject}
+      onNewProject={() => setProjectDialogOpen(true)}
       onCreateTag={async name => createTag({ name })}
-      onMoveProject={handleMoveProject}
       viewTitle={viewTitle}
-      contentWide={isSummaryView || Boolean(currentProject) || isCalendarView || isCountdownView || isSettingsView || isAdminView || usesTaskRail}
       isAdmin={user.role === 'ADMIN'}
     >
       <Suspense fallback={(
         <div className="flex min-h-48 items-center justify-center" role="status">
-          <span className="text-sm font-medium text-muted-foreground">{t('auth:loading')}</span>
+          <span className="text-sm font-medium text-muted">{t('auth:loading')}</span>
         </div>
       )}>
       {isAdminView ? (
-        user.role === 'ADMIN' ? <AdminPage /> : <p role="alert" className="rounded-panel border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">{t('admin:forbidden')}</p>
+        user.role === 'ADMIN' ? <AdminPage /> : <p role="alert" className="rounded-panel border border-danger/30 bg-danger/10 p-4 text-sm text-danger">{t('admin:forbidden')}</p>
       ) : isSettingsView ? (
         // Left-anchored, not centered (D7): every other view in this app
         // (Inbox, Calendar, Project...) sits flush after the sidebar. A
         // narrow settings block centered inside the wide `contentWide` main
         // area read as "floating" with a large dead margin on both sides —
         // more so than a plain reading-width cap flush left.
-        <div className="max-w-[60rem] px-4 py-6">
-          <header className="mb-6 max-w-2xl">
-            <h1 className="m-0 text-2xl font-semibold">{viewTitle}</h1>
-            <p className="mt-1 text-sm text-muted-foreground">{t('tasks:settingsPage.subtitle')}</p>
-          </header>
+        <div className="mx-auto max-w-5xl">
+          <PageHeader title={viewTitle} description={t('tasks:settingsPage.subtitle')} />
           <SettingsPage
             user={user}
             gcalConnected={gcalConnected}
@@ -975,7 +969,7 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
           </div>
           {selectedTask && (
             <aside className="hidden xl:flex sticky top-0 z-10 h-[calc(100vh-2rem)] w-[28rem] shrink-0 flex-col overflow-hidden pl-4">
-              <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-panel border border-border bg-card">
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl bg-surface shadow-surface">
                 <AnimatePresence mode="wait">
                   <TaskInspector
                     key={selectedTask.id}
@@ -1025,11 +1019,15 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
                 await deleteProject(project.id);
                 handleSidebarSelect('projects');
               }}
+              onAddSubproject={project => {
+                setProjectDialogParent({ id: project.id, name: project.name });
+                setProjectDialogOpen(true);
+              }}
             />
           </div>
           {selectedTask && (
             <aside className="hidden xl:flex sticky top-0 z-10 h-[calc(100vh-2rem)] w-[28rem] shrink-0 flex-col overflow-hidden pl-4">
-              <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-panel border border-border bg-card">
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl bg-surface shadow-surface">
                 <AnimatePresence mode="wait">
                   <TaskInspector
                     key={selectedTask.id}
@@ -1083,7 +1081,7 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
           </div>
           {selectedTask && (
             <aside className="hidden xl:flex sticky top-0 z-10 h-[calc(100vh-2rem)] w-[28rem] shrink-0 flex-col overflow-hidden pl-4">
-              <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-panel border border-border bg-card">
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl bg-surface shadow-surface">
                 <AnimatePresence mode="wait">
                   <TaskInspector
                     key={selectedTask.id}
@@ -1113,7 +1111,7 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
         </div>
       ) : isCountdownView ? (
         <div>
-          <h2 className="text-2xl font-semibold m-0 mb-4">{viewTitle}</h2>
+          <PageHeader title={viewTitle} />
           <CountdownList
             countdowns={countdowns}
             loading={countdownsLoading}
@@ -1128,7 +1126,7 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
         <ReviewTabs active={sidebarView} onSelect={view => handleSidebarSelect(view)} />
         <div className="flex h-full min-h-0">
           <section className="w-full min-w-0 overflow-y-auto md:max-w-md md:border-r md:border-border md:pr-4" aria-labelledby="notes-view-title">
-            <h2 id="notes-view-title" className="mb-4 mt-0 text-2xl font-semibold">{viewTitle}</h2>
+            <PageHeader id="notes-view-title" title={viewTitle} />
             <NoteList
               notes={notes}
               loading={notesLoading}
@@ -1157,14 +1155,10 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
         <ReviewTabs active={sidebarView} onSelect={view => handleSidebarSelect(view)} />
         <div className="flex min-w-0 gap-4">
           <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-2xl font-semibold m-0">{viewTitle}</h2>
-                <p className="text-sm text-muted-foreground mt-0.5">
-                  {tasks.length === 1 ? t('tasks:list.taskCountOne') : t('tasks:list.taskCount', { count: tasks.length })}
-                </p>
-              </div>
-            </div>
+            <PageHeader
+              title={viewTitle}
+              description={tasks.length === 1 ? t('tasks:list.taskCountOne') : t('tasks:list.taskCount', { count: tasks.length })}
+            />
             <TaskList
               tasks={tasks}
               tags={tags}
@@ -1208,8 +1202,8 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
         </div>
         </div>
       ) : isExportView ? (
-        <div className="mx-auto max-w-4xl py-6 px-4">
-          <h2 className="text-2xl font-semibold m-0 mb-5">{viewTitle}</h2>
+        <div className="mx-auto max-w-4xl">
+          <PageHeader title={viewTitle} />
           <ExportView userId={user.id} />
         </div>
       ) : (
@@ -1236,24 +1230,20 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
               />
             ) : (
               <>
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-2xl font-semibold m-0">{viewTitle}</h2>
-                <p className="text-sm text-muted-foreground mt-0.5">
-                  {searchQuery ? t('tasks:list.searchResults', { count: filteredTasks.length, query: searchQuery }) : filteredTaskCount === 1 ? t('tasks:list.taskCountOne') : t('tasks:list.taskCount', { count: filteredTaskCount })}
-                </p>
-              </div>
-            </div>
+            <PageHeader
+              title={viewTitle}
+              description={searchQuery ? t('tasks:list.searchResults', { count: filteredTasks.length, query: searchQuery }) : filteredTaskCount === 1 ? t('tasks:list.taskCountOne') : t('tasks:list.taskCount', { count: filteredTaskCount })}
+            />
             {sidebarView === 'today' && <TodayCountdownWidget countdowns={countdowns} loading={countdownsLoading} />}
             {sidebarView === 'today' && inboxTasks.length > 0 && (
-              <div className="inbox-banner mb-3 flex items-center justify-between gap-3 rounded-control border border-border bg-card py-1 pl-3 pr-1">
-                <p className="m-0 min-w-0 truncate text-sm text-muted-foreground">{inboxTasks.length === 1 ? t('tasks:list.inboxPendingOne') : t('tasks:list.inboxPending', { count: inboxTasks.length })}</p>
+              <div className="inbox-banner mb-3 flex items-center justify-between gap-3 rounded-control border border-border bg-surface py-1 pl-3 pr-1">
+                <p className="m-0 min-w-0 truncate text-sm text-muted">{inboxTasks.length === 1 ? t('tasks:list.inboxPendingOne') : t('tasks:list.inboxPending', { count: inboxTasks.length })}</p>
                 {/* A quiet text button: this is a side errand, and it used to be
                     the loudest control on the page, in the same filled accent
                     as "Add task". */}
                 <button
                   type="button"
-                  className="min-h-9 shrink-0 rounded-control px-2.5 text-sm font-medium text-primary hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="min-h-9 shrink-0 rounded-control px-2.5 text-sm font-medium text-accent hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                   onClick={() => setInboxProcessOpen(true)}
                 >
                   {t('tasks:list.processInbox')}
@@ -1262,7 +1252,7 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
             )}
             {sidebarView === 'completed' && (
               <div className="mb-3 flex flex-wrap items-center gap-2">
-              <label className="flex min-h-10 min-w-48 flex-1 items-center gap-2 rounded-control border border-border bg-card px-3 text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
+              <label className="flex min-h-10 min-w-48 flex-1 items-center gap-2 rounded-control border border-border bg-surface px-3 text-muted focus-within:ring-2 focus-within:ring-focus">
                 <Search className="h-4 w-4 shrink-0" aria-hidden="true" />
                 <input
                   type="search"
@@ -1273,7 +1263,7 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
                   placeholder={t('tasks:list.searchPlaceholder')}
                   value={searchQuery}
                   onChange={event => setSearchQuery(event.target.value)}
-                  className="min-w-0 flex-1 border-0 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+                  className="min-w-0 flex-1 border-0 bg-transparent text-sm text-foreground outline-none placeholder:text-muted"
                 />
               </label>
               <select
@@ -1282,7 +1272,7 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
                 aria-label={t('tasks:list.filterProject')}
                 value={completedProjectId}
                 onChange={event => setCompletedProjectId(event.target.value)}
-                className="min-h-10 max-w-48 rounded-control border border-border bg-card px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="min-h-10 max-w-48 rounded-control border border-border bg-surface px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 <option value="all">{t('tasks:list.allProjects')}</option>
                 <option value="none">{t('tasks:list.noProject')}</option>
@@ -1294,7 +1284,7 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
                 aria-label={t('tasks:list.filterRange')}
                 value={completedRange}
                 onChange={event => setCompletedRange(event.target.value as 'all' | 'week' | 'month')}
-                className="min-h-10 rounded-control border border-border bg-card px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="min-h-10 rounded-control border border-border bg-surface px-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 <option value="all">{t('tasks:list.rangeAll')}</option>
                 <option value="week">{t('tasks:list.rangeWeek')}</option>
@@ -1347,7 +1337,7 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
         </div>
       )}
       </Suspense>
-    </AppShell>
+    </WorkspaceLayout>
     {!isXl && selectedTask && (
       <AnimatePresence mode="wait">
         <div key={selectedTask.id} className="contents">
@@ -1374,10 +1364,13 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
     )}
     <CreateProjectDialog
       open={projectDialogOpen}
-      onClose={() => setProjectDialogOpen(false)}
+      parentId={projectDialogParent?.id}
+      parentName={projectDialogParent?.name}
+      onClose={() => { setProjectDialogOpen(false); setProjectDialogParent(null); }}
       onCreate={async request => {
         await handleCreateProject(request);
         setProjectDialogOpen(false);
+        setProjectDialogParent(null);
       }}
     />
     <UndoToast

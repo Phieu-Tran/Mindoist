@@ -22,7 +22,8 @@ test.describe('Login Flow E2E', () => {
     await expect(page.getByTestId('sidebar')).toBeVisible();
     await expect(page).toHaveURL(/\/today$/);
 
-    await page.getByRole('button', { name: 'Logout' }).click();
+    await page.getByTestId('user-menu').click();
+    await page.getByRole('menuitem', { name: 'Logout' }).click();
     await expect(page.getByRole('heading', { name: 'Login' })).toBeVisible();
 
     await page.locator('input[type="email"]').fill(email);

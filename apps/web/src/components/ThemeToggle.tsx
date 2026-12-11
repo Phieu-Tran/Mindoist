@@ -1,17 +1,25 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Moon, Sun } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, ToggleButton, ToggleButtonGroup, Tooltip } from '@heroui/react';
+import { Display, Moon, Sun } from '@gravity-ui/icons';
 import { applyTheme, getStoredTheme, resolveTheme, THEME_CHANGE_EVENT, type Theme } from '@/lib/appearance';
 
 interface Props {
-  // 'icon' (default): bare icon button, for a label+control settings row.
-  // 'row': full-width label+icon+state, matching AccentPicker's row idiom —
-  // for the sidebar footer (D7 — one control idiom, not one-off styles).
-  variant?: 'icon' | 'row';
+  /** toggle: one icon button that flips light/dark (header). segmented: light / dark / system (Settings). */
+  variant?: 'toggle' | 'segmented';
 }
 
-export function ThemeToggle({ variant = 'icon' }: Props) {
+const OPTIONS = [
+  { id: 'light', Icon: Sun },
+  { id: 'dark', Icon: Moon },
+  { id: 'system', Icon: Display },
+] as const;
+
+/**
+ * The kit's ThemeSwitcher, kept on Mindoist's own theme store (lib/appearance:
+ * the stored preference, the browser theme-color and the settings backup).
+ */
+export function ThemeToggle({ variant = 'toggle' }: Props) {
   const { t } = useTranslation();
   const [theme, setTheme] = useState<Theme>(getStoredTheme);
   const resolved = resolveTheme(theme);
@@ -29,8 +37,7 @@ export function ThemeToggle({ variant = 'icon' }: Props) {
     return () => mq.removeEventListener('change', handler);
   }, [theme]);
 
-  // ThemeToggle renders in both the sidebar and Settings at the same time —
-  // pick up changes made through the *other* instance instead of going stale.
+  // The header and Settings can show a switch at the same time: follow changes made by the other one.
   useEffect(() => {
     const handleChange = (event: Event) => {
       const next = (event as CustomEvent<Theme>).detail;
@@ -40,44 +47,41 @@ export function ThemeToggle({ variant = 'icon' }: Props) {
     return () => window.removeEventListener(THEME_CHANGE_EVENT, handleChange);
   }, []);
 
-  const cycle = () => {
-    // Toggle off the resolved (visible) appearance, not the stored theme —
-    // otherwise the hidden 'system' step can resolve to the same appearance
-    // as the state just left (e.g. dark -> system while OS is dark), making
-    // the button look unresponsive and need a second click.
-    setTheme(resolved === 'dark' ? 'light' : 'dark');
-  };
-
-  const Icon = resolved === 'dark' ? Moon : Sun;
-
-  if (variant === 'row') {
+  if (variant === 'segmented') {
     return (
-      <Button
-        type="button"
-        variant="ghost"
+      <ToggleButtonGroup
+        aria-label={t('appearance.label', { ns: 'common' })}
         size="sm"
-        onClick={cycle}
-        aria-label={t('common:themeToggle', { theme: resolved }) as string}
-        data-testid="theme-toggle"
-        className="w-full justify-start gap-2 text-sidebar-foreground"
+        selectionMode="single"
+        disallowEmptySelection
+        selectedKeys={[theme]}
+        onSelectionChange={keys => {
+          const [next] = [...keys];
+          if (next === 'light' || next === 'dark' || next === 'system') setTheme(next);
+        }}
+        data-testid="theme-switcher"
       >
-        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-        <span className="flex-1 text-left">{t('appearance.label', { ns: 'common' })}</span>
-        <span className="text-xs text-muted-foreground capitalize">{resolved}</span>
-      </Button>
+        {OPTIONS.map(({ id, Icon }) => (
+          <ToggleButton key={id} id={id} data-testid={`theme-${id}`}>
+            <Icon />
+            {t(`appearance.${id}`, { ns: 'common', defaultValue: id })}
+          </ToggleButton>
+        ))}
+      </ToggleButtonGroup>
     );
   }
 
+  // Flip the visible appearance, not the stored one, so "system" never needs a second click.
+  const next = resolved === 'dark' ? 'light' : 'dark';
+  const label = t('common:themeToggle', { theme: resolved });
   return (
-    <Button
-      variant="ghost"
-      size="icon"
-      onClick={cycle}
-      aria-label={t('common:themeToggle', { theme: resolved }) as string}
-      data-testid="theme-toggle"
-      title={resolved}
-    >
-      <Icon className="h-4 w-4" />
-    </Button>
+    <Tooltip delay={300}>
+      <Button isIconOnly size="sm" variant="ghost" aria-label={label} data-testid="theme-toggle" data-resolved-theme={resolved} onPress={() => setTheme(next)}>
+        {resolved === 'dark' ? <Sun /> : <Moon />}
+      </Button>
+      <Tooltip.Content>
+        <p>{label}</p>
+      </Tooltip.Content>
+    </Tooltip>
   );
 }

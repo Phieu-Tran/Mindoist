@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Bell, X } from 'lucide-react';
+import { Bell, Xmark as X } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import { Button } from './ui/button';
 import {
@@ -74,27 +74,27 @@ export function NotificationPermissionPrompt({ userId }: Props) {
   };
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 w-[min(22rem,calc(100vw-2rem))] rounded-panel border border-border bg-card p-4 text-card-foreground shadow-xl">
+    <div className="fixed bottom-4 right-4 z-50 w-[min(22rem,calc(100vw-2rem))] rounded-panel border border-border bg-surface p-4 text-surface-foreground shadow-xl">
       <div className="flex gap-3">
-        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+        <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent">
           <Bell className="h-4 w-4" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-3">
             <div>
               <p className="m-0 text-sm font-semibold">{t('notificationPrompt.title')}</p>
-              <p className="mt-1 text-xs leading-5 text-muted-foreground">{t('notificationPrompt.description')}</p>
+              <p className="mt-1 text-xs leading-5 text-muted">{t('notificationPrompt.description')}</p>
             </div>
             <button
               type="button"
-              className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="rounded-full p-1 text-muted hover:bg-default hover:text-foreground"
               onClick={handleDismiss}
               aria-label={t('notificationPrompt.dismiss')}
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
-          {error && <p className="m-0 mt-2 text-xs font-medium text-destructive">{error}</p>}
+          {error && <p className="m-0 mt-2 text-xs font-medium text-danger">{error}</p>}
           <div className="mt-3 flex flex-wrap gap-2">
             <Button size="sm" onClick={handleEnable} disabled={busy}>
               {busy ? t('notificationPrompt.enabling') : t('notificationPrompt.enable')}

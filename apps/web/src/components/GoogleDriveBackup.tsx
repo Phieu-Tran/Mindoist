@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HardDrive, Download, Trash2, RefreshCw, Cloud, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { HardDrive, ArrowDownToLine as Download, TrashBin as Trash2, ArrowsRotateRight as RefreshCw, Cloud, CircleCheck as CheckCircle2, CircleExclamation as AlertCircle, ArrowsRotateRight as Loader2 } from '@gravity-ui/icons';
 import { Button } from './ui/button';
 import { useDriveBackups } from '../hooks/useApi';
 
@@ -89,10 +89,10 @@ export function GoogleDriveBackup({ gcalConnected, onConnectGoogle }: Props) {
   if (!gcalConnected) {
     return (
       <div className="flex flex-col items-center gap-4 py-12 text-center">
-        <Cloud className="h-12 w-12 text-muted-foreground" />
+        <Cloud className="h-12 w-12 text-muted" />
         <div>
           <h3 className="text-lg font-semibold m-0">{t('drive.connectRequired')}</h3>
-          <p className="text-sm text-muted-foreground mt-1">{t('drive.connectDescription')}</p>
+          <p className="text-sm text-muted mt-1">{t('drive.connectDescription')}</p>
         </div>
         <Button onClick={onConnectGoogle} className="gap-2" data-testid="drive-connect-button">
           <Cloud className="h-4 w-4" />
@@ -108,10 +108,10 @@ export function GoogleDriveBackup({ gcalConnected, onConnectGoogle }: Props) {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h3 className="text-lg font-semibold m-0 flex items-center gap-2">
-            <HardDrive className="h-5 w-5 text-primary" />
+            <HardDrive className="h-5 w-5 text-accent" />
             {t('drive.title')}
           </h3>
-          <p className="text-sm text-muted-foreground mt-1">{t('drive.description')}</p>
+          <p className="text-sm text-muted mt-1">{t('drive.description')}</p>
         </div>
         <Button
           onClick={handleBackup}
@@ -135,7 +135,7 @@ export function GoogleDriveBackup({ gcalConnected, onConnectGoogle }: Props) {
           className={`flex items-center gap-2 rounded-lg px-4 py-3 text-sm ${
             message.type === 'success'
               ? 'bg-green-50 text-green-800 dark:bg-green-950 dark:text-green-200'
-              : 'bg-destructive/10 text-destructive'
+              : 'bg-danger/10 text-danger'
           }`}
           data-testid="drive-message"
         >
@@ -150,16 +150,16 @@ export function GoogleDriveBackup({ gcalConnected, onConnectGoogle }: Props) {
 
       {/* Backup list */}
       <div>
-        <h4 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+        <h4 className="text-sm font-semibold text-muted uppercase tracking-wider mb-3">
           {t('drive.backupHistory')}
         </h4>
         {loading ? (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground py-4">
+          <div className="flex items-center gap-2 text-sm text-muted py-4">
             <Loader2 className="h-4 w-4 animate-spin" />
             {t('drive.loading')}
           </div>
         ) : backups.length === 0 ? (
-          <p className="text-sm text-muted-foreground py-4" data-testid="drive-no-backups">
+          <p className="text-sm text-muted py-4" data-testid="drive-no-backups">
             {t('drive.noBackups')}
           </p>
         ) : (
@@ -167,13 +167,13 @@ export function GoogleDriveBackup({ gcalConnected, onConnectGoogle }: Props) {
             {backups.map(backup => (
               <div
                 key={backup.fileId}
-                className="flex items-center gap-3 rounded-lg border border-border px-4 py-3 hover:bg-muted/50 transition-colors"
+                className="flex items-center gap-3 rounded-lg border border-border px-4 py-3 hover:bg-default/50 transition-colors"
                 data-testid={`drive-backup-${backup.fileId}`}
               >
-                <HardDrive className="h-4 w-4 text-muted-foreground shrink-0" />
+                <HardDrive className="h-4 w-4 text-muted shrink-0" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate m-0">{backup.fileName}</p>
-                  <p className="text-xs text-muted-foreground m-0">
+                  <p className="text-xs text-muted m-0">
                     {formatBytes(backup.sizeBytes)} · {formatDate(backup.createdAt)}
                   </p>
                 </div>
@@ -219,7 +219,7 @@ export function GoogleDriveBackup({ gcalConnected, onConnectGoogle }: Props) {
                         size="sm"
                         onClick={() => handleDelete(backup.fileId)}
                         disabled={restoringId !== null || deletingId !== null}
-                        className="gap-1 text-destructive hover:text-destructive"
+                        className="gap-1 text-danger hover:text-danger"
                         data-testid={`drive-delete-${backup.fileId}`}
                       >
                         {deletingId === backup.fileId ? (

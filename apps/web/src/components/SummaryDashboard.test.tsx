@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { I18nextProvider } from 'react-i18next';
 import i18n from 'i18next';
@@ -47,6 +48,12 @@ const projects: Project[] = [{
   areaId: null,
 }];
 
+async function chooseProject(user: UserEvent, name: string) {
+  const filter = screen.getByTestId('summary-project-filter');
+  await user.click(within(filter).getByRole('button'));
+  await user.click(await screen.findByRole('option', { name }));
+}
+
 describe('SummaryDashboard', () => {
   const onRetry = vi.fn();
   const tasks = [
@@ -59,7 +66,7 @@ describe('SummaryDashboard', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('en');
     vi.clearAllMocks();
-    vi.useFakeTimers();
+    vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-07-20T20:00:00'));
   });
 
@@ -79,39 +86,42 @@ describe('SummaryDashboard', () => {
     </I18nextProvider>,
   );
 
-  it('shows a Summary dashboard with period controls, trend, priority, project, and calendar panels', () => {
+  it('shows a Summary dashboard with period controls, trend, priority, project, and calendar panels', async () => {
+    const user = userEvent.setup();
     renderDashboard();
     expect(screen.getByTestId('summary-dashboard').querySelector('#summary-title')).toBeInTheDocument();
     expect(screen.getByTestId('summary-total')).toBeInTheDocument();
     expect(screen.getByTestId('summary-open')).toHaveTextContent('1');
     expect(screen.getByTestId('summary-completed')).toHaveTextContent('1');
-    expect(screen.getByTestId('summary-range-week')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('summary-range-week')).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByTestId('summary-range-month')).toBeInTheDocument();
     expect(screen.getByTestId('summary-range-year')).toBeInTheDocument();
     expect(screen.getByText('Completion trend')).toBeInTheDocument();
     expect(screen.getByText('Calendar overview')).toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('summary-view-list'));
+    await user.click(screen.getByTestId('summary-view-list'));
     expect(screen.getByTestId('summary-monthly-list')).toBeInTheDocument();
     expect(screen.getByTestId('summary-month-total')).toHaveTextContent('4');
     expect(screen.getAllByText('Launch').length).toBeGreaterThan(0);
   });
 
-  it('filters period metrics by project and can switch to year view', () => {
+  it('filters period metrics by project and can switch to year view', async () => {
+    const user = userEvent.setup();
     renderDashboard();
-    fireEvent.change(screen.getByTestId('summary-project-filter'), { target: { value: 'p1' } });
+    await chooseProject(user, 'Launch');
     expect(screen.getByTestId('summary-total')).toHaveTextContent('1');
     expect(screen.getByTestId('summary-open')).toHaveTextContent('0');
     expect(screen.getByTestId('summary-completed')).toHaveTextContent('1');
-    fireEvent.click(screen.getByTestId('summary-range-year'));
-    expect(screen.getByTestId('summary-range-year')).toHaveAttribute('aria-pressed', 'true');
-    fireEvent.click(screen.getByTestId('summary-view-list'));
+    await user.click(screen.getByTestId('summary-range-year'));
+    expect(screen.getByTestId('summary-range-year')).toHaveAttribute('aria-checked', 'true');
+    await user.click(screen.getByTestId('summary-view-list'));
     expect(screen.getByTestId('summary-month-total')).toHaveTextContent('2');
     const monthlyList = within(screen.getByTestId('summary-monthly-list'));
     expect(monthlyList.getByText('Task 1')).toBeInTheDocument();
     expect(monthlyList.queryByText('Task 3')).not.toBeInTheDocument();
   });
 
-  it('tells the planned-versus-actual story and filters it with the selected project', () => {
+  it('tells the planned-versus-actual story and filters it with the selected project', async () => {
+    const user = userEvent.setup();
     const timeBlocks: TimeBlock[] = [
       {
         id: 'b1', userId: 'u1', taskId: '2', startAt: '2026-07-20T09:00:00Z', endAt: '2026-07-20T10:00:00Z',
@@ -131,12 +141,13 @@ describe('SummaryDashboard', () => {
     expect(screen.getByTestId('summary-variance-minutes')).toHaveTextContent('−45m');
     expect(screen.getByTestId('summary-slipped-blocks')).toHaveTextContent('1');
 
-    fireEvent.change(screen.getByTestId('summary-project-filter'), { target: { value: 'p1' } });
+    await chooseProject(user, 'Launch');
     expect(screen.getByTestId('summary-planned-minutes')).toHaveTextContent('1h');
     expect(screen.getByTestId('summary-slipped-blocks')).toHaveTextContent('0');
   });
 
-  it('renders loading, empty and recoverable error states', () => {
+  it('renders loading, empty and recoverable error states', async () => {
+    const user = userEvent.setup();
     const { rerender } = renderDashboard({ loading: true });
     expect(screen.getByTestId('summary-loading')).toBeInTheDocument();
 
@@ -152,7 +163,7 @@ describe('SummaryDashboard', () => {
         <SummaryDashboard tasks={[]} projects={[]} loading={false} error="Network error" onRetry={onRetry} />
       </I18nextProvider>,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
     expect(onRetry).toHaveBeenCalledOnce();
   });
 });

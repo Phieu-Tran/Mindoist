@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, FileText, Trash2 } from 'lucide-react';
+import { Plus, FileText, TrashBin as Trash2 } from '@gravity-ui/icons';
 import { Button } from './ui/button';
+import { EmptyBlock } from '@/ui/blocks/empty-block/component';
 import { cn } from '@/lib/utils';
 import type { Note } from '@mindoist/shared/types';
 
@@ -40,7 +41,7 @@ export function NoteList({ notes, loading, error, selectedNoteId, onSelect, onCr
 
   if (loading) {
     return (
-      <div role="status" className="flex items-center justify-center py-12 text-muted-foreground text-sm">
+      <div role="status" className="flex items-center justify-center py-12 text-muted text-sm">
         {t('notes.loading')}
       </div>
     );
@@ -48,7 +49,7 @@ export function NoteList({ notes, loading, error, selectedNoteId, onSelect, onCr
 
   if (error) {
     return (
-      <div role="alert" className="p-4 text-sm text-destructive bg-destructive/10 rounded-lg border border-destructive/20">
+      <div role="alert" className="p-4 text-sm text-danger bg-danger/10 rounded-lg border border-danger/20">
         {error}
       </div>
     );
@@ -56,16 +57,17 @@ export function NoteList({ notes, loading, error, selectedNoteId, onSelect, onCr
 
   if (notes.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center">
-        <FileText className="w-10 h-10 text-muted-foreground/40 mb-3" />
-        <p className="text-muted-foreground text-sm mb-3">
-          {t('notes.empty')}
-        </p>
-        <Button size="sm" onClick={onCreate}>
-          <Plus className="w-4 h-4 mr-1" />
-          {t('notes.create')}
-        </Button>
-      </div>
+      <EmptyBlock
+        dashed
+        icon={<FileText />}
+        title={t('notes.empty')}
+        actions={(
+          <Button size="sm" onClick={onCreate}>
+            <Plus className="w-4 h-4 mr-1" />
+            {t('notes.create')}
+          </Button>
+        )}
+      />
     );
   }
 
@@ -82,17 +84,17 @@ export function NoteList({ notes, loading, error, selectedNoteId, onSelect, onCr
           key={note.id}
           role="listitem"
           className={cn(
-            'group flex items-start gap-2 rounded-lg border p-1 transition-colors',
-            'hover:bg-hover-surface/50',
+            'group flex items-start gap-2 rounded-2xl p-1 transition-colors',
+            'hover:bg-default',
             selectedNoteId === note.id
-              ? 'border-primary bg-hover-surface/30'
-              : 'border-transparent'
+              ? 'bg-accent-soft text-accent-soft-foreground'
+              : 'bg-surface shadow-surface'
           )}
         >
           <button
             type="button"
             aria-current={selectedNoteId === note.id ? 'page' : undefined}
-            className="min-h-11 min-w-0 flex-1 rounded-md p-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-h-11 min-w-0 flex-1 rounded-md p-2 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             onClick={() => onSelect(note)}
           >
             <div className="min-w-0 flex-1">
@@ -100,18 +102,18 @@ export function NoteList({ notes, loading, error, selectedNoteId, onSelect, onCr
                 {note.title || t('notes.untitled')}
               </h3>
               {note.content && (
-                <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2 whitespace-pre-wrap">
+                <p className="text-xs text-muted mt-0.5 line-clamp-2 whitespace-pre-wrap">
                   {note.content.replace(/[#*_`~]/g, '').slice(0, 120)}
                 </p>
               )}
             </div>
-            <span className="mt-1 block text-xs text-muted-foreground">
+            <span className="mt-1 block text-xs text-muted">
               {timeAgo(note.updatedAt, locale)}
             </span>
           </button>
           <button
             type="button"
-            className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:opacity-0 md:group-hover:opacity-100"
+            className="flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md text-muted hover:bg-danger/10 hover:text-danger transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus md:opacity-0 md:group-hover:opacity-100"
             onClick={() => onDelete(note.id)}
             aria-label={`${t('notes.delete')}: ${note.title || t('notes.untitled')}`}
           >

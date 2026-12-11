@@ -1,12 +1,4 @@
-import {
-  ACCENT_OPTIONS,
-  applyAccent,
-  applyTheme,
-  getStoredAccent,
-  getStoredTheme,
-  type Accent,
-  type Theme,
-} from './appearance';
+import { applyTheme, getStoredTheme, type Theme } from './appearance';
 import {
   DEFAULT_OBSIDIAN_SETTINGS,
   loadObsidianSettings,
@@ -23,7 +15,6 @@ export interface ClientSettingsBackup {
   obsidian: ObsidianSettings;
   appearance: {
     theme: Theme;
-    accent: Accent;
     density: Density;
     language: Language;
   };
@@ -45,7 +36,6 @@ export function readClientSettings(userId: string): ClientSettingsBackup {
     obsidian: loadObsidianSettings(userId),
     appearance: {
       theme: getStoredTheme(),
-      accent: getStoredAccent(),
       density: storedDensity(),
       language: storedLanguage(),
     },
@@ -82,7 +72,6 @@ export function restoreClientSettings(userId: string, value: unknown): ClientSet
   const appearance = objectValue(root.appearance);
   if (appearance) {
     if (appearance.theme === 'light' || appearance.theme === 'dark' || appearance.theme === 'system') applyTheme(appearance.theme);
-    if (typeof appearance.accent === 'string' && ACCENT_OPTIONS.some(option => option.value === appearance.accent)) applyAccent(appearance.accent as Accent);
     if (DENSITIES.includes(appearance.density as Density)) {
       localStorage.setItem('mindoist:density', appearance.density as Density);
       document.documentElement.dataset.density = appearance.density as Density;

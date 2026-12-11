@@ -2,6 +2,30 @@
 
 Notable changes to Mindoist, grouped by date. This project doesn't cut versioned releases yet — entries are dated instead.
 
+## 2026-12-11 (UI kit)
+
+### Changed
+- The web app is now built from the Observability UI Kit on HeroUI v3's default theme. Colours, surfaces, corners, type (Inter) and controls follow HeroUI; the separate Classic look and the "UI kit" switch in Settings are gone, and so is the accent colour picker. Light, dark and system themes and the three row densities stay.
+- New app frame: a folding sidebar (My Day, Calendar, Countdown, Review, then Projects with their sub-projects, then Tags), and a header with search / quick add (Ctrl+K), "Add task", the theme switch and an account menu. Settings and the Admin Console moved into the account menu. On phones the sidebar opens as a drawer from the menu button; the bottom bar is gone.
+- Every page starts with the same page header (title, description, actions).
+- Settings: one card with a vertical list of sections (a scrolling row on phones). Each group shows what it changes next to its controls; numbers use steppers; theme, language and density are segmented switches.
+- Sign in and sign up: centred card with Google first, language and theme in the corner.
+- Review: headline numbers as cards (completed highlighted), and the completion trend, tasks by priority and tasks by project as charts you can read as a table. The period (week, month, year) and project filter sit in the page header.
+- Admin Console: tabs under the page header; users and the audit log are sortable, paginated tables, users can be searched.
+- Projects overview shows project cards; a project page has "New sub-project" (it used to be a "+" on each sidebar row). Dragging a project onto another in the sidebar to nest it is no longer available.
+- Public pages: new landing page sections, site header and footer; Privacy and Terms have an "On this page" rail.
+- Icons come from one set (Gravity UI) everywhere.
+- Calendar: the month view is the kit's month grid (six weeks, today circled, events as slim pills, "+N more" opens the rest of the day). Double-click or Enter on a day still adds an all-day task, and tasks and deadlines can still be dropped onto a day. The calendar, its toolbar and the planning panel sit on card surfaces with HeroUI buttons; the phone Plan / Calendar switch is a segmented control.
+- Project page: the header is the standard page header (rename in place, calendar sync, Board / List, new sub-project, add column, delete); board columns and cards, and the list, are card surfaces.
+- Countdown, Notes, Import, the task panel, the new-project dialog and Quick Capture use the same surfaces, empty states and error banners as the rest of the app.
+
+### Fixed
+- Menus and pickers opened from the task panel (More actions, dates, selects) could appear without a background when the HeroUI kit was on.
+- Confirmation dialogs put focus on their first button again when they open.
+
+### Validation
+- 385 web unit tests pass; the design checks now enforce the kit's rules (HeroUI colour names only, HeroUI radius scale, one icon set). End-to-end specs that photographed the previous design were removed; the functional ones were updated for the new frame. Checked by eye in a local build with sample data: My Day, task panel, Quick Capture, Calendar, projects, Review, Settings, Admin, Countdown, Notes, Import, Export, sign in and the landing page.
+
 ## 2026-12-06 (loading)
 
 ### Changed

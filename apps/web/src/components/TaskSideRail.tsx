@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ListChecks } from 'lucide-react';
+import { Calendar as CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ListCheck as ListChecks } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence } from 'framer-motion';
 import type { Project, Task, Tag as TagType, UpdateTaskRequest } from '@mindoist/shared/types';
@@ -133,11 +133,11 @@ export function TaskSideRail({
     <>
       <div className="mb-2 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <CalendarDays className="h-4 w-4 text-primary" aria-hidden="true" />
+          <CalendarDays className="h-4 w-4 text-accent" aria-hidden="true" />
           <h3 data-testid="rail-calendar-month" className="m-0 text-sm font-semibold">
             {visibleMonth.toLocaleDateString(i18n.language, { month: 'long' })}
             {' '}
-            <span className="ml-1 text-primary">{visibleMonth.getFullYear()}</span>
+            <span className="ml-1 text-accent">{visibleMonth.getFullYear()}</span>
           </h3>
         </div>
         <div className="flex items-center gap-1">
@@ -150,7 +150,7 @@ export function TaskSideRail({
         </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-y-1 text-center text-[0.62rem] font-semibold uppercase text-muted-foreground" aria-hidden="true">
+      <div className="grid grid-cols-7 gap-y-1 text-center text-[0.62rem] font-semibold uppercase text-muted" aria-hidden="true">
         {weekdays.map(weekday => <span key={weekday}>{weekday}</span>)}
       </div>
       <div className="mt-1.5 grid grid-cols-7 gap-y-1" role="grid" aria-label={t('summary.calendarOverview')}>
@@ -167,10 +167,10 @@ export function TaskSideRail({
               aria-label={t('summary.calendarDay', { date: date.toLocaleDateString(i18n.language), count: dayTasks.length })}
               onClick={() => setSelectedKey(key)}
               className={cn(
-                'mx-auto flex h-7 w-7 flex-col items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                outside && 'text-muted-foreground/45',
-                key === todayKey && 'bg-primary text-primary-foreground',
-                key === selectedKey && key !== todayKey && 'bg-sidebar-accent text-primary'
+                'mx-auto flex h-7 w-7 flex-col items-center justify-center rounded-md text-sm font-medium transition-colors hover:bg-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+                outside && 'text-muted/45',
+                key === todayKey && 'bg-accent text-accent-foreground',
+                key === selectedKey && key !== todayKey && 'bg-default text-accent'
               )}
             >
               <span>{date.getDate()}</span>
@@ -188,7 +188,7 @@ export function TaskSideRail({
 
       <div className="mt-2 max-h-24 overflow-y-auto border-t border-border/70 pt-2">
         {selectedTasks.length === 0 ? (
-          <p className="m-0 text-sm text-muted-foreground">{t('summary.noTasksForDate')}</p>
+          <p className="m-0 text-sm text-muted">{t('summary.noTasksForDate')}</p>
         ) : (
           <div className="flex flex-col gap-1.5">
             {selectedTasks.slice(0, 4).map(task => (
@@ -196,11 +196,11 @@ export function TaskSideRail({
                 key={task.id}
                 type="button"
                 onClick={() => onSelectTask(task)}
-                className="flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 <span className={cn('task-color-dot h-2 w-2 rounded-full', taskColorClass(identityColorFor(task)))} aria-hidden="true" />
                 <span className="min-w-0 flex-1 truncate">{task.title}</span>
-                {task.deadline?.time && <span className="text-xs text-muted-foreground">{task.deadline.time}</span>}
+                {task.deadline?.time && <span className="text-xs text-muted">{task.deadline.time}</span>}
               </button>
             ))}
           </div>
@@ -225,7 +225,7 @@ export function TaskSideRail({
       resizeEdge="left"
       className="hidden xl:flex sticky top-0 z-20 h-[calc(100vh-2rem)] shrink-0 flex-col overflow-hidden pl-4"
     >
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-panel border border-border/60 bg-card">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl bg-surface shadow-surface">
       <AnimatePresence mode="wait">
         {selectedTask ? (
           <TaskInspector
@@ -254,16 +254,16 @@ export function TaskSideRail({
             data-testid="rail-empty-state"
             className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center"
           >
-            <ListChecks className="h-8 w-8 text-muted-foreground/35" aria-hidden="true" />
+            <ListChecks className="h-8 w-8 text-muted/35" aria-hidden="true" />
             <p className="m-0 text-sm font-medium text-foreground/80">{t('summary.railEmptyTitle')}</p>
-            <p className="m-0 text-xs text-muted-foreground">{t('summary.railEmptyHint')}</p>
+            <p className="m-0 text-xs text-muted">{t('summary.railEmptyHint')}</p>
           </div>
         )}
       </AnimatePresence>
 
       <section
         data-testid="rail-calendar"
-        className="shrink-0 border-t border-border bg-sidebar/70 px-3 py-2.5"
+        className="shrink-0 border-t border-separator bg-surface px-3 py-2.5"
       >
         {selectedTask ? (
           <>
@@ -272,9 +272,9 @@ export function TaskSideRail({
               data-testid="rail-calendar-compact"
               onClick={() => setRailExpanded(v => !v)}
               aria-expanded={railExpanded}
-              className="flex w-full items-center gap-2 rounded-md text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex w-full items-center gap-2 rounded-md text-left transition-colors hover:bg-default/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
-              <CalendarDays className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+              <CalendarDays className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
               {railExpanded ? (
                 <span className="min-w-0 flex-1 truncate text-sm font-semibold">{t('sidebar.calendar')}</span>
               ) : (
@@ -282,17 +282,17 @@ export function TaskSideRail({
                   <h3 data-testid="rail-calendar-month" className="m-0 truncate text-sm font-semibold">
                     {visibleMonth.toLocaleDateString(i18n.language, { month: 'long' })}
                     {' '}
-                    <span className="text-primary">{visibleMonth.getFullYear()}</span>
+                    <span className="text-accent">{visibleMonth.getFullYear()}</span>
                   </h3>
-                  <p className="m-0 truncate text-xs text-muted-foreground">
+                  <p className="m-0 truncate text-xs text-muted">
                     {selectedTaskDateLabel || t('summary.noTasksForDate')}
                   </p>
                 </div>
               )}
               {railExpanded ? (
-                <ChevronUp className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <ChevronUp className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
               ) : (
-                <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <ChevronDown className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
               )}
             </button>
             {railExpanded && <div className="mt-2 border-t border-border/70 pt-2">{calendarGrid}</div>}

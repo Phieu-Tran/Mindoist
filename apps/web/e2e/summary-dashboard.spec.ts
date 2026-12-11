@@ -54,15 +54,16 @@ test('[MORE-01] Summary keeps week, month, year, project filter, trend, and cale
   await expect(page.getByTestId('summary-total')).toBeVisible();
   await expect(page.getByTestId('summary-open')).toBeVisible();
   await expect(page.getByTestId('summary-completed')).toBeVisible();
-  await expect(page.getByTestId('summary-range-week')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('summary-range-week')).toHaveAttribute('aria-checked', 'true');
   await page.getByTestId('summary-range-month').click();
-  await expect(page.getByTestId('summary-range-month')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('summary-range-month')).toHaveAttribute('aria-checked', 'true');
   await page.getByTestId('summary-range-year').click();
-  await expect(page.getByTestId('summary-range-year')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('summary-range-year')).toHaveAttribute('aria-checked', 'true');
   await expect(page.getByText('Calendar overview')).toBeVisible();
   await expect(page.getByText('Completion trend')).toBeVisible();
-  await page.getByTestId('summary-project-filter').selectOption({ label: 'No project' });
-  await expect(page.getByTestId('summary-project-filter')).toHaveValue('none');
+  await page.getByTestId('summary-project-filter').getByRole('button').click();
+  await page.getByRole('option', { name: 'No project' }).click();
+  await expect(page.getByTestId('summary-project-filter').getByRole('button')).toContainText('No project');
 
   const viewports = [
     { width: 375, height: 667 },

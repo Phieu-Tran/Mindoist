@@ -1,16 +1,5 @@
 import { useMemo, useState } from 'react';
-import {
-  CalendarDays,
-  CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
-  Circle,
-  ClipboardCopy,
-  Code2,
-  ExternalLink,
-  ListTree,
-  Settings2,
-} from 'lucide-react';
+import { Calendar as CalendarDays, CircleCheck as CheckCircle2, ChevronLeft, ChevronRight, Circle, Copy as ClipboardCopy, Code as Code2, ArrowUpRightFromSquare as ExternalLink, ListUl as ListTree, Sliders as Settings2 } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import type { Project, Tag, Task } from '@mindoist/shared/types';
 import { Button } from './ui/button';
@@ -542,7 +531,7 @@ export function SummaryCalendar({
               </p>
             </div>
             <div className="summary-ledger-actions">
-              <label className="flex min-h-9 items-center gap-2 text-sm text-muted-foreground">
+              <label className="flex min-h-9 items-center gap-2 text-sm text-muted">
                 <input
                   type="checkbox"
                   data-testid="summary-export-completed-only"

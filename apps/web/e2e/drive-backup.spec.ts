@@ -26,7 +26,8 @@ async function mockGcalStatus(page: Page, connected: boolean) {
 }
 
 async function navigateToSettings(page: Page) {
-  await page.getByTestId('sidebar-settings').click();
+  await page.getByTestId('user-menu').click();
+  await page.getByRole('menuitem', { name: 'Settings' }).click();
   await page.getByTestId('settings-tab-google').click();
   // Wait for GoogleDriveBackup component to render — either connect prompt or backup UI
   await expect(

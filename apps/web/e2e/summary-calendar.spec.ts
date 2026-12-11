@@ -92,7 +92,7 @@ test('[MORE-01] Summary keeps task details in context and offers weekly/monthly 
 
   await page.goto('/calendar?view=month&plan=0');
   await expect(page).toHaveURL(/\/calendar\?view=month&plan=(?:0|false)$/);
-  await expect(page.locator('.mindoist-month-grid')).toBeVisible();
+  await expect(page.locator('.mindoist-month-view')).toBeVisible();
   await expect(
     page.locator('.mindoist-month-event').filter({ hasText: 'Write proposal' }).first(),
   ).toBeVisible();

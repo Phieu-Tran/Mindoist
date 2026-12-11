@@ -56,7 +56,7 @@ export function PersistentResizablePanel({ children, storageKey, defaultWidth, m
           if (event.key === 'ArrowLeft') { event.preventDefault(); commit(width - 16 * direction); }
           if (event.key === 'ArrowRight') { event.preventDefault(); commit(width + 16 * direction); }
         }}
-        className={cn('absolute inset-y-0 z-10 w-2 cursor-col-resize touch-none outline-none after:absolute after:inset-y-0 after:left-1/2 after:w-px after:bg-transparent hover:after:bg-primary focus-visible:after:bg-ring', resizeEdge === 'right' ? '-right-1' : '-left-1')}
+        className={cn('absolute inset-y-0 z-10 w-2 cursor-col-resize touch-none outline-none after:absolute after:inset-y-0 after:left-1/2 after:w-px after:bg-transparent hover:after:bg-accent focus-visible:after:bg-focus', resizeEdge === 'right' ? '-right-1' : '-left-1')}
       />
     </aside>
   );

@@ -139,7 +139,7 @@ test('[PROJECTS-01] project workspace defaults to List, persists Board opt-in, a
   await expect(page.getByText('Portfolio review', { exact: true })).toBeVisible();
 
   // Sub-project
-  await page.locator('[data-testid^="sidebar-add-subproject-"]').first().click();
+  await page.getByTestId('project-add-subproject').click();
   const subProjectName = `Practice Loop ${Date.now()}`;
   await page.getByLabel('Project name').fill(subProjectName);
   await page.getByRole('button', { name: /Personal/ }).click();

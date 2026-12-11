@@ -1,8 +1,7 @@
 import type { HTMLAttributes } from 'react';
-import { getKitOverrides } from './kit';
-import { Skeleton as LegacySkeleton } from './legacy/skeleton';
+import { Skeleton as HeroSkeleton } from '@heroui/react';
 
-export function Skeleton(props: HTMLAttributes<HTMLDivElement>) {
-  const Impl = getKitOverrides().Skeleton ?? LegacySkeleton;
-  return <Impl {...props} />;
+/** HeroUI skeleton (pulse animation set by --skeleton-animation in heroui.css). */
+export function Skeleton({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+  return <HeroSkeleton className={className} {...props} />;
 }

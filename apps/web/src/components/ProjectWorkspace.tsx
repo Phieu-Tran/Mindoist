@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CalendarSync, Check, CheckCircle2, GripVertical, LayoutDashboard, List, MoreHorizontal, Pencil, Plus, RotateCcw, Tag as TagIcon, Trash2, X } from 'lucide-react';
+import { Calendar as CalendarSync, Check, CircleCheck as CheckCircle2, Grip as GripVertical, LayoutCells as LayoutDashboard, ListUl as List, Ellipsis as MoreHorizontal, Pencil, Plus, ArrowRotateLeft as RotateCcw, Tag as TagIcon, TrashBin as Trash2, Xmark as X, FolderPlus } from '@gravity-ui/icons';
 import type { Project, ProjectColumn, Tag as TagType, Task } from '@mindoist/shared/types';
 import { useProjectColumns } from '../hooks/useApi';
 import { cn } from '@/lib/utils';
@@ -8,6 +8,8 @@ import { projectColorClass } from '@/lib/project-colors';
 import { DueCountdown } from './DueCountdown';
 import { Select } from './ui/select';
 import { Button } from './ui/button';
+import { Button as HeroButton, Form, Input, TextField, ToggleButton, ToggleButtonGroup } from '@heroui/react';
+import { PageHeader } from '@/ui/blocks/page-header/component';
 import { ModalFrame } from './ui/modal-frame';
 import { ActionMenu } from './ui/action-menu';
 import './ProjectWorkspace.css';
@@ -23,6 +25,8 @@ interface Props {
   onRenameProject?: (project: Project, name: string) => Promise<void>;
   onUpdateCalendarSync: (project: Project, enabled: boolean) => Promise<void>;
   onDeleteProject: (project: Project) => Promise<void>;
+  /** Opens "New sub-project" under this project. */
+  onAddSubproject?: (project: Project) => void;
   tags?: TagType[];
 }
 
@@ -37,6 +41,7 @@ export function ProjectWorkspace({
   onRenameProject,
   onUpdateCalendarSync,
   onDeleteProject,
+  onAddSubproject,
   tags = [],
 }: Props) {
   const { t } = useTranslation('tasks');
@@ -319,89 +324,100 @@ export function ProjectWorkspace({
 
   return (
     <section className="project-workspace" aria-labelledby="project-workspace-title">
-      <header className="project-workspace-header">
-        <div className="project-workspace-heading min-w-0">
-          <span className={cn('h-2.5 w-2.5 shrink-0 rounded-full', projectColorClass(project.color))} aria-hidden="true" />
-          {editingProjectName ? (
-            <>
-              <span id="project-workspace-title" className="sr-only">{project.name}</span>
-              <form className="project-workspace-rename" onSubmit={(event) => { event.preventDefault(); void saveProjectName(); }}>
-                <label className="sr-only" htmlFor={`project-name-${project.id}`}>{t('workspace.projectName')}</label>
-                <input
-                  id={`project-name-${project.id}`}
-                  name="projectName"
-                  value={projectName}
-                  onChange={(event) => setProjectName(event.target.value)}
-                  maxLength={120}
-                  autoComplete="off"
-                  autoFocus
-                />
-                <button type="submit" disabled={!projectName.trim() || renamingProject} aria-label={t('workspace.saveProjectName')}>
-                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-                <button type="button" disabled={renamingProject} onClick={() => { setProjectName(project.name); setEditingProjectName(false); }} aria-label={t('workspace.cancel')}>
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </form>
-            </>
-          ) : (
-            <>
-              <h2 id="project-workspace-title">{project.name}</h2>
-              {onRenameProject && (
-                <button type="button" className="project-workspace-rename-trigger" onClick={() => { setProjectName(project.name); setEditingProjectName(true); }} aria-label={t('workspace.renameProject', { name: project.name })}>
-                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              )}
-            </>
-          )}
-          <span className="project-workspace-task-count">{t('workspace.subtitle', { count: tasks.length })}</span>
-        </div>
-        <div className="project-workspace-header-actions">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            disabled={calendarSyncSaving}
-            data-testid="project-calendar-sync"
-            aria-pressed={project.calendarSyncEnabled}
-            aria-label={project.calendarSyncEnabled
-              ? t('workspace.calendarSyncOn', { defaultValue: 'Calendar sync on' })
-              : t('workspace.calendarSyncOff', { defaultValue: 'Calendar sync off' })}
-            onClick={() => { void handleToggleCalendarSync(); }}
-            className={cn('h-8 gap-1.5', project.calendarSyncEnabled && 'border-primary/40 bg-primary/10 text-primary')}
-          >
-            <CalendarSync className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden md:inline">
-              {project.calendarSyncEnabled
+      <PageHeader
+        className="project-workspace-header"
+        title={editingProjectName ? (
+          <span className="flex min-w-0 items-center gap-2">
+            <span className={cn('size-2.5 shrink-0 rounded-full', projectColorClass(project.color))} aria-hidden="true" />
+            <span id="project-workspace-title" className="sr-only">{project.name}</span>
+            <Form className="project-workspace-rename flex items-center gap-1" onSubmit={(event) => { event.preventDefault(); void saveProjectName(); }}>
+              <TextField aria-label={t('workspace.projectName')} name="projectName" value={projectName} onChange={setProjectName} maxLength={120} autoFocus>
+                <Input id={`project-name-${project.id}`} autoComplete="off" className="text-lg font-semibold" />
+              </TextField>
+              <HeroButton type="submit" isIconOnly size="sm" variant="secondary" isDisabled={!projectName.trim() || renamingProject} aria-label={t('workspace.saveProjectName')}>
+                <Check aria-hidden="true" />
+              </HeroButton>
+              <HeroButton isIconOnly size="sm" variant="ghost" isDisabled={renamingProject} onPress={() => { setProjectName(project.name); setEditingProjectName(false); }} aria-label={t('workspace.cancel')}>
+                <X aria-hidden="true" />
+              </HeroButton>
+            </Form>
+          </span>
+        ) : (
+          <span className="flex min-w-0 items-center gap-2">
+            <span className={cn('size-2.5 shrink-0 rounded-full', projectColorClass(project.color))} aria-hidden="true" />
+            <span id="project-workspace-title" className="truncate">{project.name}</span>
+            {onRenameProject && (
+              <HeroButton isIconOnly size="sm" variant="ghost" className="project-workspace-rename-trigger" onPress={() => { setProjectName(project.name); setEditingProjectName(true); }} aria-label={t('workspace.renameProject', { name: project.name })}>
+                <Pencil aria-hidden="true" />
+              </HeroButton>
+            )}
+          </span>
+        )}
+        description={<span className="project-workspace-task-count">{t('workspace.subtitle', { count: tasks.length })}</span>}
+        actions={(
+          <>
+            <HeroButton
+              size="sm"
+              variant={project.calendarSyncEnabled ? 'secondary' : 'ghost'}
+              isDisabled={calendarSyncSaving}
+              data-testid="project-calendar-sync"
+              aria-pressed={project.calendarSyncEnabled}
+              aria-label={project.calendarSyncEnabled
                 ? t('workspace.calendarSyncOn', { defaultValue: 'Calendar sync on' })
                 : t('workspace.calendarSyncOff', { defaultValue: 'Calendar sync off' })}
-            </span>
-          </Button>
-          <div className="project-workspace-view-switch" role="group" aria-label={t('workspace.viewMode')}>
-            <button type="button" className={cn(viewMode === 'board' && 'is-active')} onClick={() => changeViewMode('board')} aria-pressed={viewMode === 'board'}>
-              <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
-              {t('workspace.board')}
-            </button>
-            <button type="button" className={cn(viewMode === 'list' && 'is-active')} onClick={() => changeViewMode('list')} aria-pressed={viewMode === 'list'}>
-              <List className="h-3.5 w-3.5" aria-hidden="true" />
-              {t('workspace.list')}
-            </button>
-          </div>
-          <button type="button" className="project-workspace-add-column" onClick={() => setAddColumnOpen(true)}>
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            {t('workspace.addColumn')}
-          </button>
-          <button
-            type="button"
-            className="project-workspace-delete"
-            data-testid="project-workspace-delete"
-            onClick={() => setShowDeleteProjectConfirm(true)}
-            aria-label={t('workspace.deleteProject')}
-          >
-            <Trash2 className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
-      </header>
+              onPress={() => { void handleToggleCalendarSync(); }}
+              className={cn(project.calendarSyncEnabled && 'text-accent')}
+            >
+              <CalendarSync aria-hidden="true" />
+              <span className="hidden md:inline">
+                {project.calendarSyncEnabled
+                  ? t('workspace.calendarSyncOn', { defaultValue: 'Calendar sync on' })
+                  : t('workspace.calendarSyncOff', { defaultValue: 'Calendar sync off' })}
+              </span>
+            </HeroButton>
+            <ToggleButtonGroup
+              aria-label={t('workspace.viewMode')}
+              size="sm"
+              selectionMode="multiple"
+              selectedKeys={[viewMode]}
+              onSelectionChange={keys => {
+                const next = [...keys].find(key => key !== viewMode);
+                if (next === 'board' || next === 'list') changeViewMode(next);
+              }}
+              className="project-workspace-view-switch"
+            >
+              <ToggleButton id="board">
+                <LayoutDashboard aria-hidden="true" />
+                {t('workspace.board')}
+              </ToggleButton>
+              <ToggleButton id="list">
+                <List aria-hidden="true" />
+                {t('workspace.list')}
+              </ToggleButton>
+            </ToggleButtonGroup>
+            {onAddSubproject && (
+              <HeroButton size="sm" variant="secondary" data-testid="project-add-subproject" onPress={() => onAddSubproject(project)}>
+                <FolderPlus aria-hidden="true" />
+                {t('projects.newSubproject')}
+              </HeroButton>
+            )}
+            <HeroButton size="sm" variant="secondary" onPress={() => setAddColumnOpen(true)}>
+              <Plus aria-hidden="true" />
+              {t('workspace.addColumn')}
+            </HeroButton>
+            <HeroButton
+              isIconOnly
+              size="sm"
+              variant="danger-soft"
+              data-testid="project-workspace-delete"
+              onPress={() => setShowDeleteProjectConfirm(true)}
+              aria-label={t('workspace.deleteProject')}
+            >
+              <Trash2 aria-hidden="true" />
+            </HeroButton>
+          </>
+        )}
+      />
 
       <ModalFrame
         open={showDeleteProjectConfirm}
@@ -411,10 +427,10 @@ export function ProjectWorkspace({
         aria-labelledby="delete-project-confirm-title"
         aria-describedby="delete-project-confirm-description"
         overlayClassName="frosted-backdrop fixed inset-0 z-[90] flex items-center justify-center bg-black/50"
-        className="frosted-surface bg-card rounded-xl border border-border p-6 w-[90vw] max-w-sm shadow-lg"
+        className="frosted-surface bg-surface rounded-xl border border-border p-6 w-[90vw] max-w-sm shadow-lg"
       >
         <h3 id="delete-project-confirm-title" className="font-semibold text-base mb-2">{t('workspace.deleteProject')}</h3>
-        <p id="delete-project-confirm-description" className="text-sm text-muted-foreground mb-4">
+        <p id="delete-project-confirm-description" className="text-sm text-muted mb-4">
           {t('workspace.deleteProjectConfirm', { name: project.name })}
         </p>
         <div className="flex gap-2 justify-end">

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { DatePicker } from './date-picker';
+import { selectedCalendarDay } from '@/test/calendar';
 
 describe('DatePicker popup positioning', () => {
   it('ignores scroll events after its anchor is detached during navigation', () => {
@@ -33,6 +34,6 @@ describe('DatePicker popup positioning', () => {
     expect(screen.getByRole('dialog', { name: 'Ngày' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Tháng trước' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Tháng sau' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { pressed: true })).toHaveTextContent('1');
+    expect(selectedCalendarDay()).toHaveAttribute('data-calendar-day', '2026-09-01');
   });
 });

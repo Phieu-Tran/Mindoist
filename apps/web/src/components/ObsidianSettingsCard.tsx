@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
-import { CheckCircle2, ExternalLink, FolderOpen, NotebookTabs } from 'lucide-react';
+import { CircleCheck as CheckCircle2, ArrowUpRightFromSquare as ExternalLink, FolderOpen, BookOpen as NotebookTabs } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
@@ -98,7 +98,7 @@ export function ObsidianSettingsCard({ settings, onSave }: Props) {
     openCustomUri(buildObsidianOpenVaultUri(vault));
   };
 
-  const inputClassName = 'min-h-[44px] w-full rounded-control border border-input bg-background px-3 text-base text-foreground transition-colors placeholder:text-muted-foreground/70 hover:border-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-sm';
+  const inputClassName = 'min-h-[44px] w-full rounded-control border border-border bg-background px-3 text-base text-foreground transition-colors placeholder:text-muted/70 hover:border-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:text-sm';
   const errorId = error ? `obsidian-${error.field}-error` : undefined;
   const errorMessage = error
     ? t(`settingsPage.obsidianErrors.${error.code}`, {
@@ -109,24 +109,24 @@ export function ObsidianSettingsCard({ settings, onSave }: Props) {
 
   return (
     <form
-      className="flex flex-col gap-4 rounded-panel border border-border/70 bg-card p-4 sm:p-5"
+      className="flex flex-col gap-4 rounded-panel border border-border/70 bg-surface p-4 sm:p-5"
       onSubmit={handleSubmit}
       data-testid="obsidian-settings-form"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex min-w-0 gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-control bg-accent/10 text-accent">
             <NotebookTabs className="h-5 w-5" aria-hidden="true" />
           </span>
           <div>
             <h4 className="m-0 text-base font-semibold">{t('settingsPage.obsidianTitle')}</h4>
-            <p className="m-0 mt-1 text-sm text-muted-foreground">{t('settingsPage.obsidianDescription')}</p>
+            <p className="m-0 mt-1 text-sm text-muted">{t('settingsPage.obsidianDescription')}</p>
           </div>
         </div>
         <span
           className={cn(
             'inline-flex min-h-7 w-fit items-center gap-1.5 rounded-full px-2.5 text-xs font-semibold',
-            configured ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground',
+            configured ? 'bg-accent/10 text-accent' : 'bg-default text-muted',
           )}
           data-testid="obsidian-settings-status"
         >
@@ -138,7 +138,7 @@ export function ObsidianSettingsCard({ settings, onSave }: Props) {
       <div className="grid gap-4">
         <label className="grid gap-1.5" htmlFor="obsidian-vault">
           <span className="text-sm font-semibold text-foreground">
-            {t('settingsPage.obsidianVault')} <span className="text-destructive" aria-hidden="true">*</span>
+            {t('settingsPage.obsidianVault')} <span className="text-danger" aria-hidden="true">*</span>
           </span>
           <input
             id="obsidian-vault"
@@ -153,11 +153,11 @@ export function ObsidianSettingsCard({ settings, onSave }: Props) {
             aria-describedby={error?.field === 'vault' ? errorId : 'obsidian-vault-help'}
             className={inputClassName}
           />
-          <span id="obsidian-vault-help" className="text-sm text-muted-foreground">
+          <span id="obsidian-vault-help" className="text-sm text-muted">
             {t('settingsPage.obsidianVaultHint')}
           </span>
           {error?.field === 'vault' && (
-            <span id={errorId} className="text-sm font-medium text-destructive" role="alert">{errorMessage}</span>
+            <span id={errorId} className="text-sm font-medium text-danger" role="alert">{errorMessage}</span>
           )}
         </label>
 
@@ -175,17 +175,17 @@ export function ObsidianSettingsCard({ settings, onSave }: Props) {
             aria-describedby={error?.field === 'folder' ? errorId : 'obsidian-folder-help'}
             className={inputClassName}
           />
-          <span id="obsidian-folder-help" className="text-sm text-muted-foreground">
+          <span id="obsidian-folder-help" className="text-sm text-muted">
             {t('settingsPage.obsidianFolderHint')}
           </span>
           {error?.field === 'folder' && (
-            <span id={errorId} className="text-sm font-medium text-destructive" role="alert">{errorMessage}</span>
+            <span id={errorId} className="text-sm font-medium text-danger" role="alert">{errorMessage}</span>
           )}
         </label>
 
         <label className="grid gap-1.5" htmlFor="obsidian-filename">
           <span className="text-sm font-semibold text-foreground">
-            {t('settingsPage.obsidianFilename')} <span className="text-destructive" aria-hidden="true">*</span>
+            {t('settingsPage.obsidianFilename')} <span className="text-danger" aria-hidden="true">*</span>
           </span>
           <input
             id="obsidian-filename"
@@ -200,17 +200,17 @@ export function ObsidianSettingsCard({ settings, onSave }: Props) {
             aria-describedby={error?.field === 'filenameTemplate' ? errorId : 'obsidian-filename-help'}
             className={inputClassName}
           />
-          <span id="obsidian-filename-help" className="text-sm text-muted-foreground">
+          <span id="obsidian-filename-help" className="text-sm text-muted">
             {t('settingsPage.obsidianFilenameHint', { monthToken: '{{yyyy-MM}}' })}
           </span>
           {error?.field === 'filenameTemplate' && (
-            <span id={errorId} className="text-sm font-medium text-destructive" role="alert">{errorMessage}</span>
+            <span id={errorId} className="text-sm font-medium text-danger" role="alert">{errorMessage}</span>
           )}
         </label>
 
         <label className="grid gap-1.5" htmlFor="obsidian-weekly-filename">
           <span className="text-sm font-semibold text-foreground">
-            {t('settingsPage.obsidianWeeklyFilename')} <span className="text-destructive" aria-hidden="true">*</span>
+            {t('settingsPage.obsidianWeeklyFilename')} <span className="text-danger" aria-hidden="true">*</span>
           </span>
           <input
             id="obsidian-weekly-filename"
@@ -225,31 +225,31 @@ export function ObsidianSettingsCard({ settings, onSave }: Props) {
             aria-describedby={error?.field === 'weeklyFilenameTemplate' ? errorId : 'obsidian-weekly-filename-help'}
             className={inputClassName}
           />
-          <span id="obsidian-weekly-filename-help" className="text-sm text-muted-foreground">
+          <span id="obsidian-weekly-filename-help" className="text-sm text-muted">
             {t('settingsPage.obsidianWeeklyFilenameHint', { weekToken: '{{weekStart}}' })}
           </span>
           {error?.field === 'weeklyFilenameTemplate' && (
-            <span id={errorId} className="text-sm font-medium text-destructive" role="alert">{errorMessage}</span>
+            <span id={errorId} className="text-sm font-medium text-danger" role="alert">{errorMessage}</span>
           )}
         </label>
       </div>
 
-      <div className="rounded-control border border-border/70 bg-muted/40 p-3" aria-live="polite">
+      <div className="rounded-control border border-border/70 bg-default/40 p-3" aria-live="polite">
         <p className="m-0 flex items-center gap-2 text-sm font-semibold text-foreground">
-          <FolderOpen className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+          <FolderOpen className="h-4 w-4 text-muted" aria-hidden="true" />
           {t('settingsPage.obsidianPreview')}
         </p>
         <div className="mt-2 grid gap-1.5">
-          <output className="block break-all font-mono text-sm text-muted-foreground" data-testid="obsidian-path-preview">
+          <output className="block break-all font-mono text-sm text-muted" data-testid="obsidian-path-preview">
             {t('settingsPage.obsidianMonthlyShort')}: {normalizedDraft.vault || t('settingsPage.obsidianVaultPlaceholder')} / {previewPath}
           </output>
-          <output className="block break-all font-mono text-sm text-muted-foreground" data-testid="obsidian-weekly-path-preview">
+          <output className="block break-all font-mono text-sm text-muted" data-testid="obsidian-weekly-path-preview">
             {t('settingsPage.obsidianWeeklyShort')}: {normalizedDraft.vault || t('settingsPage.obsidianVaultPlaceholder')} / {weeklyPreviewPath}
           </output>
         </div>
       </div>
 
-      <p className="m-0 text-sm text-muted-foreground">{t('settingsPage.obsidianLocalOnly')}</p>
+      <p className="m-0 text-sm text-muted">{t('settingsPage.obsidianLocalOnly')}</p>
 
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
         <Button
@@ -264,7 +264,7 @@ export function ObsidianSettingsCard({ settings, onSave }: Props) {
         </Button>
         <div className="flex min-h-11 items-center justify-end gap-3">
           {saved && (
-            <span className="text-sm font-medium text-primary" role="status" data-testid="obsidian-settings-saved">
+            <span className="text-sm font-medium text-accent" role="status" data-testid="obsidian-settings-saved">
               {t('settingsPage.obsidianSaved')}
             </span>
           )}

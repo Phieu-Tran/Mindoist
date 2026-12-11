@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { WifiOff } from 'lucide-react';
+import { CloudSlash as WifiOff } from '@gravity-ui/icons';
 import { cn } from '@/lib/utils';
 
 export function OfflineBanner() {
@@ -25,7 +25,7 @@ export function OfflineBanner() {
       role="status"
       className={cn(
         'fixed top-0 left-0 right-0 z-50 flex items-center justify-center gap-2',
-        'bg-muted px-4 py-2 text-sm text-muted-foreground border-b border-border'
+        'bg-default px-4 py-2 text-sm text-muted border-b border-border'
       )}
     >
       <WifiOff className="w-4 h-4" />

@@ -1,4 +1,4 @@
-import { CalendarDays } from 'lucide-react';
+import { Calendar as CalendarDays } from '@gravity-ui/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Countdown } from '@mindoist/shared/types';
@@ -39,7 +39,7 @@ export function TodayCountdownWidget({ countdowns, loading = false }: TodayCount
   if (!loading && visible.length === 0) return null;
 
   return (
-    <section className="mb-3 rounded-panel border border-border bg-card p-2" aria-labelledby="today-countdowns-title" data-testid="today-countdown-widget">
+    <section className="mb-3 rounded-panel border border-border bg-surface p-2" aria-labelledby="today-countdowns-title" data-testid="today-countdown-widget">
       {/* A glanceable strip, not a hero: the heading stays for assistive tech
           and the cards are one compact line each, so today's tasks start
           above the fold. */}
@@ -59,12 +59,12 @@ export function TodayCountdownWidget({ countdowns, loading = false }: TodayCount
               : t('dueCountdown.remaining', { duration: minutes >= 60 ? t('dueCountdown.hoursMinutes', { hours: Math.floor(minutes / 60), minutes: minutes % 60 }) : t('dueCountdown.minutes', { minutes }) });
             return (
               <article key={item.id} className={`countdown-card flex min-w-0 items-center gap-2.5 rounded-control border border-border/70 bg-background p-1.5 ${taskColorClass(item.color)}`}>
-                <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-chip bg-muted text-[var(--task-color-accent)]" aria-hidden="true">
+                <div className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-chip bg-default text-[var(--task-color-accent)]" aria-hidden="true">
                   <CalendarDays className="h-4 w-4" />
                   {item.imageUrl && <img key={item.imageUrl} src={item.imageUrl} alt="" width={36} height={36} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" onError={event => { event.currentTarget.hidden = true; }} />}
                 </div>
                 <p className="m-0 min-w-0 flex-1 truncate text-sm font-medium" title={item.title}>{item.title}</p>
-                <p className="m-0 shrink-0 pr-1.5 text-sm font-semibold tabular-nums text-primary">{label}</p>
+                <p className="m-0 shrink-0 pr-1.5 text-sm font-semibold tabular-nums text-accent">{label}</p>
               </article>
             );
           })}

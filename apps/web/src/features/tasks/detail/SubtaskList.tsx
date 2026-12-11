@@ -1,5 +1,5 @@
 import type { DragEvent, KeyboardEvent } from 'react';
-import { CornerDownRight, CornerUpLeft, GripVertical, Plus, Trash2 } from 'lucide-react';
+import { ArrowDownRight as CornerDownRight, ArrowUturnCcwLeft as CornerUpLeft, Grip as GripVertical, Plus, TrashBin as Trash2 } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import type { Task } from '@mindoist/shared/types';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -49,8 +49,8 @@ export function SubtaskList(props: SubtaskListProps) {
   const empty = props.subtasks.length === 0;
 
   return (
-    <div data-testid="detail-subtasks" hidden={empty && Boolean(props.task.parentId)} className={cn('flex flex-col gap-2', empty ? 'px-3' : 'rounded-xl bg-muted/25 p-3')}>
-      <span className={cn('text-[0.7rem] font-semibold uppercase tracking-wide text-muted-foreground', empty && 'sr-only')}>
+    <div data-testid="detail-subtasks" hidden={empty && Boolean(props.task.parentId)} className={cn('flex flex-col gap-2', empty ? 'px-3' : 'rounded-xl bg-default/25 p-3')}>
+      <span className={cn('text-[0.7rem] font-semibold uppercase tracking-wide text-muted', empty && 'sr-only')}>
         {t('detail.subtasks')}
         {props.subtasks.length > 0 && ` · ${props.subtasks.filter((item) => item.completedAt).length}/${props.subtasks.length}`}
       </span>
@@ -67,10 +67,10 @@ export function SubtaskList(props: SubtaskListProps) {
           className={cn(
             'group flex min-h-9 items-center gap-2.5',
             props.draggedSubtaskId === subtask.id && 'opacity-40',
-            props.dragOverSubtaskId === subtask.id && 'ring-2 ring-inset ring-primary',
+            props.dragOverSubtaskId === subtask.id && 'ring-2 ring-inset ring-accent',
           )}
         >
-          <GripVertical className="h-3.5 w-3.5 shrink-0 cursor-grab text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" />
+          <GripVertical className="h-3.5 w-3.5 shrink-0 cursor-grab text-muted opacity-0 transition-opacity group-hover:opacity-100" />
           <Checkbox
             data-testid={`subtask-toggle-${subtask.id}`}
             checked={!!subtask.completedAt}
@@ -95,22 +95,22 @@ export function SubtaskList(props: SubtaskListProps) {
               onDoubleClick={() => props.onSelectTask?.(subtask)}
               className={cn(
                 'min-w-0 flex-1 truncate text-left text-sm transition-colors',
-                subtask.completedAt ? 'line-through text-muted-foreground' : 'text-foreground hover:text-primary',
+                subtask.completedAt ? 'line-through text-muted' : 'text-foreground hover:text-accent',
               )}
             >
               {subtask.title}
             </button>
           )}
           <div className="flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
-            <button type="button" data-testid={`subtask-promote-${subtask.id}`} onClick={() => props.onPromoteSubtask(subtask)} aria-label={t('detail.promoteSubtask')} title={t('detail.promoteSubtask')} className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:h-7 xl:w-7"><CornerUpLeft className="h-3.5 w-3.5" /></button>
-            <button type="button" data-testid={`subtask-demote-${subtask.id}`} onClick={() => props.onDemoteSubtask(subtask)} aria-label={t('detail.demoteSubtask')} title={t('detail.demoteSubtask')} className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:h-7 xl:w-7"><CornerDownRight className="h-3.5 w-3.5" /></button>
-            <button type="button" data-testid={`subtask-delete-${subtask.id}`} onClick={() => props.onDeleteSubtask(subtask)} aria-label={t('detail.deleteSubtask')} title={t('detail.deleteSubtask')} className="flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:h-7 xl:w-7"><Trash2 className="h-3.5 w-3.5" /></button>
+            <button type="button" data-testid={`subtask-promote-${subtask.id}`} onClick={() => props.onPromoteSubtask(subtask)} aria-label={t('detail.promoteSubtask')} title={t('detail.promoteSubtask')} className="flex h-11 w-11 items-center justify-center rounded-md text-muted hover:bg-default hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus xl:h-7 xl:w-7"><CornerUpLeft className="h-3.5 w-3.5" /></button>
+            <button type="button" data-testid={`subtask-demote-${subtask.id}`} onClick={() => props.onDemoteSubtask(subtask)} aria-label={t('detail.demoteSubtask')} title={t('detail.demoteSubtask')} className="flex h-11 w-11 items-center justify-center rounded-md text-muted hover:bg-default hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus xl:h-7 xl:w-7"><CornerDownRight className="h-3.5 w-3.5" /></button>
+            <button type="button" data-testid={`subtask-delete-${subtask.id}`} onClick={() => props.onDeleteSubtask(subtask)} aria-label={t('detail.deleteSubtask')} title={t('detail.deleteSubtask')} className="flex h-11 w-11 items-center justify-center rounded-md text-muted hover:bg-danger/10 hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus xl:h-7 xl:w-7"><Trash2 className="h-3.5 w-3.5" /></button>
           </div>
         </div>
       ))}
       {!props.task.parentId && (
         <div className="flex items-center gap-2">
-          <Plus className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <Plus className="h-4 w-4 shrink-0 text-muted" />
           <Input
             data-testid="subtask-input"
             value={props.newSubtask}
@@ -123,7 +123,7 @@ export function SubtaskList(props: SubtaskListProps) {
             }}
             placeholder={t('detail.addSubtask')}
             disabled={props.addingSubtask}
-            className="h-9 flex-1 border-transparent bg-background/80 text-sm focus-visible:border-ring"
+            className="h-9 flex-1 border-transparent bg-background/80 text-sm focus-visible:border-focus"
           />
         </div>
       )}

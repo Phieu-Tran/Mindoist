@@ -8,88 +8,15 @@
 
 /* ── Header ── */
 .project-workspace-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: .65rem;
-}
-
-.project-workspace-heading {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: .55rem;
-}
-
-.project-workspace-header h2 {
-  margin: 0;
-  overflow: hidden;
-  color: var(--foreground);
-  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
-  font-weight: 650;
-  letter-spacing: -.02em;
-  line-height: 1.2;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  margin-bottom: 1rem;
 }
 
 .project-workspace-task-count {
   flex: 0 0 auto;
-  color: var(--muted-foreground);
+  color: var(--muted);
   font-size: .72rem;
   font-variant-numeric: tabular-nums;
 }
-
-.project-workspace-rename {
-  display: flex;
-  min-width: 0;
-  max-width: min(24rem, 45vw);
-  align-items: center;
-  gap: .25rem;
-}
-
-.project-workspace-rename input {
-  min-width: 8rem;
-  width: min(20rem, 32vw);
-  height: 2rem;
-  border: 1px solid color-mix(in oklch, var(--primary) 45%, transparent);
-  border-radius: var(--radius-control);
-  background: var(--background);
-  color: var(--foreground);
-  padding: .25rem .55rem;
-  font-size: 1rem;
-  font-weight: 650;
-  letter-spacing: -.02em;
-  outline: none;
-}
-
-.project-workspace-rename input:focus-visible {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 2px color-mix(in oklch, var(--primary) 22%, transparent);
-}
-
-.project-workspace-rename button,
-.project-workspace-rename-trigger {
-  display: inline-flex;
-  width: 1.8rem;
-  height: 1.8rem;
-  flex: 0 0 auto;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-control);
-  color: var(--muted-foreground);
-  transition: background var(--motion-quick), color var(--motion-quick), opacity var(--motion-quick), transform var(--motion-instant);
-}
-
-.project-workspace-rename-trigger { opacity: .62; }
-.project-workspace-rename-trigger:hover,
-.project-workspace-rename button:hover:not(:disabled) { background: var(--hover-surface); color: var(--foreground); opacity: 1; }
-.project-workspace-rename button:active:not(:disabled),
-.project-workspace-rename-trigger:active { transform: scale(.94); }
-.project-workspace-rename button:disabled { cursor: not-allowed; opacity: .4; }
-.project-workspace-rename button:focus-visible,
-.project-workspace-rename-trigger:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; opacity: 1; }
 
 /* ── Buttons ── */
 .project-workspace-add-column,
@@ -109,61 +36,10 @@
   transition: border-color var(--motion-quick), background var(--motion-quick), box-shadow var(--motion-quick), transform var(--motion-instant);
 }
 
-.project-workspace-header-actions,
-.project-workspace-view-switch { display: flex; align-items: center; gap: .35rem; }
-.project-workspace-header-actions { flex: 0 0 auto; }
-
-.project-workspace-view-switch {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: color-mix(in oklch, var(--muted) 30%, transparent);
-  padding: .14rem;
-}
-
-.project-workspace-view-switch button {
-  display: flex;
-  min-height: 1.75rem;
-  align-items: center;
-  gap: .3rem;
-  border-radius: var(--radius-chip);
-  color: var(--muted-foreground);
-  padding: .25rem .48rem;
-  font-size: .7rem;
-  font-weight: 600;
-  transition: background var(--motion-quick), color var(--motion-quick), box-shadow var(--motion-quick);
-}
-
-.project-workspace-view-switch button:hover { color: var(--foreground); }
-
-.project-workspace-view-switch button.is-active {
-  background: var(--background);
-  color: var(--foreground);
-  box-shadow: 0 1px 3px color-mix(in oklch, var(--foreground) 8%, transparent);
-}
-
 .project-workspace-add-column:hover,
 .project-workspace-state button:hover {
-  border-color: color-mix(in oklch, var(--primary) 40%, transparent);
-  background: var(--hover-surface);
-}
-
-.project-workspace-delete {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.15rem;
-  min-width: 2.15rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-control);
-  background: var(--background);
-  color: var(--muted-foreground);
-  transition: border-color var(--motion-quick), background var(--motion-quick), color var(--motion-quick);
-}
-
-.project-workspace-delete:hover {
-  border-color: color-mix(in oklch, var(--destructive) 40%, transparent);
-  background: color-mix(in oklch, var(--destructive) 8%, transparent);
-  color: var(--destructive);
+  border-color: color-mix(in oklch, var(--accent) 40%, transparent);
+  background: var(--default-hover);
 }
 
 .project-workspace-add-column:active,
@@ -173,10 +49,10 @@
 
 .project-workspace-error {
   margin: 0 0 .7rem;
-  border: 1px solid color-mix(in oklch, var(--destructive) 20%, transparent);
+  border: 1px solid color-mix(in oklch, var(--danger) 20%, transparent);
   border-radius: var(--radius-control);
-  background: color-mix(in oklch, var(--destructive) 6%, transparent);
-  color: var(--destructive);
+  background: color-mix(in oklch, var(--danger) 6%, transparent);
+  color: var(--danger);
   padding: .55rem .7rem;
   font-size: .78rem;
 }
@@ -206,22 +82,22 @@
   min-width: 0;
   min-height: 0;
   flex-direction: column;
-  border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
-  border-radius: var(--radius-panel);
-  background: color-mix(in oklch, var(--muted) 25%, transparent);
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) * 3);
+  background: var(--surface-secondary);
   padding: .45rem;
   scroll-snap-align: start;
   transition: border-color var(--motion-quick), background var(--motion-quick), box-shadow var(--motion-quick);
 }
 
 .project-column:hover {
-  border-color: var(--border);
+  border-color: var(--separator);
 }
 
 .project-column-drag-over {
-  border-color: color-mix(in oklch, var(--primary) 60%, transparent);
-  background: color-mix(in oklch, var(--primary) 4%, transparent);
-  box-shadow: 0 0 0 2px color-mix(in oklch, var(--primary) 8%, transparent);
+  border-color: color-mix(in oklch, var(--accent) 60%, transparent);
+  background: color-mix(in oklch, var(--accent) 4%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--accent) 8%, transparent);
 }
 
 /* Column header */
@@ -249,13 +125,13 @@
   width: 1.3rem;
   height: 1.3rem;
   border-radius: var(--radius-chip);
-  color: var(--muted-foreground);
+  color: var(--muted);
   cursor: grab;
   transition: background var(--motion-instant), color var(--motion-instant);
 }
 
 .project-column-drag-handle:hover {
-  background: var(--hover-surface);
+  background: var(--default-hover);
   color: var(--foreground);
 }
 
@@ -287,7 +163,7 @@
   height: .44rem;
   flex: 0 0 auto;
   border-radius: 999px;
-  background: color-mix(in oklch, var(--muted-foreground) 50%, transparent);
+  background: color-mix(in oklch, var(--muted) 50%, transparent);
 }
 
 .project-column-status-done { background: var(--success, var(--color-project-jade)); }
@@ -301,7 +177,7 @@
   min-width: 1.3rem;
   border-radius: 999px;
   background: var(--background);
-  color: var(--muted-foreground);
+  color: var(--muted);
   padding: .05rem .32rem;
   font-size: .65rem;
   font-weight: 600;
@@ -325,13 +201,13 @@
   height: 1.65rem;
   place-items: center;
   border-radius: var(--radius-chip);
-  color: var(--muted-foreground);
+  color: var(--muted);
   transition: background var(--motion-instant), color var(--motion-instant);
 }
 
 .project-column-actions button:hover,
 .project-column-rename button:hover {
-  background: var(--hover-surface);
+  background: var(--default-hover);
   color: var(--foreground);
 }
 
@@ -342,7 +218,7 @@
 .project-column-rename input,
 .project-column-add input {
   min-width: 0;
-  border: 1px solid var(--input);
+  border: 1px solid var(--border);
   border-radius: var(--radius-chip);
   background: var(--background);
   color: var(--foreground);
@@ -356,12 +232,12 @@
 
 .project-column-rename input:focus,
 .project-column-add input:focus {
-  border-color: var(--ring);
-  box-shadow: 0 0 0 2px color-mix(in oklch, var(--ring) 10%, transparent);
+  border-color: var(--focus);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--focus) 10%, transparent);
 }
 
 .project-column-add select {
-  border: 1px solid var(--input);
+  border: 1px solid var(--border);
   border-radius: var(--radius-chip);
   background: var(--background);
   color: var(--foreground);
@@ -372,7 +248,7 @@
 /* Column confirm dialog */
 .project-column-confirm {
   margin-bottom: .45rem;
-  border: 1px solid color-mix(in oklch, var(--destructive) 20%, transparent);
+  border: 1px solid color-mix(in oklch, var(--danger) 20%, transparent);
   border-radius: var(--radius-control);
   background: var(--background);
   padding: .5rem;
@@ -380,9 +256,9 @@
 
 .project-column-confirm p { margin: 0 0 .4rem; color: var(--foreground); font-size: .72rem; line-height: 1.4; }
 .project-column-confirm div { display: flex; justify-content: flex-end; gap: .3rem; }
-.project-column-confirm button { border-radius: var(--radius-chip); color: var(--muted-foreground); padding: .25rem .45rem; font-size: .7rem; transition: background var(--motion-instant), color var(--motion-instant); }
-.project-column-confirm button:hover { background: var(--hover-surface); color: var(--foreground); }
-.project-column-confirm button.is-danger { background: var(--destructive); color: var(--destructive-foreground); }
+.project-column-confirm button { border-radius: var(--radius-chip); color: var(--muted); padding: .25rem .45rem; font-size: .7rem; transition: background var(--motion-instant), color var(--motion-instant); }
+.project-column-confirm button:hover { background: var(--default-hover); color: var(--foreground); }
+.project-column-confirm button.is-danger { background: var(--danger); color: var(--danger-foreground); }
 
 /* ── Task cards ── */
 .project-column-cards {
@@ -400,23 +276,24 @@
   place-items: center;
   border: 1px dashed var(--border);
   border-radius: var(--radius-control);
-  color: var(--muted-foreground);
+  color: var(--muted);
   padding: .65rem;
   font-size: .72rem;
   text-align: center;
 }
 
 .project-task-card {
-  border: 1px solid color-mix(in oklch, var(--border) 80%, transparent);
-  border-radius: var(--radius-control);
-  background: var(--card);
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) * 1.5);
+  background: var(--surface);
+  box-shadow: var(--surface-shadow);
   padding: .52rem;
   transition: border-color var(--motion-quick), background var(--motion-quick), transform var(--motion-quick);
 }
 
 .project-task-card:hover {
-  border-color: color-mix(in oklch, var(--primary) 25%, transparent);
-  background: var(--hover-surface);
+  border-color: color-mix(in oklch, var(--accent) 25%, transparent);
+  background: var(--surface-hover);
 }
 
 .project-task-card.is-dragging {
@@ -425,9 +302,9 @@
 }
 
 .project-task-card.is-completed .project-task-title {
-  color: var(--muted-foreground);
+  color: var(--muted);
   text-decoration: line-through;
-  text-decoration-color: color-mix(in oklch, var(--muted-foreground) 40%, transparent);
+  text-decoration-color: color-mix(in oklch, var(--muted) 40%, transparent);
 }
 
 .project-task-card-main {
@@ -440,13 +317,13 @@
   height: .8rem;
   flex: 0 0 auto;
   margin-top: .12rem;
-  color: color-mix(in oklch, var(--muted-foreground) 40%, transparent);
+  color: color-mix(in oklch, var(--muted) 40%, transparent);
   cursor: grab;
   transition: color var(--motion-quick);
 }
 
 .project-task-card:hover .project-task-grip {
-  color: color-mix(in oklch, var(--muted-foreground) 70%, transparent);
+  color: color-mix(in oklch, var(--muted) 70%, transparent);
 }
 
 .project-task-title {
@@ -465,7 +342,7 @@
   transition: color var(--motion-quick);
 }
 
-.project-task-title:hover { color: var(--primary); }
+.project-task-title:hover { color: var(--accent); }
 
 .project-task-meta {
   min-width: 0;
@@ -484,7 +361,7 @@
 .project-task-priority.priority-1 { background: color-mix(in oklch, var(--color-p1) 14%, transparent); color: var(--color-p1); }
 .project-task-priority.priority-2 { background: color-mix(in oklch, var(--color-p2) 14%, transparent); color: var(--color-p2); }
 .project-task-priority.priority-3 { background: color-mix(in oklch, var(--color-p3) 14%, transparent); color: var(--color-p3); }
-.project-task-priority.priority-4 { background: var(--muted); color: var(--muted-foreground); }
+.project-task-priority.priority-4 { background: var(--default); color: var(--muted); }
 
 .project-task-tag {
   display: inline-flex;
@@ -493,7 +370,7 @@
   align-items: center;
   gap: .2rem;
   overflow: hidden;
-  color: var(--muted-foreground);
+  color: var(--muted);
   font-size: .64rem;
   line-height: 1.4;
 }
@@ -521,7 +398,7 @@
   height: 1.75rem;
   place-items: center;
   border-radius: var(--radius-chip);
-  color: var(--muted-foreground);
+  color: var(--muted);
   cursor: pointer;
   opacity: 0;
   transition: opacity var(--motion-quick), background var(--motion-quick), color var(--motion-quick);
@@ -535,13 +412,13 @@
 
 .project-task-menu > button:hover,
 .project-task-menu > button:focus-visible {
-  background: var(--hover-surface);
+  background: var(--default-hover);
   color: var(--foreground);
   outline: none;
 }
 
 .project-task-menu > button:focus-visible {
-  box-shadow: 0 0 0 2px var(--ring);
+  box-shadow: 0 0 0 2px var(--focus);
 }
 
 .project-task-menu > div {
@@ -553,13 +430,13 @@
   width: 10.5rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-control);
-  background: var(--card);
+  background: var(--surface);
   box-shadow: 0 8px 24px color-mix(in oklch, var(--foreground) 12%, transparent);
   padding: .3rem;
 }
 
 .project-task-menu > div > span {
-  color: var(--muted-foreground);
+  color: var(--muted);
   padding: .25rem .45rem;
   font-size: .64rem;
   font-weight: 650;
@@ -580,16 +457,16 @@
 
 .project-task-menu > div button:hover,
 .project-task-menu > div button:focus-visible {
-  background: var(--hover-surface);
+  background: var(--default-hover);
   outline: none;
 }
 
 .project-task-menu > div button:focus-visible {
-  box-shadow: 0 0 0 2px var(--ring);
+  box-shadow: 0 0 0 2px var(--focus);
 }
 
 .project-task-menu > div button:disabled {
-  color: var(--muted-foreground);
+  color: var(--muted);
   cursor: default;
 }
 
@@ -607,31 +484,31 @@
   justify-content: center;
   gap: .35rem;
   border-radius: var(--radius-control);
-  color: var(--muted-foreground);
+  color: var(--muted);
   padding: .6rem;
   font-size: .76rem;
   transition: background var(--motion-quick), color var(--motion-quick);
 }
 
 .project-column-add > button:hover {
-  background: var(--hover-surface);
+  background: var(--default-hover);
   color: var(--foreground);
 }
 
 .project-column-add form { display: grid; gap: .45rem; }
 .project-column-add label { color: var(--foreground); font-size: .74rem; font-weight: 620; }
 .project-column-add form div { display: flex; justify-content: flex-end; gap: .3rem; }
-.project-column-add form button { border-radius: var(--radius-chip); padding: .34rem .52rem; color: var(--muted-foreground); font-size: .7rem; transition: background var(--motion-instant), color var(--motion-instant); }
-.project-column-add form button[type="submit"] { background: var(--primary); color: var(--primary-foreground); font-weight: 620; }
+.project-column-add form button { border-radius: var(--radius-chip); padding: .34rem .52rem; color: var(--muted); font-size: .7rem; transition: background var(--motion-instant), color var(--motion-instant); }
+.project-column-add form button[type="submit"] { background: var(--accent); color: var(--accent-foreground); font-weight: 620; }
 .project-column-add form button:disabled { cursor: not-allowed; opacity: .45; }
 
 /* ── List view ── */
 .project-workspace-list {
   display: grid;
   overflow: hidden;
-  border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
-  border-radius: var(--radius-panel);
-  background: var(--card);
+  border-radius: calc(var(--radius) * 3);
+  background: var(--surface);
+  box-shadow: var(--surface-shadow);
 }
 
 .project-workspace-list-row {
@@ -640,13 +517,13 @@
   align-items: center;
   gap: .65rem;
   min-height: 3rem;
-  border-bottom: 1px solid color-mix(in oklch, var(--border) 50%, transparent);
+  border-bottom: 1px solid var(--separator);
   padding: .5rem .65rem;
   transition: background var(--motion-instant);
 }
 
 .project-workspace-list-row:last-child { border-bottom: 0; }
-.project-workspace-list-row:hover { background: color-mix(in oklch, var(--hover-surface) 35%, transparent); }
+.project-workspace-list-row:hover { background: color-mix(in oklch, var(--default-hover) 35%, transparent); }
 
 .project-workspace-list-row > button {
   overflow: hidden;
@@ -658,27 +535,27 @@
   white-space: nowrap;
 }
 
-.project-workspace-list-row > button:hover { color: var(--primary); }
-.project-workspace-list-row.is-completed > button { color: var(--muted-foreground); text-decoration: line-through; }
+.project-workspace-list-row > button:hover { color: var(--accent); }
+.project-workspace-list-row.is-completed > button { color: var(--muted); text-decoration: line-through; }
 
 .project-workspace-list-row select {
   border: 1px solid var(--border);
   border-radius: var(--radius-chip);
   background: var(--background);
-  color: var(--muted-foreground);
+  color: var(--muted);
   padding: .3rem .4rem;
   font-size: .7rem;
   transition: border-color var(--motion-quick);
 }
 
 .project-workspace-list-row select:focus {
-  border-color: var(--ring);
+  border-color: var(--focus);
 }
 
 /* ── Footer & states ── */
 .project-workspace-hint {
   margin: .25rem 0 0;
-  color: var(--muted-foreground);
+  color: var(--muted);
   font-size: .68rem;
 }
 
@@ -688,7 +565,7 @@
   place-items: center;
   align-content: center;
   gap: .7rem;
-  color: var(--muted-foreground);
+  color: var(--muted);
   text-align: center;
 }
 
@@ -696,9 +573,9 @@
 
 /* Skeleton */
 .project-workspace-skeleton { animation: project-pulse 1.4s ease-in-out infinite; }
-.project-workspace-skeleton-title { width: 12rem; height: 2rem; margin-bottom: 1rem; border-radius: var(--radius-control); background: var(--muted); }
+.project-workspace-skeleton-title { width: 12rem; height: 2rem; margin-bottom: 1rem; border-radius: var(--radius-control); background: var(--default); }
 .project-workspace-skeleton-board { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }
-.project-workspace-skeleton-board > div { height: 24rem; border-radius: var(--radius-panel); background: var(--muted); }
+.project-workspace-skeleton-board > div { height: 24rem; border-radius: var(--radius-panel); background: var(--default); }
 
 @keyframes project-pulse { 50% { opacity: .5; } }
 
@@ -706,7 +583,7 @@
 @media (max-width: 767px) {
   .project-workspace-header { align-items: flex-end; }
   .project-workspace-add-column { width: 2.2rem; flex: 0 0 auto; padding-inline: 0; font-size: 0; }
-  .project-workspace-view-switch button { width: 1.85rem; justify-content: center; font-size: 0; padding-inline: 0; }
+
   .project-board { grid-auto-columns: minmax(min(17rem, calc(100vw - 2rem)), 85vw); min-height: calc(100vh - 12rem); }
   .project-workspace-list-row { grid-template-columns: minmax(8rem, 1fr) auto minmax(6rem, auto); gap: .4rem; }
   .project-workspace-list-row > :nth-child(2),

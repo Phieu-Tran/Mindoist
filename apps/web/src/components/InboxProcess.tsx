@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarClock, Check, Clock3, Trash2, X } from 'lucide-react';
+import { Calendar as CalendarClock, Check, Clock as Clock3, TrashBin as Trash2, Xmark as X } from '@gravity-ui/icons';
 import type { Task, UpdateTaskRequest } from '@mindoist/shared/types';
 import { Button } from './ui/button';
 
@@ -60,26 +60,26 @@ export function InboxProcess({ tasks, onComplete, onDelete, onUpdate, onSchedule
 
   if (!current) {
     return (
-      <section className="rounded-panel border border-border bg-card p-8 text-center" aria-label="Inbox processed">
-        <Check className="mx-auto mb-3 h-8 w-8 text-primary" aria-hidden="true" />
+      <section className="rounded-panel border border-border bg-surface p-8 text-center" aria-label="Inbox processed">
+        <Check className="mx-auto mb-3 h-8 w-8 text-accent" aria-hidden="true" />
         <h2 className="m-0 text-xl font-semibold">Inbox zero</h2>
-        <p className="mt-2 text-sm text-muted-foreground">All inbox items have been processed.</p>
+        <p className="mt-2 text-sm text-muted">All inbox items have been processed.</p>
         <Button className="mt-5" onClick={onClose}>Back to inbox</Button>
       </section>
     );
   }
 
   return (
-    <section className="mx-auto w-full max-w-2xl rounded-panel border border-border bg-card p-5 shadow-sm" aria-label="Process inbox">
+    <section className="mx-auto w-full max-w-2xl rounded-panel border border-border bg-surface p-5 shadow-sm" aria-label="Process inbox">
       <header className="mb-5 flex items-center justify-between gap-3">
         <div>
-          <p className="m-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Process inbox</p>
-          <p className="mt-1 text-xs text-muted-foreground">{index + 1} of {queue.length} · P plan · S snooze · D done · X delete</p>
+          <p className="m-0 text-xs font-semibold uppercase tracking-wide text-muted">Process inbox</p>
+          <p className="mt-1 text-xs text-muted">{index + 1} of {queue.length} · P plan · S snooze · D done · X delete</p>
         </div>
         <Button variant="ghost" size="icon" aria-label="Close inbox processing" onClick={onClose}><X className="h-4 w-4" /></Button>
       </header>
       <h2 className="m-0 text-2xl font-semibold leading-tight">{current.title}</h2>
-      {current.description && <p className="mt-3 whitespace-pre-wrap text-sm text-muted-foreground">{current.description}</p>}
+      {current.description && <p className="mt-3 whitespace-pre-wrap text-sm text-muted">{current.description}</p>}
       <div className="mt-6 flex flex-wrap gap-2">
         <Button disabled={busy} onClick={() => onSchedule(current)}><CalendarClock className="mr-2 h-4 w-4" />Plan</Button>
         <Button variant="outline" disabled={busy} onClick={() => void run(() => onUpdate(current.id, { snoozedUntil: new Date(Date.now() + 3_600_000).toISOString() }))}><Clock3 className="mr-2 h-4 w-4" />Snooze 1h</Button>

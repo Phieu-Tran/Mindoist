@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
+import { calendarDay } from '@/test/calendar';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { UpdateTaskRequest } from '@mindoist/shared/types';
 import { TaskScheduleEditor } from './TaskScheduleEditor';
@@ -63,7 +65,8 @@ describe('Task Detail v2 property composition', () => {
     expect(screen.queryByRole('button', { name: 'Plan' })).not.toBeInTheDocument();
   });
 
-  it('sets the deadline directly when only one date is picked', () => {
+  it('sets the deadline directly when only one date is picked', async () => {
+    const user = userEvent.setup();
     const onDeadlineDateChange = vi.fn();
     render(
       <TaskScheduleEditor
@@ -79,14 +82,15 @@ describe('Task Detail v2 property composition', () => {
     // One calendar, one spot: opening the single deadline trigger and
     // picking a day sets the deadline directly - no separate start-date
     // control needed for the common single-date case.
-    fireEvent.click(screen.getByTestId('detail-deadline-v2'));
-    fireEvent.click(screen.getByRole('button', { name: '15' }));
+    await user.click(screen.getByTestId('detail-deadline-v2'));
+    await user.click(calendarDay(15));
 
     expect(onDeadlineDateChange).toHaveBeenCalledWith(expect.stringMatching(/-15$/));
     expect(screen.queryByRole('dialog', { name: 'Pick date' })).not.toBeInTheDocument();
   });
 
-  it('turns into a start->deadline span from the same popup, without a second control', () => {
+  it('turns into a start->deadline span from the same popup, without a second control', async () => {
+    const user = userEvent.setup();
     const onStartDateChange = vi.fn();
     const onDeadlineDateChange = vi.fn();
     render(
@@ -100,26 +104,27 @@ describe('Task Detail v2 property composition', () => {
       />,
     );
 
-    fireEvent.click(screen.getByTestId('detail-deadline-v2'));
-    fireEvent.click(screen.getByTestId('date-range-add-start'));
-    fireEvent.click(screen.getByRole('button', { name: '15' }));
+    await user.click(screen.getByTestId('detail-deadline-v2'));
+    await user.click(screen.getByTestId('date-range-add-start'));
+    await user.click(calendarDay(15));
     expect(onStartDateChange).toHaveBeenCalledWith(expect.stringMatching(/-15$/));
 
-    fireEvent.click(screen.getByRole('button', { name: '16' }));
+    await user.click(calendarDay(16));
     expect(onDeadlineDateChange).toHaveBeenCalledWith(expect.stringMatching(/-16$/));
     expect(screen.queryByRole('dialog', { name: 'Pick date' })).not.toBeInTheDocument();
   });
 
-  it('cannot build a backwards range - days before the start are disabled while picking the deadline', () => {
+  it('cannot build a backwards range - days before the start are disabled while picking the deadline', async () => {
+    const user = userEvent.setup();
     render(<ControlledSchedule />);
 
-    fireEvent.click(screen.getByTestId('detail-deadline-v2'));
-    fireEvent.click(screen.getByTestId('date-range-add-start'));
-    fireEvent.click(screen.getByRole('button', { name: '15' })); // start = day 15
+    await user.click(screen.getByTestId('detail-deadline-v2'));
+    await user.click(screen.getByTestId('date-range-add-start'));
+    await user.click(calendarDay(15)); // start = day 15
 
-    const earlierDay = screen.getByRole('button', { name: '14' });
-    expect(earlierDay).toBeDisabled();
-    fireEvent.click(earlierDay);
+    const earlierDay = calendarDay(14);
+    expect(earlierDay).toHaveAttribute('aria-disabled', 'true');
+    await user.click(earlierDay);
     // Still on the Due tab, still nothing picked for it - the popup stayed
     // open instead of accepting the click as a (backwards) deadline.
     expect(screen.getByRole('dialog', { name: 'Pick date' })).toBeInTheDocument();

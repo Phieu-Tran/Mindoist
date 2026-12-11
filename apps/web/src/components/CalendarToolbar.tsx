@@ -1,6 +1,7 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from '@gravity-ui/icons';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@heroui/react';
 import { Select } from './ui/select';
 
 export type CalendarViewType =
@@ -46,30 +47,15 @@ export function CalendarToolbar({ title, view, todayDisabled, onPrev, onNext, on
   return (
     <div className="calendar-toolbar">
       <div className="calendar-toolbar-nav">
-        <button
-          type="button"
-          className="calendar-toolbar-nav-btn"
-          onClick={onPrev}
-          aria-label={t('calendar.previousPeriod')}
-        >
-          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className="calendar-toolbar-nav-btn"
-          onClick={onNext}
-          aria-label={t('calendar.nextPeriod')}
-        >
-          <ChevronRight className="h-4 w-4" aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className="calendar-toolbar-today"
-          onClick={onToday}
-          disabled={todayDisabled}
-        >
+        <Button isIconOnly size="sm" variant="secondary" className="calendar-toolbar-nav-btn" onPress={onPrev} aria-label={t('calendar.previousPeriod')}>
+          <ChevronLeft aria-hidden="true" />
+        </Button>
+        <Button isIconOnly size="sm" variant="secondary" className="calendar-toolbar-nav-btn" onPress={onNext} aria-label={t('calendar.nextPeriod')}>
+          <ChevronRight aria-hidden="true" />
+        </Button>
+        <Button size="sm" variant="secondary" className="calendar-toolbar-today" onPress={onToday} isDisabled={todayDisabled}>
           {t('calendar.today')}
-        </button>
+        </Button>
       </div>
       <h3 className="calendar-toolbar-title">{title}</h3>
       <Select

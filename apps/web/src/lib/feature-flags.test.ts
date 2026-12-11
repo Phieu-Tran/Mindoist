@@ -28,8 +28,6 @@ describe('feature flags', () => {
 
     expect(flags).toEqual({
       designTokensV2: true,
-      uiKitDefault: 'legacy',
-      uiKitSwitcher: true,
     });
     expect(Object.isFrozen(flags)).toBe(true);
   });
@@ -50,10 +48,4 @@ describe('feature flags', () => {
     });
   });
 
-  it('resolves the UI kit default and switcher per environment', () => {
-    expect(resolveFeatureFlags({})).toMatchObject({ uiKitDefault: 'legacy', uiKitSwitcher: true });
-    expect(resolveFeatureFlags({ VITE_UI_KIT: 'HeroUI', VITE_UI_KIT_SWITCHER: 'off' }))
-      .toMatchObject({ uiKitDefault: 'heroui', uiKitSwitcher: false });
-    expect(resolveFeatureFlags({ VITE_UI_KIT: 'material' })).toMatchObject({ uiKitDefault: 'legacy' });
-  });
 });

@@ -1,4 +1,4 @@
-import { Check, X } from 'lucide-react';
+import { Check, Xmark as X } from '@gravity-ui/icons';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { canonicalProjectColor } from '@/lib/project-colors';
 import { type TaskColor } from '@/lib/task-colors';
@@ -275,7 +275,7 @@ export function TimeGrid({
         <div className="mindoist-calendar-quick-create" style={draftStyle} role="status">
           <span className="mindoist-calendar-quick-create-time">{draft.timeLabel}</span>
           <strong className="truncate text-sm">{draftTitle}</strong>
-          <span className="text-xs text-muted-foreground">{draftSavingLabel}</span>
+          <span className="text-xs text-muted">{draftSavingLabel}</span>
         </div>
       ) : (
         <form
