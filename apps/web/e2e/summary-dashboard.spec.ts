@@ -64,6 +64,9 @@ test('[MORE-01] Summary keeps week, month, year, project filter, trend, and cale
   await page.getByTestId('summary-project-filter').getByRole('button').click();
   await page.getByRole('option', { name: 'No project' }).click();
   await expect(page.getByTestId('summary-project-filter').getByRole('button')).toContainText('No project');
+  // Resizing while the picker is still closing interrupts its exit animation and
+  // leaves the popover in the DOM at the old position; wait until it is gone.
+  await expect(page.getByRole('dialog', { name: 'Filter by project' })).toHaveCount(0);
 
   const viewports = [
     { width: 375, height: 667 },
