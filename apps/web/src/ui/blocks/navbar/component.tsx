@@ -28,7 +28,7 @@ export interface NavbarProps extends DomProps {
   className?: string
 }
 
-const linkClass = (on: boolean) => `rounded-lg px-3 py-1.5 text-sm no-underline hover:bg-default ${on ? 'font-medium text-foreground' : 'text-default'}`
+const linkClass = (on: boolean) => `rounded-lg px-3 py-1.5 text-sm no-underline hover:bg-default ${on ? 'font-medium text-foreground' : 'text-muted'}`
 
 /** Top bar for public pages: brand, links, actions; the links fold into a menu on phones (Tailwind Plus navbar). */
 export function Navbar({ brand, brandHref = '/', links, current, actions, skipTo, sticky = true, 'aria-label': ariaLabelIn, className, ...rest }: NavbarProps) {

@@ -74,7 +74,7 @@ export function DonutChart({ segments, title, description, size = 180, thickness
           </ResponsiveContainer>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
             <span className="text-xl font-semibold tracking-tight tabular-nums">{hover !== null ? pct(segments[hover].value) : centerLabel ?? formatValue(total)}</span>
-            <span className="text-xs text-default">{hover !== null ? segments[hover].label : centerCaption}</span>
+            <span className="text-xs text-muted">{hover !== null ? segments[hover].label : centerCaption}</span>
           </div>
         </div>
         <ChartLegend

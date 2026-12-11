@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Clock3, ExternalLink, Send, Unplug } from 'lucide-react';
+import { CircleCheck as CheckCircle2, Clock as Clock3, ArrowUpRightFromSquare as ExternalLink, PaperPlane as Send, LinkSlash as Unplug } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import { buttonVariants } from '@heroui/react';
 import { Button } from '@/components/ui/button';

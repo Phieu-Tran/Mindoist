@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, Calendar, Clock3 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar, Clock as Clock3 } from '@gravity-ui/icons';
 import { cn } from '@/lib/utils';
 
 // These popups render inside TaskDetail's form, which is `overflow-x-hidden`

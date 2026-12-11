@@ -1,4 +1,4 @@
-import { Timer } from 'lucide-react';
+import { Stopwatch as Timer } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import { usePropertyMutation } from './use-property-mutation';
 import type { PropertySave } from './types';

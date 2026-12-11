@@ -63,7 +63,7 @@ export function FilterBar({ search, segments, filters, onClear, isFiltered, end,
             <ToggleButton key={o.id} id={o.id}>
               {i > 0 && <ToggleButtonGroup.Separator />}
               {o.label}
-              {o.count !== undefined && <span className="ms-1 text-default tabular-nums">{o.count}</span>}
+              {o.count !== undefined && <span className="ms-1 text-muted tabular-nums">{o.count}</span>}
             </ToggleButton>
           ))}
         </ToggleButtonGroup>

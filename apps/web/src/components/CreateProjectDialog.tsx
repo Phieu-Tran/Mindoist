@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
-import { BriefcaseBusiness, CalendarCheck2, Heart, Shapes, X, Check } from 'lucide-react';
+import { Briefcase as BriefcaseBusiness, Calendar as CalendarCheck2, Heart, Shapes3 as Shapes, Xmark as X, Check } from '@gravity-ui/icons';
 import type { CreateProjectRequest, ProjectType } from '@mindoist/shared/types';
 import { cn } from '@/lib/utils';
 import { useAreas } from '@/hooks/useApi';
@@ -202,7 +202,7 @@ export function CreateProjectDialog({ open, parentId, parentName, onClose, onCre
                       aria-label={t(`projects.colors.${projectColor}`)}
                       aria-pressed={color === projectColor}
                     >
-                      {color === projectColor && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
+                      {color === projectColor && <Check className="h-3.5 w-3.5" />}
                     </button>
                   ))}
                 </div>

@@ -34,9 +34,9 @@ export function Hero({ eyebrow, title, subtitle, actions, note, media, className
         </Chip>
       )}
       <h1 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">{title}</h1>
-      {subtitle && <p className="max-w-2xl text-lg text-default">{subtitle}</p>}
+      {subtitle && <p className="max-w-2xl text-lg text-muted">{subtitle}</p>}
       {actions && <div className="flex flex-wrap justify-center gap-3">{actions}</div>}
-      {note && <p className="text-sm text-default">{note}</p>}
+      {note && <p className="text-sm text-muted">{note}</p>}
       {media && <div className="mt-4 w-full max-w-5xl text-start">{media}</div>}
     </section>
   )
@@ -55,8 +55,8 @@ export function LogoCloud({ title: titleProp, logos, className, ...rest }: LogoC
   const title = titleProp ?? t('site.trustedBy')
   return (
     <section {...rest} aria-label={typeof title === 'string' ? title : t('site.customers')} className={wrap(className, 'mx-auto w-full max-w-6xl px-4 py-12')}>
-      <p className="mb-4 text-center text-sm text-default">{title}</p>
-      <ul className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3 text-lg font-semibold text-default">
+      <p className="mb-4 text-center text-sm text-muted">{title}</p>
+      <ul className="flex flex-wrap items-center justify-center gap-x-10 gap-y-3 text-lg font-semibold text-muted">
         {logos.map((l, i) => (
           <li key={i}>{l}</li>
         ))}
@@ -86,7 +86,7 @@ export function FeatureGrid({ title, subtitle, features, columns = 3, className,
   return (
     <section {...rest} aria-label={typeof title === 'string' ? title : t('site.features')} className={wrap(className, 'mx-auto w-full max-w-6xl px-4 py-12')}>
       <h2 className="mb-2 text-center text-3xl font-semibold tracking-tight">{title}</h2>
-      {subtitle && <p className="mb-10 text-center text-default">{subtitle}</p>}
+      {subtitle && <p className="mb-10 text-center text-muted">{subtitle}</p>}
       <ul className={`grid gap-4 sm:grid-cols-2 ${columns === 3 ? 'lg:grid-cols-3' : ''}`}>
         {features.map((f, i) => (
           <li key={f.title}>
@@ -138,7 +138,7 @@ export function Testimonials({ title, items, perView = 2, autoplay, className, .
                 </Avatar>
                 <span className="flex flex-col text-sm">
                   <span className="font-medium">{q.name}</span>
-                  <span className="text-default">{q.role}</span>
+                  <span className="text-muted">{q.role}</span>
                 </span>
               </span>
             </Card.Content>

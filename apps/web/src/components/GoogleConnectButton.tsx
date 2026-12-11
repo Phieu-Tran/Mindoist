@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Link2, Unlink } from 'lucide-react';
+import { Link as Link2, LinkSlash as Unlink } from '@gravity-ui/icons';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useGoogleCalendarStatus } from '@/hooks/useApi';

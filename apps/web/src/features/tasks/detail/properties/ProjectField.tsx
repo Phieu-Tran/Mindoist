@@ -1,4 +1,4 @@
-import { FolderOpen } from 'lucide-react';
+import { FolderOpen } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import { Select } from '@/components/ui/select';
 import { usePropertyMutation } from './use-property-mutation';

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { HardDrive, Download, Trash2, RefreshCw, Cloud, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { HardDrive, ArrowDownToLine as Download, TrashBin as Trash2, ArrowsRotateRight as RefreshCw, Cloud, CircleCheck as CheckCircle2, CircleExclamation as AlertCircle, ArrowsRotateRight as Loader2 } from '@gravity-ui/icons';
 import { Button } from './ui/button';
 import { useDriveBackups } from '../hooks/useApi';
 

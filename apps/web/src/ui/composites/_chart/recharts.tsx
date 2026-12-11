@@ -8,7 +8,7 @@ import { useKitI18n } from '../_i18n/i18n'
  * hidden axis and tick lines, muted 11px ticks, faint horizontal dashed grid,
  * dashed cursor for areas, a soft filled cursor for bars, surface-ringed active dots.
  */
-export const axisTick = { fill: 'var(--default)', fontSize: 11 }
+export const axisTick = { fill: 'var(--muted)', fontSize: 11 }
 
 export const xAxisProps = {
   tickLine: false,
@@ -32,7 +32,7 @@ export const gridProps = {
   strokeDasharray: '4 4',
 } as const
 
-export const areaCursor = { stroke: 'var(--default)', strokeOpacity: 0.5, strokeDasharray: '4 4' }
+export const areaCursor = { stroke: 'var(--muted)', strokeOpacity: 0.5, strokeDasharray: '4 4' }
 export const barCursor = { fill: 'var(--default)', fillOpacity: 0.6, radius: 8 }
 export const activeDot = { r: 5, strokeWidth: 2.5, stroke: 'var(--surface)' }
 
@@ -89,23 +89,23 @@ export function TooltipCard({
   const total = showTotal && rows.length > 1 ? rows.reduce((a, p) => a + Number(p.value), 0) : null
   return (
     <div className="min-w-40 rounded-2xl border border-separator bg-overlay px-3 py-2.5 text-xs text-overlay-foreground shadow-overlay">
-      {!hideHeader && label !== undefined && <div className="mb-2 font-medium text-default">{formatLabel ? formatLabel(String(label)) : String(label)}</div>}
+      {!hideHeader && label !== undefined && <div className="mb-2 font-medium text-muted">{formatLabel ? formatLabel(String(label)) : String(label)}</div>}
       <ul className="flex flex-col gap-1.5">
         {rows.map((p) => (
           <li key={String(p.dataKey)} className="flex items-center gap-2">
             <span
               className={indicator === 'dot' ? 'size-2 shrink-0 rounded-full' : 'h-3 w-1 shrink-0 rounded-full'}
-              style={{ background: ((p.payload as { fill?: string } | undefined)?.fill ?? p.color ?? (p.stroke as string)) || 'var(--default)' }}
+              style={{ background: ((p.payload as { fill?: string } | undefined)?.fill ?? p.color ?? (p.stroke as string)) || 'var(--muted)' }}
               aria-hidden
             />
-            <span className="text-default">{String(p.name)}</span>
+            <span className="text-muted">{String(p.name)}</span>
             <span className="ms-auto ps-4 font-semibold tabular-nums">{formatValue(Number(p.value))}</span>
           </li>
         ))}
       </ul>
       {total !== null && (
         <div className="mt-2 flex items-center justify-between border-t border-separator pt-2">
-          <span className="text-default">{t('chart.total')}</span>
+          <span className="text-muted">{t('chart.total')}</span>
           <span className="font-semibold tabular-nums">{formatValue(total)}</span>
         </div>
       )}

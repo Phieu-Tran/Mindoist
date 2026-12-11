@@ -31,7 +31,7 @@ export function EmptyBlock({ icon, title, description, actions, dashed, card = t
       )}
       <div className="flex max-w-sm flex-col gap-1">
         <h3 className={size === 'sm' ? 'text-sm font-semibold' : 'text-base font-semibold'}>{title}</h3>
-        {description && <p className="text-sm text-default">{description}</p>}
+        {description && <p className="text-sm text-muted">{description}</p>}
       </div>
       {actions && <div className="mt-1 flex flex-wrap justify-center gap-2">{actions}</div>}
     </div>

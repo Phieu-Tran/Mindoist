@@ -1,4 +1,4 @@
-import { BookOpenText, ChevronDown, ShieldCheck } from 'lucide-react';
+import { BookOpen as BookOpenText, ChevronDown, ShieldCheck } from '@gravity-ui/icons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 

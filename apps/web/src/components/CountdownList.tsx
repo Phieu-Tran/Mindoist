@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, Gift, Trash2, Pencil, Check } from 'lucide-react';
+import { Plus, Gift, TrashBin as Trash2, Pencil, Check } from '@gravity-ui/icons';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { DatePicker, TimePicker } from './ui/date-picker';

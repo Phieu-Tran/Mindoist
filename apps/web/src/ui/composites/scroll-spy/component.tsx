@@ -80,7 +80,7 @@ export function ScrollSpy({ items, 'aria-label': ariaLabelIn, offset = 96, onAct
 
   return (
     <nav {...rest} aria-label={ariaLabel} className={className}>
-      <p className="mb-2 text-xs font-medium tracking-wide text-default uppercase">{ariaLabel}</p>
+      <p className="mb-2 text-xs font-medium tracking-wide text-muted uppercase">{ariaLabel}</p>
       <ul className="flex flex-col border-s border-separator">
         {items.map((i) => {
           const on = i.id === active
@@ -90,7 +90,7 @@ export function ScrollSpy({ items, 'aria-label': ariaLabelIn, offset = 96, onAct
                 href={`#${i.id}`}
                 onClick={(e) => jump(e, i.id)}
                 aria-current={on ? 'location' : undefined}
-                className={`-ms-px block border-s-2 py-1 text-sm transition-colors outline-none focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-focus ${i.level === 2 ? 'ps-6' : 'ps-3'} ${on ? 'border-accent font-medium text-accent' : 'border-transparent text-default hover:border-separator hover:text-foreground'}`}
+                className={`-ms-px block border-s-2 py-1 text-sm transition-colors outline-none focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-focus ${i.level === 2 ? 'ps-6' : 'ps-3'} ${on ? 'border-accent font-medium text-accent' : 'border-transparent text-muted hover:border-separator hover:text-foreground'}`}
               >
                 {i.label}
               </a>

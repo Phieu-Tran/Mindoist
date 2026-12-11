@@ -31,7 +31,7 @@ const dl = tv({
   slots: {
     grid: 'grid grid-cols-1',
     cell: 'flex min-w-0',
-    term: 'text-default',
+    term: 'text-muted',
     detail: 'min-w-0 text-foreground',
   },
   variants: {

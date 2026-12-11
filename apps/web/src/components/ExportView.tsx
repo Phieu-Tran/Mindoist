@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, FileJson, FileText } from 'lucide-react';
+import { ArrowDownToLine as Download, FileCode as FileJson, FileText } from '@gravity-ui/icons';
 import { Button } from './ui/button';
 import { readClientSettings } from '@/lib/settings-backup';
 

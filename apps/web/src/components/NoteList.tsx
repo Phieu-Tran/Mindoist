@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, FileText, Trash2 } from 'lucide-react';
+import { Plus, FileText, TrashBin as Trash2 } from '@gravity-ui/icons';
 import { Button } from './ui/button';
 import { cn } from '@/lib/utils';
 import type { Note } from '@mindoist/shared/types';

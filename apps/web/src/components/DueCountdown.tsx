@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Hourglass } from 'lucide-react';
+import { Hourglass } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 

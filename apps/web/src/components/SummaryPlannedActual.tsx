@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Clock3, RotateCcw } from 'lucide-react';
+import { Clock as Clock3, ArrowRotateLeft as RotateCcw } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import type { TimeBlock } from '@mindoist/shared/types';
 import { useCalendarProjection } from '@/features/calendar/use-calendar-projection';

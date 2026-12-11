@@ -603,7 +603,21 @@
     "telegramGuideStatsExample": "Thống kê công việc từ 2026-08-03 đến 2026-08-09 theo dự án",
     "telegramGuideReviseLabel": "Sửa hoặc hủy",
     "telegramGuideReviseExample": "sửa hạn thành 14:00 · hủy",
-    "telegramGuideNote": "Hãy ghi đúng tên dự án và thẻ. Bot chỉ tạo thẻ mới khi bạn yêu cầu rõ ràng; mọi công việc và thẻ mới chỉ được lưu sau khi bạn trả lời xác nhận."
+    "telegramGuideNote": "Hãy ghi đúng tên dự án và thẻ. Bot chỉ tạo thẻ mới khi bạn yêu cầu rõ ràng; mọi công việc và thẻ mới chỉ được lưu sau khi bạn trả lời xác nhận.",
+    "density": "Mật độ",
+    "densityHint": "Dòng task thoáng hơn hoặc gọn hơn.",
+    "densityCompact": "Gọn",
+    "densityCozy": "Vừa",
+    "densityComfortable": "Thoáng",
+    "themeHint": "Sáng, tối, hoặc theo thiết bị.",
+    "languageHint": "Ngôn ngữ của toàn bộ ứng dụng.",
+    "accountHint": "Tài khoản bạn dùng để đăng nhập.",
+    "profile": "Hồ sơ",
+    "pomodoroHint": "Độ dài một phiên tập trung và phần nghỉ sau đó.",
+    "workHoursHint": "Dùng để cho biết một ngày đã kín lịch đến đâu.",
+    "notificationsSection": "Nhắc nhở",
+    "googleHint": "Hiện sự kiện Google Calendar và sao lưu lên Google Drive.",
+    "dataHint": "Đưa task từ ứng dụng khác vào, hoặc lấy một bản sao dữ liệu của bạn."
   },
   "countdown": {
     "compactHint": "Giữ các mốc quan trọng trong tầm mắt mà không chiếm hết không gian làm việc.",

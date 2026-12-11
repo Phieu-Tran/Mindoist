@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ListChecks } from 'lucide-react';
+import { Calendar as CalendarDays, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ListCheck as ListChecks } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence } from 'framer-motion';
 import type { Project, Task, Tag as TagType, UpdateTaskRequest } from '@mindoist/shared/types';

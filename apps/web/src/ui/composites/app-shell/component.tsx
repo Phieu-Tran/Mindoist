@@ -15,7 +15,7 @@ const shell = tv({
     aside: 'hidden shrink-0 flex-col border-separator bg-surface transition-[width] duration-200 @5xl:flex',
     header: 'z-20 flex h-14 items-center gap-3 border-b border-separator px-4',
     main: 'min-w-0 flex-1 p-4 @3xl:p-6',
-    footer: 'border-t border-separator px-4 py-3 text-sm text-default',
+    footer: 'border-t border-separator px-4 py-3 text-sm text-muted',
   },
   variants: {
     sidebarPosition: { left: { aside: 'border-e' }, right: { aside: 'order-last border-s' } },

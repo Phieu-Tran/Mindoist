@@ -1,4 +1,4 @@
-import { Check, X } from 'lucide-react';
+import { Check, Xmark as X } from '@gravity-ui/icons';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { canonicalProjectColor } from '@/lib/project-colors';
 import { type TaskColor } from '@/lib/task-colors';

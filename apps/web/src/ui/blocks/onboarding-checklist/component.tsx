@@ -68,8 +68,8 @@ export function OnboardingChecklist({ title: titleIn, steps, onToggle, headerAct
                     <Checkbox.Indicator />
                   </Checkbox.Control>
                   <span className="flex flex-col">
-                    <Label className={s.done ? 'text-default line-through' : undefined}>{s.label}</Label>
-                    {s.description && !s.done && <span className="text-xs text-default">{s.description}</span>}
+                    <Label className={s.done ? 'text-muted line-through' : undefined}>{s.label}</Label>
+                    {s.description && !s.done && <span className="text-xs text-muted">{s.description}</span>}
                   </span>
                 </Checkbox.Content>
               </Checkbox>

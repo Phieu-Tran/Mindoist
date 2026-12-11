@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { Languages } from 'lucide-react';
+import { Globe as Languages } from '@gravity-ui/icons';
 import { Button } from './ui/button';
 
 interface Props {

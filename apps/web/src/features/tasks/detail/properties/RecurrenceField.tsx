@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { Check, Repeat } from 'lucide-react';
+import { Check, ArrowsRotateRight as Repeat } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import { buildRrule, type RecurrencePreset } from '@mindoist/shared/recurrence/utils';
 import { Input } from '@/components/ui/input';

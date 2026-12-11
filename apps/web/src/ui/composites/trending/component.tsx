@@ -7,7 +7,7 @@ import type { DomProps } from '../_dom/dom'
 const trend = tv({
   base: 'inline-flex items-center gap-0.5 font-medium tabular-nums',
   variants: {
-    tone: { up: 'text-success', down: 'text-danger', flat: 'text-default' },
+    tone: { up: 'text-success', down: 'text-danger', flat: 'text-muted' },
     size: { sm: 'text-xs [&>svg]:size-3', md: 'text-sm [&>svg]:size-3.5', lg: 'text-base [&>svg]:size-4' },
   },
   defaultVariants: { size: 'md' },

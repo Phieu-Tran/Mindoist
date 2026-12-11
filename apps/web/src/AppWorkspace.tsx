@@ -6,12 +6,13 @@ import { AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { WorkspaceLayout } from './components/WorkspaceLayout';
+import { PageHeader } from './ui/blocks/page-header/component';
 import { TaskList } from './components/TaskList';
 import { TaskInspectorBoundary as TaskInspector } from './components/TaskInspectorBoundary';
 import { TaskSideRail } from './components/TaskSideRail';
 import { CreateProjectDialog } from './components/CreateProjectDialog';
 import { SyncCenter } from './components/SyncCenter';
-import { Search } from 'lucide-react';
+import { Magnifier as Search } from '@gravity-ui/icons';
 import { GlobalQuickCapture } from './components/GlobalQuickCapture';
 import { matchesTaskSearch } from './features/command-bar/model';
 import { InboxProcess } from './components/InboxProcess';
@@ -927,11 +928,8 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
         // narrow settings block centered inside the wide `contentWide` main
         // area read as "floating" with a large dead margin on both sides —
         // more so than a plain reading-width cap flush left.
-        <div className="max-w-[60rem] px-4 py-6">
-          <header className="mb-6 max-w-2xl">
-            <h1 className="m-0 text-2xl font-semibold">{viewTitle}</h1>
-            <p className="mt-1 text-sm text-muted">{t('tasks:settingsPage.subtitle')}</p>
-          </header>
+        <div className="mx-auto max-w-5xl">
+          <PageHeader title={viewTitle} description={t('tasks:settingsPage.subtitle')} />
           <SettingsPage
             user={user}
             gcalConnected={gcalConnected}
@@ -1112,7 +1110,7 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
         </div>
       ) : isCountdownView ? (
         <div>
-          <h2 className="text-2xl font-semibold m-0 mb-4">{viewTitle}</h2>
+          <PageHeader title={viewTitle} />
           <CountdownList
             countdowns={countdowns}
             loading={countdownsLoading}
@@ -1127,7 +1125,7 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
         <ReviewTabs active={sidebarView} onSelect={view => handleSidebarSelect(view)} />
         <div className="flex h-full min-h-0">
           <section className="w-full min-w-0 overflow-y-auto md:max-w-md md:border-r md:border-border md:pr-4" aria-labelledby="notes-view-title">
-            <h2 id="notes-view-title" className="mb-4 mt-0 text-2xl font-semibold">{viewTitle}</h2>
+            <PageHeader id="notes-view-title" title={viewTitle} />
             <NoteList
               notes={notes}
               loading={notesLoading}
@@ -1156,14 +1154,10 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
         <ReviewTabs active={sidebarView} onSelect={view => handleSidebarSelect(view)} />
         <div className="flex min-w-0 gap-4">
           <div className="min-w-0 flex-1">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-2xl font-semibold m-0">{viewTitle}</h2>
-                <p className="text-sm text-muted mt-0.5">
-                  {tasks.length === 1 ? t('tasks:list.taskCountOne') : t('tasks:list.taskCount', { count: tasks.length })}
-                </p>
-              </div>
-            </div>
+            <PageHeader
+              title={viewTitle}
+              description={tasks.length === 1 ? t('tasks:list.taskCountOne') : t('tasks:list.taskCount', { count: tasks.length })}
+            />
             <TaskList
               tasks={tasks}
               tags={tags}
@@ -1207,8 +1201,8 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
         </div>
         </div>
       ) : isExportView ? (
-        <div className="mx-auto max-w-4xl py-6 px-4">
-          <h2 className="text-2xl font-semibold m-0 mb-5">{viewTitle}</h2>
+        <div className="mx-auto max-w-4xl">
+          <PageHeader title={viewTitle} />
           <ExportView userId={user.id} />
         </div>
       ) : (
@@ -1235,14 +1229,10 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
               />
             ) : (
               <>
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className="text-2xl font-semibold m-0">{viewTitle}</h2>
-                <p className="text-sm text-muted mt-0.5">
-                  {searchQuery ? t('tasks:list.searchResults', { count: filteredTasks.length, query: searchQuery }) : filteredTaskCount === 1 ? t('tasks:list.taskCountOne') : t('tasks:list.taskCount', { count: filteredTaskCount })}
-                </p>
-              </div>
-            </div>
+            <PageHeader
+              title={viewTitle}
+              description={searchQuery ? t('tasks:list.searchResults', { count: filteredTasks.length, query: searchQuery }) : filteredTaskCount === 1 ? t('tasks:list.taskCountOne') : t('tasks:list.taskCount', { count: filteredTaskCount })}
+            />
             {sidebarView === 'today' && <TodayCountdownWidget countdowns={countdowns} loading={countdownsLoading} />}
             {sidebarView === 'today' && inboxTasks.length > 0 && (
               <div className="inbox-banner mb-3 flex items-center justify-between gap-3 rounded-control border border-border bg-surface py-1 pl-3 pr-1">

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CalendarClock, Check, Clock3, Trash2, X } from 'lucide-react';
+import { Calendar as CalendarClock, Check, Clock as Clock3, TrashBin as Trash2, Xmark as X } from '@gravity-ui/icons';
 import type { Task, UpdateTaskRequest } from '@mindoist/shared/types';
 import { Button } from './ui/button';
 

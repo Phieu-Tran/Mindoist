@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle2, Loader2, RefreshCw, WifiOff, X } from 'lucide-react';
+import { CircleExclamation as AlertCircle, CircleCheck as CheckCircle2, ArrowsRotateRight as Loader2, ArrowsRotateRight as RefreshCw, CloudSlash as WifiOff, Xmark as X } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import {
   getSyncStatus,

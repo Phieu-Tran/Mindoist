@@ -1,15 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ArrowLeft,
-  ArrowRight,
-  CalendarDays,
-  Check,
-  CircleCheck,
-  Eye,
-  EyeOff,
-  Inbox,
-} from 'lucide-react';
+import { ArrowLeft, ArrowRight, Calendar as CalendarDays, Check, CircleCheck, Eye, EyeSlash as EyeOff, Tray as Inbox } from '@gravity-ui/icons';
 import type { User } from '@mindoist/shared/types';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
@@ -173,7 +164,7 @@ export function Onboarding({ user, onComplete }: Props) {
                     )}
                     aria-hidden="true"
                   >
-                    {complete ? <Check size={16} strokeWidth={2.2} /> : index + 1}
+                    {complete ? <Check width={16} height={16} /> : index + 1}
                   </span>
                   <span className="hidden truncate font-medium sm:block">{label}</span>
                 </li>
@@ -272,7 +263,7 @@ export function Onboarding({ user, onComplete }: Props) {
 
               <Button type="submit" className="mt-8 min-h-11 w-full sm:w-auto sm:min-w-40">
                 {t('onboarding.continue')}
-                <ArrowRight size={17} aria-hidden="true" />
+                <ArrowRight width={17} height={17} aria-hidden="true" />
               </Button>
             </form>
           )}
@@ -295,7 +286,7 @@ export function Onboarding({ user, onComplete }: Props) {
                 ].map(item => (
                   <div key={item.title} className="flex gap-4 px-4 py-4 sm:px-5">
                     <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-accent/10 text-accent">
-                      <item.icon size={20} aria-hidden="true" />
+                      <item.icon width={20} height={20} aria-hidden="true" />
                     </span>
                     <div>
                       <h2 className="text-base font-semibold">{item.title}</h2>
@@ -307,12 +298,12 @@ export function Onboarding({ user, onComplete }: Props) {
 
               <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
                 <Button type="button" variant="ghost" onClick={() => goToStep(0)} className="min-h-11">
-                  <ArrowLeft size={17} aria-hidden="true" />
+                  <ArrowLeft width={17} height={17} aria-hidden="true" />
                   {t('onboarding.back')}
                 </Button>
                 <Button type="button" onClick={() => goToStep(2)} className="min-h-11 sm:min-w-40">
                   {t('onboarding.continue')}
-                  <ArrowRight size={17} aria-hidden="true" />
+                  <ArrowRight width={17} height={17} aria-hidden="true" />
                 </Button>
               </div>
             </div>
@@ -358,7 +349,7 @@ export function Onboarding({ user, onComplete }: Props) {
                       className="absolute right-0 top-0 flex h-11 w-11 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-default-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                       aria-label={showPassword ? t('onboarding.password.hide') : t('onboarding.password.show')}
                     >
-                      {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                      {showPassword ? <EyeOff width={18} height={18} aria-hidden="true" /> : <Eye width={18} height={18} aria-hidden="true" />}
                     </button>
                   </div>
                   <p
@@ -410,7 +401,7 @@ export function Onboarding({ user, onComplete }: Props) {
                   disabled={submitting}
                   className="min-h-11"
                 >
-                  <ArrowLeft size={17} aria-hidden="true" />
+                  <ArrowLeft width={17} height={17} aria-hidden="true" />
                   {t('onboarding.back')}
                 </Button>
                 <div className="flex flex-col-reverse gap-3 sm:flex-row">

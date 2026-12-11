@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Check, ChevronDown, Plus, Tag, Trash2, Pencil } from 'lucide-react';
+import { Check, ChevronDown, Plus, Tag, TrashBin as Trash2, Pencil } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import type { Tag as TagType } from '@mindoist/shared/types';
 import { primitiveColors } from '@mindoist/design-tokens';

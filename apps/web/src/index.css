@@ -727,10 +727,13 @@ body {
   background: color-mix(in oklab, var(--danger) 18%, transparent);
 }
 
-/* Focus-visible ring utility */
-:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
+/* Default focus ring for plain elements. In @layer base so utilities
+   (outline-none, focus-visible:ring-*) and HeroUI components win. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
 }
 
 /* Soft focus for large editable text surfaces (inspector title/description):

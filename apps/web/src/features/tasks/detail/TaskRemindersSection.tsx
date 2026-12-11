@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { Clock, Plus, Trash2 } from 'lucide-react';
+import { Clock, Plus, TrashBin as Trash2 } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import { formatDateTimeDisplay } from './formatters';
 

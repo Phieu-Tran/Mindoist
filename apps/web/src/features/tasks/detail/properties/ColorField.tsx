@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { Ban, Check } from 'lucide-react';
+import { Ban, Check } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import { TASK_COLOR_OPTIONS, taskColorClass } from '@/lib/task-colors';
 import { cn } from '@/lib/utils';

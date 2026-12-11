@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { Xmark as X } from '@gravity-ui/icons';
 import { ModalFrame } from './ui/modal-frame';
 import { Button } from './ui/button';
 

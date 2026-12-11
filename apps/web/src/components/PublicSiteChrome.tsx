@@ -1,70 +1,94 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LanguageSwitcher } from './LanguageSwitcher';
+import { Button, Link, buttonVariants } from '@heroui/react';
+import { Navbar } from '@/ui/blocks/navbar/component';
+import { Footer } from '@/ui/blocks/footer/component';
+import { ThemeToggle } from './ThemeToggle';
 import { GITHUB_URL, getPublicLocale, getStatusPageUrl, publicCopy } from '../lib/publicContent';
 import { cn } from '../lib/utils';
 
-export function PublicHeader() {
-  const { i18n } = useTranslation();
-  const copy = publicCopy[getPublicLocale(i18n.resolvedLanguage)].nav;
-
+function Brand() {
   return (
-    <header className="border-b border-border/80 bg-background/95">
-      <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-        <a href="/" className="flex items-center gap-2.5 rounded-control font-semibold text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
-          <img src="/favicon.svg" alt="" aria-hidden="true" className="h-8 w-8 rounded-control shadow-sm" />
-          <span>Mindoist</span>
-        </a>
-        <nav className="hidden items-center gap-6 text-sm text-muted md:flex" aria-label="Primary navigation">
-          <a href="/#features" className="transition-colors hover:text-foreground">{copy.features}</a>
-          <a href="/privacy" className="transition-colors hover:text-foreground">{copy.privacy}</a>
-          <a href="/terms" className="transition-colors hover:text-foreground">{copy.terms}</a>
-          <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="transition-colors hover:text-foreground">{copy.github}</a>
-        </nav>
-        <div className="flex items-center gap-2">
-          <LanguageSwitcher />
-          <a href="/login" className="hidden min-h-10 items-center rounded-control px-3 text-sm font-medium text-foreground transition-colors hover:bg-default-hover sm:inline-flex">
-            {copy.login}
-          </a>
-          <a href="/register" className="inline-flex min-h-10 items-center rounded-control bg-accent px-4 text-sm font-semibold text-accent-foreground shadow-sm transition-colors hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2">
-            {copy.register}
-          </a>
-        </div>
-      </div>
-    </header>
+    <>
+      <img src="/favicon.svg" alt="" aria-hidden="true" width="28" height="28" className="size-7 rounded-lg" />
+      <span>Mindoist</span>
+    </>
   );
 }
 
+function LanguageButton() {
+  const { i18n, t } = useTranslation();
+  const vi = getPublicLocale(i18n.resolvedLanguage) === 'vi';
+  return (
+    <Button size="sm" variant="ghost" onPress={() => void i18n.changeLanguage(vi ? 'en' : 'vi')}>
+      {vi ? t('language.en') : t('language.vi')}
+    </Button>
+  );
+}
+
+/** The public pages' top bar: the kit's Navbar with the site links, language, theme and the two auth actions. */
+export function PublicHeader({ current }: { current?: string }) {
+  const { i18n } = useTranslation();
+  const copy = publicCopy[getPublicLocale(i18n.resolvedLanguage)].nav;
+  return (
+    <Navbar
+      brand={<Brand />}
+      current={current}
+      skipTo="main-content"
+      links={[
+        { label: copy.features, href: '/#features' },
+        { label: copy.privacy, href: '/privacy' },
+        { label: copy.terms, href: '/terms' },
+        { label: copy.github, href: GITHUB_URL },
+      ]}
+      actions={(
+        <>
+          <LanguageButton />
+          <ThemeToggle />
+          <Link href="/login" className="hidden px-2 text-sm font-medium text-foreground no-underline sm:inline-flex">{copy.login}</Link>
+          <Link href="/register" className={buttonVariants({ variant: 'primary', size: 'sm', className: 'no-underline' })}>{copy.register}</Link>
+        </>
+      )}
+    />
+  );
+}
+
+/** The public pages' footer: the kit's Footer with product, legal and project links. */
 export function PublicFooter({ className }: { className?: string }) {
   const { i18n } = useTranslation();
-  const copy = publicCopy[getPublicLocale(i18n.resolvedLanguage)].nav;
+  const locale = getPublicLocale(i18n.resolvedLanguage);
+  const copy = publicCopy[locale].nav;
   const statusPageUrl = getStatusPageUrl();
-
   return (
-    <footer className={cn('border-t border-border', className)}>
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-8 text-sm text-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
-        <p>© 2026 Mindoist</p>
-        <nav className="flex flex-wrap items-center gap-x-5 gap-y-2" aria-label={copy.legal}>
-          <a href="/" className="hover:text-foreground">{copy.home}</a>
-          <a href="/privacy" className="hover:text-foreground">{copy.privacy}</a>
-          <a href="/terms" className="hover:text-foreground">{copy.terms}</a>
-          <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="hover:text-foreground">{copy.github}</a>
-          {statusPageUrl ? <a href={statusPageUrl} target="_blank" rel="noreferrer" className="hover:text-foreground">{copy.status}</a> : null}
-        </nav>
-      </div>
-    </footer>
+    <Footer
+      className={className}
+      brand={<Brand />}
+      blurb={publicCopy[locale].landing.description}
+      columns={[
+        { title: 'Mindoist', links: [{ label: copy.home, href: '/' }, { label: copy.features, href: '/#features' }, { label: copy.login, href: '/login' }] },
+        { title: copy.legal, links: [{ label: copy.privacy, href: '/privacy' }, { label: copy.terms, href: '/terms' }] },
+        {
+          title: copy.github,
+          links: [
+            { label: copy.github, href: GITHUB_URL },
+            ...(statusPageUrl ? [{ label: copy.status, href: statusPageUrl }] : []),
+          ],
+        },
+      ]}
+      bottom={<span>© 2026 Mindoist</span>}
+    />
   );
 }
 
+/** Home, privacy and terms links under the auth card. */
 export function AuthLegalLinks({ className }: { className?: string }) {
   const { i18n } = useTranslation();
   const copy = publicCopy[getPublicLocale(i18n.resolvedLanguage)].nav;
-
   return (
-    <nav className={cn('flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-muted', className)} aria-label={copy.legal}>
-      <a href="/" className="underline-offset-4 hover:text-foreground hover:underline">{copy.home}</a>
-      <a href="/privacy" target="_blank" rel="noreferrer" className="underline-offset-4 hover:text-foreground hover:underline">{copy.privacy}</a>
-      <a href="/terms" target="_blank" rel="noreferrer" className="underline-offset-4 hover:text-foreground hover:underline">{copy.terms}</a>
+    <nav className={cn('flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs', className)} aria-label={copy.legal}>
+      <Link href="/" className="text-xs text-muted">{copy.home}</Link>
+      <Link href="/privacy" target="_blank" className="text-xs text-muted">{copy.privacy}</Link>
+      <Link href="/terms" target="_blank" className="text-xs text-muted">{copy.terms}</Link>
     </nav>
   );
 }

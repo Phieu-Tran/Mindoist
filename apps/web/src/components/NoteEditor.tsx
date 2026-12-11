@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X, ArrowLeft, Trash2 } from 'lucide-react';
+import { Xmark as X, ArrowLeft, TrashBin as Trash2 } from '@gravity-ui/icons';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { useDialogA11y } from './ui/dialog';

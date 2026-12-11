@@ -94,17 +94,17 @@ function StatCard({ s, locale }: { s: StatItem; locale?: string }) {
               {s.icon}
             </Shape>
           )}
-          <span className="text-sm text-default">{s.label}</span>
+          <span className="text-sm text-muted">{s.label}</span>
         </div>
         <div className="flex items-end justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-1">
             <span className="text-2xl font-semibold tracking-tight tabular-nums">
-              {s.prefix && <span className="me-0.5 text-base font-normal text-default">{s.prefix}</span>}
+              {s.prefix && <span className="me-0.5 text-base font-normal text-muted">{s.prefix}</span>}
               {show(s, locale)}
-              {s.suffix && <span className="ms-1 text-base font-normal text-default">{s.suffix}</span>}
+              {s.suffix && <span className="ms-1 text-base font-normal text-muted">{s.suffix}</span>}
             </span>
             {(s.trend !== undefined || s.caption) && (
-              <span className="flex flex-wrap items-center gap-2 text-xs text-default">
+              <span className="flex flex-wrap items-center gap-2 text-xs text-muted">
                 {s.trend !== undefined && <Trending value={s.trend} invert={s.invertTrend} size="sm" />}
                 {s.caption}
               </span>

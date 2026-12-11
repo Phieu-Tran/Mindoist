@@ -1,4 +1,4 @@
-import { PanelLeftOpen, PanelLeftClose, Calendar as CalendarIcon } from 'lucide-react';
+import { LayoutSideContentLeft as PanelLeftOpen, LayoutSideContentLeft as PanelLeftClose, Calendar as CalendarIcon } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 
 interface Props {

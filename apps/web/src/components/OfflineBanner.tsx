@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { WifiOff } from 'lucide-react';
+import { CloudSlash as WifiOff } from '@gravity-ui/icons';
 import { cn } from '@/lib/utils';
 
 export function OfflineBanner() {

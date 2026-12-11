@@ -62,7 +62,7 @@ export function ChartCard({ title, description, actions, metrics, footer, childr
         )}
       </Card.Header>
       <Card.Content>{children}</Card.Content>
-      {footer && <Card.Footer className="text-xs text-default">{footer}</Card.Footer>}
+      {footer && <Card.Footer className="text-xs text-muted">{footer}</Card.Footer>}
     </Card>
   )
 }

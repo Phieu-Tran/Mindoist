@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, BarChart3, CheckCircle2, Circle, Target } from 'lucide-react';
+import { TriangleExclamation as AlertTriangle, ChartColumn as BarChart3, CircleCheck as CheckCircle2, Circle, Target } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import type { Project, Tag, Task, TimeBlock } from '@mindoist/shared/types';
 import { Button } from './ui/button';

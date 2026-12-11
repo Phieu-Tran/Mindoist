@@ -39,7 +39,7 @@ export function ChartLegend({ items, hidden, onToggle, orientation = 'horizontal
         const content = (
           <>
             <Swatch color={off ? 'var(--default)' : it.color} shape={shape} />
-            <span className={off ? 'text-default line-through' : 'text-foreground'}>{it.name}</span>
+            <span className={off ? 'text-muted line-through' : 'text-foreground'}>{it.name}</span>
             {it.value !== undefined && <span className="ms-auto ps-2 font-medium tabular-nums text-foreground">{it.value}</span>}
           </>
         )

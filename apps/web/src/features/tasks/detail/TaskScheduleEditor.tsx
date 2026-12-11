@@ -1,4 +1,4 @@
-import { CalendarClock } from 'lucide-react';
+import { Calendar as CalendarClock } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import { DateRangePicker, TimePicker } from '@/components/ui/date-picker';
 

@@ -50,7 +50,7 @@ export function AuthLayout({ brand, brandHref = '/', title, subtitle, children, 
             <Card.Content className="flex flex-col gap-4">{children}</Card.Content>
           </Card>
         </div>
-        {footer && <p className="text-center text-sm text-default">{footer}</p>}
+        {footer && <p className="text-center text-sm text-muted">{footer}</p>}
       </div>
       {aside && (
         <aside aria-label={asideLabel} className="hidden flex-col justify-end gap-3 bg-gradient-to-br from-accent/80 via-accent/50 to-success/40 p-12 text-accent-foreground lg:flex">
@@ -65,6 +65,9 @@ export interface SocialProvider {
   id: string
   label: string
   icon?: ReactNode
+  /** Extra attributes for the button, e.g. a test id. */
+  attributes?: Record<`data-${string}`, string>
+  isPending?: boolean
 }
 
 export interface SocialSignInProps {
@@ -80,13 +83,13 @@ export function SocialSignIn({ providers, onSelect, dividerText = 'or' }: Social
     <>
       <div className={`grid gap-2 ${providers.length > 1 ? 'grid-cols-2' : ''}`}>
         {providers.map((p) => (
-          <Button key={p.id} variant="secondary" fullWidth onPress={() => onSelect(p.id)}>
+          <Button {...p.attributes} key={p.id} variant="secondary" fullWidth isPending={p.isPending} onPress={() => onSelect(p.id)}>
             {p.icon}
             {p.label}
           </Button>
         ))}
       </div>
-      <div className="flex items-center gap-3 text-xs text-default">
+      <div className="flex items-center gap-3 text-xs text-muted">
         <Separator className="flex-1" />
         {dividerText}
         <Separator className="flex-1" />

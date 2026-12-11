@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Calendar as CalendarIcon } from 'lucide-react';
+import { Calendar as CalendarIcon } from '@gravity-ui/icons';
 import { Button as HeroButton, Calendar as HeroCalendar, Popover as HeroPopover } from '@heroui/react';
 import { I18nProvider } from 'react-aria-components';
 import { parseDate, today, getLocalTimeZone, type CalendarDate, type DateValue } from '@internationalized/date';

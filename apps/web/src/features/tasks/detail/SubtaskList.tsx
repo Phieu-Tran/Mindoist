@@ -1,5 +1,5 @@
 import type { DragEvent, KeyboardEvent } from 'react';
-import { CornerDownRight, CornerUpLeft, GripVertical, Plus, Trash2 } from 'lucide-react';
+import { ArrowDownRight as CornerDownRight, ArrowUturnCcwLeft as CornerUpLeft, Grip as GripVertical, Plus, TrashBin as Trash2 } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import type { Task } from '@mindoist/shared/types';
 import { Checkbox } from '@/components/ui/checkbox';

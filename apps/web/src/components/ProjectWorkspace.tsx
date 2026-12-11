@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CalendarSync, Check, CheckCircle2, GripVertical, LayoutDashboard, List, MoreHorizontal, Pencil, Plus, RotateCcw, Tag as TagIcon, Trash2, X } from 'lucide-react';
+import { Calendar as CalendarSync, Check, CircleCheck as CheckCircle2, Grip as GripVertical, LayoutCells as LayoutDashboard, ListUl as List, Ellipsis as MoreHorizontal, Pencil, Plus, ArrowRotateLeft as RotateCcw, Tag as TagIcon, TrashBin as Trash2, Xmark as X } from '@gravity-ui/icons';
 import type { Project, ProjectColumn, Tag as TagType, Task } from '@mindoist/shared/types';
 import { useProjectColumns } from '../hooks/useApi';
 import { cn } from '@/lib/utils';

@@ -23,7 +23,7 @@ export function SettingsSection({ title, description, children, footer, tone = '
     <section {...rest} aria-label={title} className={['grid grid-cols-[minmax(0,1fr)] gap-4 py-6 first:pt-0 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]', className].filter(Boolean).join(' ')}>
       <div className="flex flex-col gap-1">
         <h2 className={`font-semibold ${danger ? 'text-danger' : ''}`}>{title}</h2>
-        {description && <p className="text-sm text-default">{description}</p>}
+        {description && <p className="text-sm text-muted">{description}</p>}
       </div>
       <div className={`flex flex-col gap-4 ${danger ? 'rounded-2xl border border-danger/40 p-4' : ''}`}>
         {children}
@@ -50,7 +50,7 @@ export function SettingRow({ label, description, isSelected, defaultSelected, on
       <Switch.Content className="w-full justify-between gap-4">
         <span className="flex flex-col">
           <span className="text-sm font-medium">{label}</span>
-          {description && <span className="text-xs text-default">{description}</span>}
+          {description && <span className="text-xs text-muted">{description}</span>}
         </span>
         <Switch.Control>
           <Switch.Thumb />

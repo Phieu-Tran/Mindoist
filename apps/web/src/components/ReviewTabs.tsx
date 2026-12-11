@@ -1,4 +1,4 @@
-import { BarChart3, CheckCircle2, FileText, Trash2 } from 'lucide-react';
+import { ChartColumn as BarChart3, CircleCheck as CheckCircle2, FileText, TrashBin as Trash2 } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import type { SidebarView } from '@/hooks/useApi';

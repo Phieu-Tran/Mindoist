@@ -1,10 +1,13 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Chip, Separator } from '@heroui/react';
+import { ScrollSpy } from '@/ui/composites/scroll-spy/component';
 import { PublicFooter, PublicHeader, PublicPage } from '../components/PublicSiteChrome';
 import { getPublicLocale, publicCopy, type LegalSection } from '../lib/publicContent';
 
 type LegalKind = 'privacy' | 'terms';
 
+/** Privacy policy and terms: long legal text with an "On this page" ScrollSpy rail (kit recipe). */
 export function LegalPage({ kind }: { kind: LegalKind }) {
   const { i18n } = useTranslation();
   const locale = getPublicLocale(i18n.resolvedLanguage);
@@ -17,34 +20,33 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
 
   return (
     <PublicPage>
-      <PublicHeader />
-      <main className="mx-auto grid max-w-6xl gap-10 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[14rem_minmax(0,46rem)] lg:justify-center">
+      <PublicHeader current={`/${kind}`} />
+      <main id="main-content" className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:py-16 lg:grid-cols-[14rem_minmax(0,46rem)] lg:justify-center">
         <aside className="hidden lg:block">
-          <nav className="sticky top-8 space-y-1 text-sm" aria-label={page.title}>
-            {sections.map(section => (
-              <a key={section.id} href={`#${section.id}`} className="block rounded-control px-3 py-2 text-muted hover:bg-default-hover hover:text-foreground">
-                {section.title.replace(/^\d+\.\s*/, '')}
-              </a>
-            ))}
-          </nav>
+          <div className="sticky top-24">
+            <ScrollSpy
+              aria-label={page.title}
+              items={sections.map(section => ({ id: section.id, label: section.title.replace(/^\d+\.\s*/, '') }))}
+            />
+          </div>
         </aside>
 
         <article>
-          <header className="border-b border-border pb-8">
-            <p className="text-sm font-medium text-accent">Mindoist</p>
-            <h1 className="mt-3 text-4xl font-semibold tracking-tight">{page.title}</h1>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-muted">{page.description}</p>
-            <p className="mt-4 text-sm font-medium text-foreground">{page.effective}</p>
+          <header className="flex flex-col gap-4 pb-8">
+            <Chip variant="soft" color="accent" className="self-start">Mindoist</Chip>
+            <h1 className="text-4xl font-semibold tracking-tight">{page.title}</h1>
+            <p className="max-w-2xl text-muted">{page.description}</p>
+            <p className="text-sm font-medium">{page.effective}</p>
           </header>
-
-          <div className="space-y-10 pt-10">
+          <Separator />
+          <div className="flex flex-col gap-10 pt-10">
             {sections.map(section => (
-              <section key={section.id} id={section.id} className="scroll-mt-8">
+              <section key={section.id} id={section.id} className="scroll-mt-24">
                 <h2 className="text-xl font-semibold tracking-tight">{section.title}</h2>
-                <div className="mt-3 space-y-3 text-[0.96rem] leading-7 text-muted">
+                <div className="mt-3 flex flex-col gap-3 leading-7 text-muted">
                   {section.paragraphs?.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
                   {section.bullets && (
-                    <ul className="list-disc space-y-2 pl-5 marker:text-accent">
+                    <ul className="list-disc space-y-2 ps-5 marker:text-accent">
                       {section.bullets.map(bullet => <li key={bullet}>{bullet}</li>)}
                     </ul>
                   )}

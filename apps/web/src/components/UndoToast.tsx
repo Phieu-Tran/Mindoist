@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { RotateCcw, X } from 'lucide-react';
+import { ArrowRotateLeft as RotateCcw, Xmark as X } from '@gravity-ui/icons';
 import { Button } from './ui/button';
 
 export interface UndoToastState {

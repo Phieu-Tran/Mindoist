@@ -36,7 +36,7 @@ const steps = tv({
     item: 'relative flex min-w-0 flex-1 last:flex-none',
     marker: 'relative z-10 flex shrink-0 items-center justify-center rounded-full font-medium tabular-nums transition-colors',
     title: 'font-medium text-foreground',
-    desc: 'text-xs text-default',
+    desc: 'text-xs text-muted',
     line: 'bg-separator',
     button: 'flex min-w-0 items-start gap-3 rounded-lg text-start outline-none focus-visible:ring-2 focus-visible:ring-focus',
   },
@@ -47,7 +47,7 @@ const steps = tv({
     },
     size: { sm: { marker: 'size-6 text-xs', title: 'text-sm' }, md: { marker: 'size-8 text-sm', title: 'text-sm' } },
     status: {
-      wait: { marker: 'border border-separator bg-surface text-default', title: 'text-default' },
+      wait: { marker: 'border border-separator bg-surface text-muted', title: 'text-muted' },
       process: { marker: 'bg-accent text-accent-foreground' },
       finish: { marker: 'bg-accent-soft text-accent-soft-foreground' },
       error: { marker: 'bg-danger text-danger-foreground', title: 'text-danger' },
@@ -82,7 +82,7 @@ export function Steps({ items, current, orientation = 'horizontal', variant = 'd
           ))}
         </ol>
         <p className="text-sm">
-          <span className="text-default">
+          <span className="text-muted">
             Step {current + 1} of {items.length}:
           </span>{' '}
           <span className="font-medium">{items[current]?.title}</span>

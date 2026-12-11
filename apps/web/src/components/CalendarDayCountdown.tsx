@@ -1,4 +1,4 @@
-import { Hourglass } from 'lucide-react';
+import { Hourglass } from '@gravity-ui/icons';
 import type { Task } from '@mindoist/shared/types';
 import { useCountdownLabel } from './DueCountdown';
 

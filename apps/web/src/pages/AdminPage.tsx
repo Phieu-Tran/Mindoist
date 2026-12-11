@@ -1,11 +1,8 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type ComponentType, type FormEvent, type SVGProps } from 'react';
+
+type GravityIcon = ComponentType<SVGProps<SVGSVGElement>>;
 import { useTranslation } from 'react-i18next';
-import {
-  Activity, Asterisk, Bot, BrainCircuit, Check, CircleCheck, CircleHelp, KeyRound,
-  LoaderCircle, Pencil, PlugZap, Plus, Route, ShieldCheck, Sparkles,
-  TestTubeDiagonal, Trash2, TriangleAlert, Users,
-  type LucideIcon,
-} from 'lucide-react';
+import { Pulse as Activity, Sparkles as Asterisk, FaceRobot as Bot, Bulb as BrainCircuit, Check, CircleCheck, CircleQuestion as CircleHelp, Key as KeyRound, ArrowsRotateRight as LoaderCircle, Pencil, PlugConnection as PlugZap, Plus, Route, ShieldCheck, Sparkles, Flask as TestTubeDiagonal, TrashBin as Trash2, TriangleExclamation as TriangleAlert, Persons as Users } from '@gravity-ui/icons';
 import { apiFetch } from '@/lib/api-client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,7 +19,7 @@ interface Audit { id: string; action: string; entityType: string; entityId: stri
 
 const emptyForm = { label: '', provider: 'GEMINI' as ProviderType, model: '', apiBase: '', apiKey: '', enabled: true, priority: 100, requestTimeoutMs: 30000 };
 
-const providerCatalog: { type: ProviderType; name: string; icon: LucideIcon }[] = [
+const providerCatalog: { type: ProviderType; name: string; icon: GravityIcon }[] = [
   { type: 'GEMINI', name: 'Gemini', icon: Sparkles },
   { type: 'ANTHROPIC', name: 'Anthropic / Claude', icon: Asterisk },
   { type: 'OPENAI', name: 'OpenAI', icon: BrainCircuit },
@@ -42,7 +39,7 @@ function ProviderMark({ type, active = false, size = 'md' }: { type: ProviderTyp
       size === 'sm' && 'h-8 w-8', size === 'md' && 'h-10 w-10', size === 'lg' && 'h-12 w-12',
       active ? 'border-accent/25 bg-accent/10 text-accent' : 'border-border bg-default/60 text-muted',
     )} aria-hidden="true">
-      <Icon className={cn(size === 'sm' ? 'h-4 w-4' : size === 'lg' ? 'h-6 w-6' : 'h-5 w-5')} strokeWidth={1.8} />
+      <Icon className={cn(size === 'sm' ? 'h-4 w-4' : size === 'lg' ? 'h-6 w-6' : 'h-5 w-5')} />
     </span>
   );
 }

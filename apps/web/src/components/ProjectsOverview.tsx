@@ -1,4 +1,4 @@
-import { FolderOpen, Plus, ArrowRight } from 'lucide-react';
+import { FolderOpen, Plus, ArrowRight } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import type { Project } from '@mindoist/shared/types';
 import { Button } from './ui/button';

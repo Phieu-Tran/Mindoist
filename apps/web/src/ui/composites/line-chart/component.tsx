@@ -101,7 +101,7 @@ export function LineChart({
                 stroke="var(--foreground)"
                 strokeOpacity={0.45}
                 strokeDasharray="6 4"
-                label={{ value: threshold.label, position: 'insideTopRight', fill: 'var(--default)', fontSize: 11 }}
+                label={{ value: threshold.label, position: 'insideTopRight', fill: 'var(--muted)', fontSize: 11 }}
               />
             )}
             {visible.map((s) =>

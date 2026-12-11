@@ -38,12 +38,12 @@ export function ChartTooltip({ x, y, title, rows, width }: { x: number; y: numbe
       className="pointer-events-none absolute z-10 min-w-36 rounded-2xl bg-overlay/95 px-3 py-2.5 text-xs text-overlay-foreground shadow-overlay backdrop-blur-sm"
       style={{ left: flip ? undefined : x + 12, right: flip ? width - x + 12 : undefined, top: Math.max(0, y - 12) }}
     >
-      {title && <div className="mb-1.5 font-medium text-default">{title}</div>}
+      {title && <div className="mb-1.5 font-medium text-muted">{title}</div>}
       <ul className="flex flex-col gap-0.5">
         {rows.map((r) => (
           <li key={r.name} className="flex items-center gap-2">
             {r.color && <span className="inline-block h-2.5 w-1 rounded-full" style={{ background: r.color }} aria-hidden />}
-            <span className="text-default">{r.name}</span>
+            <span className="text-muted">{r.name}</span>
             <span className="ms-auto ps-4 font-semibold tabular-nums">{r.value}</span>
           </li>
         ))}
@@ -75,7 +75,7 @@ export function ChartFrame({
         <div className="flex flex-wrap items-start justify-between gap-3">
           <figcaption className="flex min-w-0 flex-col">
             {title && <span className="text-sm font-semibold text-foreground">{title}</span>}
-            {description && <span className="text-xs text-default">{description}</span>}
+            {description && <span className="text-xs text-muted">{description}</span>}
           </figcaption>
           <div className="flex items-center gap-2">
             {actions}

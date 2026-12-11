@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Command as CommandMenu } from 'cmdk';
-import { ArrowRight, AtSign, Ban, CalendarClock, Check, Command as CommandIcon, CornerDownLeft, Flag, FolderOpen, ListChecks, Palette, Plus, Search, Timer } from 'lucide-react';
+import { ArrowRight, At as AtSign, Ban, Calendar as CalendarClock, Check, Keyboard as CommandIcon, ArrowDownLeft as CornerDownLeft, Flag, FolderOpen, ListCheck as ListChecks, Palette, Plus, Magnifier as Search, Stopwatch as Timer } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import { parseQuickAdd } from '@mindoist/shared/nlparse';
 import type { ParsedQuickAdd } from '@mindoist/shared/nlparse';

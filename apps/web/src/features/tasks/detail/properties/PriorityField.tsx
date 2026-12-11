@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
-import { ChevronDown, Flag } from 'lucide-react';
+import { ChevronDown, Flag } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { PopoverPanel } from '@/components/ui/popover-panel';

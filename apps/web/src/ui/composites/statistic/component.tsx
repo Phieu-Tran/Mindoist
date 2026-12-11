@@ -10,10 +10,10 @@ import { useKitI18n } from '../_i18n/i18n'
 const stat = tv({
   slots: {
     root: 'flex flex-col gap-1',
-    label: 'text-sm text-default',
+    label: 'text-sm text-muted',
     value: 'flex items-baseline gap-1 font-semibold tabular-nums text-foreground',
-    affix: 'text-default font-normal',
-    footer: 'flex items-center gap-2 text-xs text-default',
+    affix: 'text-muted font-normal',
+    footer: 'flex items-center gap-2 text-xs text-muted',
   },
   variants: {
     size: {

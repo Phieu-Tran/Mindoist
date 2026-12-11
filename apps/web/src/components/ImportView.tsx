@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Upload, FileText, CheckCircle, AlertCircle, ArrowRight, FolderOpen, Tag, AlertTriangle, ChevronLeft, Clock } from 'lucide-react';
+import { ArrowUpFromLine as Upload, FileText, CircleCheck as CheckCircle, CircleExclamation as AlertCircle, ArrowRight, FolderOpen, Tag, TriangleExclamation as AlertTriangle, ChevronLeft, Clock } from '@gravity-ui/icons';
 import { restoreClientSettings } from '@/lib/settings-backup';
 import type { ObsidianSettings } from '@/lib/obsidian-settings';
 

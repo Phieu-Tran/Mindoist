@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pause, Play, RotateCcw, Timer } from 'lucide-react';
+import { Pause, Play, ArrowRotateLeft as RotateCcw, Stopwatch as Timer } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import type { Task } from '@mindoist/shared/types';
 import { Button } from './ui/button';

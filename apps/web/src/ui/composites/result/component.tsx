@@ -14,7 +14,7 @@ const result = tv({
     icon: 'flex items-center justify-center rounded-full [&>svg]:size-8',
     code: 'text-6xl font-semibold tabular-nums tracking-tight',
     title: 'text-xl font-semibold',
-    desc: 'max-w-md text-sm text-default',
+    desc: 'max-w-md text-sm text-muted',
     actions: 'mt-2 flex flex-wrap justify-center gap-2',
   },
   variants: {
@@ -23,7 +23,7 @@ const result = tv({
       danger: { icon: 'size-16 bg-danger-soft text-danger-soft-foreground' },
       warning: { icon: 'size-16 bg-warning-soft text-warning-soft-foreground' },
       accent: { icon: 'size-16 bg-accent-soft text-accent-soft-foreground' },
-      muted: { icon: 'size-16 bg-default text-default' },
+      muted: { icon: 'size-16 bg-default text-muted' },
     },
   },
 })

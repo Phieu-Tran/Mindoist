@@ -26,7 +26,7 @@ const dot = tv({
   variants: {
     color: {
       success: { dot: 'bg-success', ping: 'bg-success' },
-      muted: { dot: 'bg-default', ping: 'bg-default' },
+      muted: { dot: 'bg-muted', ping: 'bg-muted' },
       danger: { dot: 'bg-danger', ping: 'bg-danger' },
       warning: { dot: 'bg-warning', ping: 'bg-warning' },
       accent: { dot: 'bg-accent', ping: 'bg-accent' },

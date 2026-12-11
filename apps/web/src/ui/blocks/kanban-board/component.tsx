@@ -147,7 +147,7 @@ export function KanbanBoard<T>({ columns, items, getId, getColumn, getTitle, ren
             <header className="flex items-center justify-between gap-2">
               <h2 className="text-sm font-semibold">
                 {c.title}{' '}
-                <span className={full ? 'text-warning' : 'text-default'}>
+                <span className={full ? 'text-warning' : 'text-muted'}>
                   {cards.length}
                   {c.limit !== undefined && ` / ${c.limit}`}
                   {full && <span className="sr-only"> {t('kanban.overLimit')}</span>}
@@ -183,7 +183,7 @@ export function KanbanBoard<T>({ columns, items, getId, getColumn, getTitle, ren
                         <span className="flex min-w-0 items-start gap-1.5">
                           <span
                             aria-hidden
-                            className="-ms-1 mt-0.5 flex size-5 shrink-0 cursor-grab touch-none items-center justify-center rounded text-default hover:bg-default"
+                            className="-ms-1 mt-0.5 flex size-5 shrink-0 cursor-grab touch-none items-center justify-center rounded text-muted hover:bg-default"
                             onPointerDown={(e) => {
                               if (e.pointerType === 'mouse') return
                               e.stopPropagation()

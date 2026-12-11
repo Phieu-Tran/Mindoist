@@ -41,14 +41,14 @@ export function UserMenu({ name, detail, initials, avatarSrc, items, onAction, .
         </span>
         <span className="sr-only flex-col items-start text-start leading-tight md:not-sr-only md:flex">
           <span className="text-sm font-medium">{name}</span>
-          {detail && <span className="text-xs text-default">{detail}</span>}
+          {detail && <span className="text-xs text-muted">{detail}</span>}
         </span>
       </Button>
       <Dropdown.Popover placement="bottom end">
         <Dropdown.Menu aria-label={t('nav.account')} onAction={(k) => onAction(String(k))}>
           {regular.map((i) => (
             <Dropdown.Item key={i.id} id={i.id} textValue={i.label}>
-              {i.icon && <span className="size-4 text-default [&>svg]:size-4">{i.icon}</span>}
+              {i.icon && <span className="size-4 text-muted [&>svg]:size-4">{i.icon}</span>}
               <Label>{i.label}</Label>
             </Dropdown.Item>
           ))}
@@ -114,7 +114,7 @@ export function NotificationMenu({ items, onOpen, onMarkAllRead, title: titlePro
             <Header>{title}</Header>
             {items.length === 0 ? (
               <Dropdown.Item id="__empty" textValue={String(emptyText)}>
-                <Label className="text-default">{emptyText}</Label>
+                <Label className="text-muted">{emptyText}</Label>
               </Dropdown.Item>
             ) : (
               items.map((n) => (
@@ -126,7 +126,7 @@ export function NotificationMenu({ items, onOpen, onMarkAllRead, title: titlePro
                       {n.unread && <span className="sr-only"> {t('nav.unread')}</span>}
                     </Label>
                     {n.body && <Description className="truncate">{n.body}</Description>}
-                    {n.time && <span className="text-xs text-default">{n.time}</span>}
+                    {n.time && <span className="text-xs text-muted">{n.time}</span>}
                   </div>
                 </Dropdown.Item>
               ))

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Bell, X } from 'lucide-react';
+import { Bell, Xmark as X } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import { Button } from './ui/button';
 import {

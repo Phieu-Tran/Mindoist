@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, Clock3, Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Check, Clock as Clock3, Pencil, Plus, TrashBin as Trash2, Xmark as X } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import type { TimeBlock } from '@mindoist/shared/types';
 import { cn } from '@/lib/utils';

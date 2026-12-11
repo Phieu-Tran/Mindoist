@@ -1,7 +1,7 @@
 import { useEffect, useRef, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { X, Repeat, ArrowLeft, Trash2, Save, ChevronDown, Timer, MoreHorizontal } from 'lucide-react';
+import { Xmark as X, ArrowsRotateRight as Repeat, ArrowLeft, TrashBin as Trash2, FloppyDisk as Save, ChevronDown, Stopwatch as Timer, Ellipsis as MoreHorizontal } from '@gravity-ui/icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Checkbox } from '@/components/ui/checkbox';

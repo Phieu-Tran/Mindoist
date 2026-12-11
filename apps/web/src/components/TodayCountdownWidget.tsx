@@ -1,4 +1,4 @@
-import { CalendarDays } from 'lucide-react';
+import { Calendar as CalendarDays } from '@gravity-ui/icons';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Countdown } from '@mindoist/shared/types';

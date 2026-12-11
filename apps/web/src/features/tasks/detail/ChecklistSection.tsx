@@ -1,5 +1,5 @@
 import type { DragEvent } from 'react';
-import { GripVertical, Plus, Trash2 } from 'lucide-react';
+import { Grip as GripVertical, Plus, TrashBin as Trash2 } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';

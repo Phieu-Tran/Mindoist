@@ -93,7 +93,7 @@ export function CommandPalette({
 
   return (
     <Modal>
-      <Button {...rest} variant="secondary" size="sm" className="w-full max-w-72 justify-start text-default" onPress={() => setOpen(true)} aria-keyshortcuts={shortcut ? `Control+${shortcut.toUpperCase()}` : undefined} {...triggerAttributes}>
+      <Button {...rest} variant="secondary" size="sm" className="w-full max-w-72 justify-start text-muted" onPress={() => setOpen(true)} aria-keyshortcuts={shortcut ? `Control+${shortcut.toUpperCase()}` : undefined} {...triggerAttributes}>
         <Magnifier />
         <span className="flex-1 text-start">{triggerLabel ?? t('search.trigger')}</span>
         {shortcut && (
@@ -134,14 +134,14 @@ export function CommandPalette({
                     close()
                     onSelect(hit)
                   }}
-                  renderEmptyState={() => <p className="p-3 text-sm text-default">{emptyText ? emptyText(q) : t('search.noMatch', { query: q })}</p>}
+                  renderEmptyState={() => <p className="p-3 text-sm text-muted">{emptyText ? emptyText(q) : t('search.noMatch', { query: q })}</p>}
                 >
                   {[
                     ...results.map((i) => (
                       <ListBox.Item key={i.id} id={i.id} textValue={i.label}>
                         <div className="flex w-full items-center justify-between gap-3">
                           <span>{i.label}</span>
-                          {i.hint && <span className="text-xs text-default">{i.hint}</span>}
+                          {i.hint && <span className="text-xs text-muted">{i.hint}</span>}
                         </div>
                       </ListBox.Item>
                     )),

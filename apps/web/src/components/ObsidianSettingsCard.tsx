@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
-import { CheckCircle2, ExternalLink, FolderOpen, NotebookTabs } from 'lucide-react';
+import { CircleCheck as CheckCircle2, ArrowUpRightFromSquare as ExternalLink, FolderOpen, BookOpen as NotebookTabs } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import { Button } from './ui/button';
 import { cn } from '@/lib/utils';

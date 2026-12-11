@@ -168,7 +168,7 @@ export function DataTable<T>({
           {toolbar}
           {bulkActions && selectedIds.length > 0 && (
             <div className="ms-auto flex flex-wrap items-center gap-2" role="toolbar" aria-label={t('table.bulkActions')}>
-              <span className="text-sm text-default">{t('table.selected', { count: number(selectedIds.length) })}</span>
+              <span className="text-sm text-muted">{t('table.selected', { count: number(selectedIds.length) })}</span>
               {bulkActions(selectedIds, clear)}
             </div>
           )}
@@ -221,7 +221,7 @@ export function DataTable<T>({
                     <Spinner size="sm" aria-label={t('table.loadingRows')} />
                   </div>
                 ) : (
-                  (emptyState ?? <p className="py-6 text-center text-sm text-default">{t('common.nothingToShow')}</p>)
+                  (emptyState ?? <p className="py-6 text-center text-sm text-muted">{t('common.nothingToShow')}</p>)
                 )
               }
             >
@@ -252,7 +252,7 @@ export function DataTable<T>({
       </Table>
       {pageSize > 0 && total > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm text-default" aria-live={manual ? 'polite' : undefined}>
+          <span className="text-sm text-muted" aria-live={manual ? 'polite' : undefined}>
             {summary ? summary({ from, to, total }) : t('table.summary', { from: number(from), to: number(to), total: number(total) })}
           </span>
           {pages > 1 && (

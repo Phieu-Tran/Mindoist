@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { projectColorClass } from '@/lib/project-colors';
 import { effectiveTaskColor, taskColorClass } from '@/lib/task-colors';
 import { useTranslation } from 'react-i18next';
-import { Repeat, AlertTriangle, CalendarDays, CalendarRange, Inbox, CheckCircle2, Plus, ListChecks, Trash2, X, RotateCcw, Tag as TagIcon } from 'lucide-react';
+import { ArrowsRotateRight as Repeat, TriangleExclamation as AlertTriangle, Calendar as CalendarDays, Calendar as CalendarRange, Tray as Inbox, CircleCheck as CheckCircle2, Plus, ListCheck as ListChecks, TrashBin as Trash2, Xmark as X, ArrowRotateLeft as RotateCcw, Tag as TagIcon } from '@gravity-ui/icons';
 import { Checkbox } from './ui/checkbox';
 import { Skeleton } from './ui/skeleton';
 import { Button } from './ui/button';
