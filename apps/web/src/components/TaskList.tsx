@@ -7,6 +7,7 @@ import { ArrowsRotateRight as Repeat, TriangleExclamation as AlertTriangle, Cale
 import { Checkbox } from './ui/checkbox';
 import { Skeleton } from './ui/skeleton';
 import { Button } from './ui/button';
+import { EmptyBlock } from '@/ui/blocks/empty-block/component';
 import { useCountdownLabel } from './DueCountdown';
 import { cn } from '@/lib/utils';
 import type { Project, Tag as TagType, Task } from '@mindoist/shared/types';
@@ -549,10 +550,7 @@ function EmptyState({ view, t }: { view: SidebarView; t: (k: string) => string }
   const Icon = iconMap[view];
 
   return (
-    <div data-testid="empty-message" className="mx-auto mt-12 flex max-w-sm flex-col items-center rounded-lg border border-dashed border-border/80 px-6 py-8 text-center">
-      <Icon className="mb-3 h-10 w-10 text-muted/35" />
-      <p className="text-sm text-muted">{t(emptyKeyMap[view])}</p>
-    </div>
+    <EmptyBlock data-testid="empty-message" dashed className="mx-auto mt-6 max-w-md" icon={<Icon />} title={t(emptyKeyMap[view])} />
   );
 }
 
@@ -773,7 +771,7 @@ export function TaskList({ tasks, loading, error, onToggle, onSelect, onBulkComp
           data-testid="error-banner"
           role="alert"
           aria-live="assertive"
-          className="mb-3 rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger flex items-center justify-between"
+          className="mb-3 flex items-center justify-between gap-3 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger-soft-foreground"
         >
           <span>{error}</span>
           {onRetry && (

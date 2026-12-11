@@ -488,8 +488,7 @@ body {
   position: fixed;
   inset: 0;
   z-index: 70;
-  background: oklch(0 0 0 / 0.42);
-  backdrop-filter: blur(7px) saturate(0.8);
+  background: var(--backdrop);
   animation: command-overlay-in var(--motion-quick) var(--ease-out);
 }
 
@@ -503,11 +502,11 @@ body {
   width: min(50rem, calc(100vw - 2rem));
   overflow: visible;
   overscroll-behavior: contain;
-  border: 1px solid color-mix(in oklch, var(--border) 80%, var(--foreground));
-  border-radius: var(--radius-panel);
-  background: var(--surface);
-  color: var(--foreground);
-  box-shadow: 0 28px 80px oklch(0 0 0 / 0.26), 0 4px 18px oklch(0 0 0 / 0.14);
+  border: 0;
+  border-radius: calc(var(--radius) * 3);
+  background: var(--overlay);
+  color: var(--overlay-foreground);
+  box-shadow: var(--overlay-shadow);
   transform: translateX(-50%);
   animation: command-dialog-in var(--motion-base) var(--ease-out);
 }
@@ -524,7 +523,7 @@ body {
 
 /* The surface sits in a wrapper, not directly in .command-dialog, so an
    inherited radius came out square and painted over the rounded dialog. */
-.command-surface { display: flex; max-height: calc(100dvh - 7rem); overflow: hidden; flex-direction: column; border-radius: var(--radius-panel); background: var(--surface); }
+.command-surface { display: flex; max-height: calc(100dvh - 7rem); overflow: hidden; flex-direction: column; border-radius: calc(var(--radius) * 3); background: var(--overlay); }
 .command-input-row {
   display: flex;
   min-height: 4.75rem;
@@ -646,12 +645,12 @@ body {
   transition: background var(--motion-instant) var(--ease-out), transform var(--motion-instant) var(--ease-out);
 }
 .command-item + .command-item { margin-top: 0.15rem; }
-.command-item:hover { background: color-mix(in oklch, var(--default-hover) 65%, transparent); }
+.command-item:hover { background: var(--default); }
 .command-item:active { transform: scale(0.995); }
 
 .command-item[aria-selected='true'] {
-  background: var(--default-hover);
-  color: var(--default-foreground);
+  background: var(--accent-soft);
+  color: var(--accent-soft-foreground);
 }
 .command-item-icon { width: 2rem; height: 2rem; }
 .command-item[aria-selected='true'] .command-item-icon { background: var(--accent); color: var(--accent-foreground); }

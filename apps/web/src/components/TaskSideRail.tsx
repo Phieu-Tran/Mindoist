@@ -225,7 +225,7 @@ export function TaskSideRail({
       resizeEdge="left"
       className="hidden xl:flex sticky top-0 z-20 h-[calc(100vh-2rem)] shrink-0 flex-col overflow-hidden pl-4"
     >
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-panel border border-border/60 bg-surface">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl bg-surface shadow-surface">
       <AnimatePresence mode="wait">
         {selectedTask ? (
           <TaskInspector
@@ -263,7 +263,7 @@ export function TaskSideRail({
 
       <section
         data-testid="rail-calendar"
-        className="shrink-0 border-t border-border bg-surface/70 px-3 py-2.5"
+        className="shrink-0 border-t border-separator bg-surface px-3 py-2.5"
       >
         {selectedTask ? (
           <>

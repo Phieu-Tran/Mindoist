@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Xmark as X, ArrowLeft, TrashBin as Trash2 } from '@gravity-ui/icons';
 import { Button } from './ui/button';
+import { Button as HeroButton } from '@heroui/react';
 import { Input } from './ui/input';
 import { useDialogA11y } from './ui/dialog';
 import { cn } from '@/lib/utils';
@@ -66,36 +67,24 @@ export function NoteEditor({ note, onSave, onClose, onDelete }: Props) {
   }, [dirty, handleSave, onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-surface md:relative md:inset-auto md:w-[32rem] md:border-l md:border-border">
+    <div className="fixed inset-0 z-50 flex flex-col bg-surface md:relative md:inset-auto md:ml-4 md:w-[32rem] md:overflow-hidden md:rounded-3xl md:shadow-surface">
       {/* Header */}
-      <div className="flex items-center gap-2 px-4 py-3 border-b border-border shrink-0" aria-label={t('notes.editor')}>
-        <button
-          className="md:hidden min-h-11 min-w-11 rounded hover:bg-default-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-          onClick={handleClose}
-          aria-label={t('notes.back')}
-        >
-          <ArrowLeft className="w-4 h-4" />
-        </button>
+      <div className="flex items-center gap-2 px-4 py-3 border-b border-separator shrink-0" aria-label={t('notes.editor')}>
+        <HeroButton isIconOnly variant="ghost" className="md:hidden" onPress={handleClose} aria-label={t('notes.back')}>
+          <ArrowLeft />
+        </HeroButton>
         <div className="flex-1" />
         {dirty && (
           <Button size="sm" variant="default" onClick={handleSave} disabled={saving}>
             {saving ? '…' : t('detail.save')}
           </Button>
         )}
-        <button
-          className="min-h-11 min-w-11 rounded hover:bg-danger/10 text-muted hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-          onClick={() => setShowDeleteConfirm(true)}
-          aria-label={t('notes.delete')}
-        >
-          <Trash2 className="w-4 h-4" />
-        </button>
-        <button
-          className="min-h-11 min-w-11 rounded hover:bg-default-hover text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
-          onClick={handleClose}
-          aria-label={t('notes.close')}
-        >
-          <X className="w-4 h-4" />
-        </button>
+        <HeroButton isIconOnly size="sm" variant="danger-soft" onPress={() => setShowDeleteConfirm(true)} aria-label={t('notes.delete')}>
+          <Trash2 />
+        </HeroButton>
+        <HeroButton isIconOnly size="sm" variant="ghost" onPress={handleClose} aria-label={t('notes.close')}>
+          <X />
+        </HeroButton>
       </div>
 
       {/* Editor */}

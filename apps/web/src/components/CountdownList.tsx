@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Gift, TrashBin as Trash2, Pencil, Check } from '@gravity-ui/icons';
 import { Button } from './ui/button';
+import { Alert } from '@heroui/react';
+import { EmptyBlock } from '@/ui/blocks/empty-block/component';
 import { Input } from './ui/input';
 import { DatePicker, TimePicker } from './ui/date-picker';
 import { Switch } from './ui/switch';
@@ -142,9 +144,10 @@ export function CountdownList({ countdowns, loading, error, onCreate, onUpdate, 
   return (
     <div>
       {error && (
-        <div role="alert" className="mb-3 rounded-lg border border-danger/20 bg-danger/10 p-4 text-sm text-danger">
-          {error}
-        </div>
+        <Alert status="danger" role="alert" className="mb-3">
+          <Alert.Indicator />
+          <Alert.Content><Alert.Description>{error}</Alert.Description></Alert.Content>
+        </Alert>
       )}
 
       <div className="mb-4 flex items-center justify-between gap-3">
@@ -159,7 +162,7 @@ export function CountdownList({ countdowns, loading, error, onCreate, onUpdate, 
         <form
           onSubmit={handleSubmit}
           data-testid="countdown-form"
-          className="mb-5 flex flex-col gap-3 rounded-xl border border-border bg-surface p-4"
+          className="mb-5 flex flex-col gap-4 rounded-3xl bg-surface p-5 shadow-surface"
         >
           <div className="flex items-center justify-between gap-3">
             <h3 className="m-0 text-sm font-semibold">
@@ -238,7 +241,7 @@ export function CountdownList({ countdowns, loading, error, onCreate, onUpdate, 
                 data-testid="countdown-reminder-select"
                 value={reminderDaysBefore}
                 onChange={e => setReminderDaysBefore(e.target.value)}
-                className="h-9 w-40 rounded-md border border-border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+                className="h-9 w-40 rounded-xl border border-border bg-field px-3 text-sm text-field-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 <option value="">{t('countdown.reminderNone')}</option>
                 <option value="1">{t('countdown.reminderDays', { count: 1 })}</option>
@@ -250,7 +253,7 @@ export function CountdownList({ countdowns, loading, error, onCreate, onUpdate, 
               {saving ? '…' : editingId ? t('countdown.update') : t('countdown.save')}
             </Button>
           </div>
-          <div className="flex items-center justify-between rounded-lg border border-border p-3">
+          <div className="flex items-center justify-between rounded-2xl bg-surface-secondary p-3">
             <div>
               <p className="m-0 text-sm font-medium">{t('countdown.showInCalendar')}</p>
               <p className="m-0 mt-0.5 text-xs text-muted">{t('countdown.showInCalendarHint')}</p>
@@ -266,10 +269,7 @@ export function CountdownList({ countdowns, loading, error, onCreate, onUpdate, 
       )}
 
       {countdowns.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/80 py-16 text-center">
-          <Gift className="mb-3 h-10 w-10 text-muted/35" />
-          <p className="text-sm text-muted">{t('countdown.empty')}</p>
-        </div>
+        <EmptyBlock dashed icon={<Gift />} title={t('countdown.empty')} />
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" data-testid="countdown-grid">
           {sortedCountdowns.map(countdown => {

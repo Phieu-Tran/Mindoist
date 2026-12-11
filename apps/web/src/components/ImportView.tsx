@@ -171,7 +171,7 @@ export function ImportView({ onImportComplete, userId, onClientSettingsImported 
             <button
               key={s.id}
               onClick={() => setSource(s.id)}
-              className="flex flex-col items-center justify-center gap-2 rounded-panel border border-border/70 p-4 text-foreground transition-colors hover:border-muted hover:bg-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              className="flex flex-col items-center justify-center gap-2 rounded-3xl bg-surface p-5 text-foreground shadow-surface transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               data-testid={`import-source-${s.id}`}
             >
               {!s.available && (
@@ -205,7 +205,7 @@ export function ImportView({ onImportComplete, userId, onClientSettingsImported 
         </div>
         <button
           onClick={() => setSource(null)}
-          className="flex items-center gap-1 rounded-control border border-border px-4 py-2 text-foreground transition-colors hover:border-muted hover:bg-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="flex items-center gap-1 rounded-full bg-default px-4 py-2 text-default-foreground transition-colors hover:bg-default-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <ChevronLeft className="w-4 h-4" />
           {t('import.sourcePicker.backToSources')}
@@ -256,7 +256,7 @@ export function ImportView({ onImportComplete, userId, onClientSettingsImported 
   if (preview) {
     return (
       <div className="flex flex-col h-full">
-        <div className="p-4 border-b border-[var(--color-border)]">
+        <div className="p-4 border-b border-separator">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold text-[var(--color-foreground)]">
               {t('import.previewTitle')}
@@ -325,7 +325,7 @@ export function ImportView({ onImportComplete, userId, onClientSettingsImported 
 
         <div className="flex-1 overflow-y-auto">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-[var(--color-background)] border-b border-[var(--color-border)]">
+            <thead className="sticky top-0 bg-surface border-b border-separator">
               <tr>
                 <th className="text-left p-3 font-medium text-[var(--muted)]">{t('import.taskTitle')}</th>
                 <th className="text-left p-3 font-medium text-[var(--muted)]">{t('import.project')}</th>
@@ -336,7 +336,7 @@ export function ImportView({ onImportComplete, userId, onClientSettingsImported 
             </thead>
             <tbody>
               {preview.tasks.slice(0, 100).map((task, i) => (
-                <tr key={i} className="border-b border-[var(--color-border)]">
+                <tr key={i} className="border-b border-separator">
                   <td className="p-3">
                     <span className="text-[var(--color-foreground)]">{task.title}</span>
                     {task.isChecklist && (
@@ -353,7 +353,7 @@ export function ImportView({ onImportComplete, userId, onClientSettingsImported 
                     {task.isCompleted ? (
                       <CheckCircle className="w-4 h-4 text-green-500" />
                     ) : (
-                      <span className="w-4 h-4 block rounded-full border border-[var(--color-border)]" />
+                      <span className="w-4 h-4 block rounded-full border border-separator" />
                     )}
                   </td>
                 </tr>
@@ -367,7 +367,7 @@ export function ImportView({ onImportComplete, userId, onClientSettingsImported 
           )}
         </div>
 
-        <div className="p-4 border-t border-[var(--color-border)] flex justify-end gap-3">
+        <div className="p-4 border-t border-separator flex justify-end gap-3">
           <button
             onClick={() => { setPreview(null); setFile(null); }}
             className="px-4 py-2 text-sm text-[var(--muted)] hover:text-[var(--color-foreground)]"
@@ -418,7 +418,7 @@ export function ImportView({ onImportComplete, userId, onClientSettingsImported 
 
       <button
         onClick={() => fileRef.current?.click()}
-        className="rounded-control border border-border px-4 py-2 text-foreground transition-colors hover:border-muted hover:bg-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="rounded-full bg-default px-4 py-2 text-default-foreground transition-colors hover:bg-default-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         {file ? file.name : t(source === 'mindoist-json' ? 'import.mindoist.chooseFile' : 'import.chooseFile')}
       </button>

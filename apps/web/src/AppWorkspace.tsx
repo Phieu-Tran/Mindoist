@@ -969,7 +969,7 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
           </div>
           {selectedTask && (
             <aside className="hidden xl:flex sticky top-0 z-10 h-[calc(100vh-2rem)] w-[28rem] shrink-0 flex-col overflow-hidden pl-4">
-              <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-panel border border-border bg-surface">
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl bg-surface shadow-surface">
                 <AnimatePresence mode="wait">
                   <TaskInspector
                     key={selectedTask.id}
@@ -1027,7 +1027,7 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
           </div>
           {selectedTask && (
             <aside className="hidden xl:flex sticky top-0 z-10 h-[calc(100vh-2rem)] w-[28rem] shrink-0 flex-col overflow-hidden pl-4">
-              <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-panel border border-border bg-surface">
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl bg-surface shadow-surface">
                 <AnimatePresence mode="wait">
                   <TaskInspector
                     key={selectedTask.id}
@@ -1081,7 +1081,7 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
           </div>
           {selectedTask && (
             <aside className="hidden xl:flex sticky top-0 z-10 h-[calc(100vh-2rem)] w-[28rem] shrink-0 flex-col overflow-hidden pl-4">
-              <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-panel border border-border bg-surface">
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-3xl bg-surface shadow-surface">
                 <AnimatePresence mode="wait">
                   <TaskInspector
                     key={selectedTask.id}

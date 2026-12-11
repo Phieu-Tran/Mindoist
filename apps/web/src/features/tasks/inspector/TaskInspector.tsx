@@ -688,7 +688,7 @@ export function TaskInspector({
                 anchorRef={taskMenuTriggerRef}
                 containerRef={taskMenuRef}
                 panelRef={taskMenuPanelRef}
-                className="absolute right-0 top-full z-[80] min-w-40 rounded-panel border border-border bg-surface p-1 shadow-lg"
+                className="absolute right-0 top-full z-[80] min-w-40 rounded-2xl bg-overlay p-1 shadow-overlay"
                 heroClassName="min-w-40"
                 items={[{
                   key: 'delete',

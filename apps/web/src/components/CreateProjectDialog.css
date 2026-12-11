@@ -4,20 +4,19 @@
   z-index: 80;
   display: grid;
   place-items: center;
-  background: hsl(220 25% 8% / .48);
+  background: var(--backdrop);
   padding: 1rem;
-  backdrop-filter: blur(3px);
 }
 
 .create-project-dialog {
   width: min(42rem, 100%);
   max-height: min(46rem, calc(100vh - 2rem));
   overflow-y: auto;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-panel);
-  background: var(--surface);
-  box-shadow: 0 16px 48px oklch(0 0 0 / .16);
-  padding: 1.1rem;
+  border-radius: calc(var(--radius) * 3);
+  background: var(--overlay);
+  color: var(--overlay-foreground);
+  box-shadow: var(--overlay-shadow);
+  padding: 1.5rem;
 }
 
 /* Mica-style frosted glass in dark mode — see .frosted-surface in index.css. */
@@ -40,15 +39,15 @@
 }
 
 .create-project-dialog > header span {
-  color: var(--accent);
-  font-size: .68rem;
-  font-weight: 750;
-  letter-spacing: .09em;
+  color: var(--muted);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .05em;
   text-transform: uppercase;
 }
 
-.create-project-dialog h2 { margin: .18rem 0 0; color: var(--foreground); font-size: 1.35rem; letter-spacing: -.025em; }
-.create-project-dialog > header button { display: grid; width: 2rem; height: 2rem; place-items: center; border-radius: var(--radius-control); color: var(--muted); }
+.create-project-dialog h2 { margin: .18rem 0 0; color: var(--foreground); font-size: 1.25rem; font-weight: 600; letter-spacing: -.015em; }
+.create-project-dialog > header button { display: grid; width: 2rem; height: 2rem; place-items: center; border-radius: 9999px; color: var(--muted); }
 .create-project-dialog > header button:hover { background: var(--default-hover); color: var(--foreground); }
 .create-project-dialog form { display: grid; gap: 1rem; }
 
@@ -56,8 +55,8 @@
 .create-project-field > span,
 .create-project-templates legend,
 .create-project-colors legend { color: var(--foreground); font-size: .78rem; font-weight: 680; }
-.create-project-field input { width: 100%; border: 1px solid var(--border); border-radius: var(--radius-control); background: var(--background); color: var(--foreground); padding: .65rem .72rem; font-size: .86rem; outline: none; }
-.create-project-field input:focus { border-color: var(--focus); box-shadow: 0 0 0 2px var(--focus); }
+.create-project-field input { width: 100%; border: 1px solid var(--field-border); border-radius: var(--field-radius); background: var(--field-background); color: var(--field-foreground); padding: .65rem .8rem; font-size: .875rem; outline: none; box-shadow: var(--field-shadow); }
+.create-project-field input:focus { border-color: var(--focus); box-shadow: 0 0 0 2px color-mix(in oklch, var(--focus) 35%, transparent); }
 .create-project-field small { color: var(--muted); font-size: .68rem; }
 .create-project-templates,
 .create-project-colors { min-width: 0; border: 0; padding: 0; }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, FileText, TrashBin as Trash2 } from '@gravity-ui/icons';
 import { Button } from './ui/button';
+import { EmptyBlock } from '@/ui/blocks/empty-block/component';
 import { cn } from '@/lib/utils';
 import type { Note } from '@mindoist/shared/types';
 
@@ -56,16 +57,17 @@ export function NoteList({ notes, loading, error, selectedNoteId, onSelect, onCr
 
   if (notes.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center">
-        <FileText className="w-10 h-10 text-muted/40 mb-3" />
-        <p className="text-muted text-sm mb-3">
-          {t('notes.empty')}
-        </p>
-        <Button size="sm" onClick={onCreate}>
-          <Plus className="w-4 h-4 mr-1" />
-          {t('notes.create')}
-        </Button>
-      </div>
+      <EmptyBlock
+        dashed
+        icon={<FileText />}
+        title={t('notes.empty')}
+        actions={(
+          <Button size="sm" onClick={onCreate}>
+            <Plus className="w-4 h-4 mr-1" />
+            {t('notes.create')}
+          </Button>
+        )}
+      />
     );
   }
 
@@ -82,11 +84,11 @@ export function NoteList({ notes, loading, error, selectedNoteId, onSelect, onCr
           key={note.id}
           role="listitem"
           className={cn(
-            'group flex items-start gap-2 rounded-lg border p-1 transition-colors',
-            'hover:bg-default-hover/50',
+            'group flex items-start gap-2 rounded-2xl p-1 transition-colors',
+            'hover:bg-default',
             selectedNoteId === note.id
-              ? 'border-accent bg-default-hover/30'
-              : 'border-transparent'
+              ? 'bg-accent-soft text-accent-soft-foreground'
+              : 'bg-surface shadow-surface'
           )}
         >
           <button
