@@ -331,10 +331,10 @@ describe('TaskList', () => {
   it('highlights a selected task that has no color with a background tint', () => {
     renderList([makeTask('1', 'Task')], false, null, 'inbox', { selectedTaskId: '1' });
     const taskEl = screen.getByTestId('task-1');
-    expect(taskEl.className).toContain('bg-sidebar-accent/80');
+    expect(taskEl.className).toContain('bg-default/80');
     expect(taskEl.className).toContain('shadow-sm');
     expect(taskEl.className).not.toContain('ring-1');
-    expect(taskEl.className).not.toContain('before:bg-primary');
+    expect(taskEl.className).not.toContain('before:bg-accent');
   });
 
   // The colour bar is a pseudo-element, not a background, so selecting a
@@ -345,7 +345,7 @@ describe('TaskList', () => {
     const taskEl = screen.getByTestId('task-1');
     expect(taskEl.className).toContain('task-color-indigo');
     expect(taskEl.className).toContain('task-row-identity');
-    expect(taskEl.className).toContain('bg-sidebar-accent/80');
+    expect(taskEl.className).toContain('bg-default/80');
     expect(taskEl.className).toContain('shadow-sm');
     expect(taskEl.className).not.toContain('ring-2');
   });

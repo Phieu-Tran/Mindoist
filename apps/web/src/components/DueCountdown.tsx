@@ -96,13 +96,13 @@ export function DueCountdown({ dueDate, dueTime, completedAt, compact = false, t
       data-testid={testId}
       className={cn(
         'inline-flex shrink-0 items-center gap-1 font-medium tabular-nums',
-        !compact && 'w-fit rounded-md bg-muted px-2 py-1 text-xs',
+        !compact && 'w-fit rounded-md bg-default px-2 py-1 text-xs',
         compact && 'text-[11px]',
-        urgency === 'overdue' && 'text-destructive',
-        urgency === 'critical' && 'text-destructive',
+        urgency === 'overdue' && 'text-danger',
+        urgency === 'critical' && 'text-danger',
         urgency === 'soon' && 'text-[var(--color-p2)]',
-        urgency === 'upcoming' && 'text-primary',
-        urgency === 'later' && 'text-muted-foreground',
+        urgency === 'upcoming' && 'text-accent',
+        urgency === 'later' && 'text-muted',
       )}
     >
       {!compact && <Hourglass className="h-3.5 w-3.5" aria-hidden="true" />}

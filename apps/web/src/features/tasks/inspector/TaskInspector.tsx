@@ -635,7 +635,7 @@ export function TaskInspector({
         aria-label={rail ? undefined : t('detail.taskDetails')}
         tabIndex={rail ? undefined : -1}
         className={cn(
-          "focus-silent flex flex-col overflow-hidden border-l border-border/60 bg-card",
+          "focus-silent flex flex-col overflow-hidden border-l border-border/60 bg-surface",
           "w-full md:w-[29rem] md:shrink-0",
           "max-xl:fixed max-xl:inset-y-0 max-xl:right-0 max-xl:z-[70] max-xl:shadow-2xl",
           "max-md:inset-0",
@@ -655,11 +655,11 @@ export function TaskInspector({
             >
               <ArrowLeft className="h-3.5 w-3.5" />
             </Button>
-            <h3 className="m-0 text-xs font-semibold text-muted-foreground">{t('detail.title')}</h3>
+            <h3 className="m-0 text-xs font-semibold text-muted">{t('detail.title')}</h3>
             {task.rrule && (
               <span
                 data-testid="detail-repeat-badge"
-                className="flex items-center gap-1 text-xs text-muted-foreground"
+                className="flex items-center gap-1 text-xs text-muted"
                 aria-label={t('repeatBadge')}
               >
                 <Repeat className="h-3.5 w-3.5" />
@@ -688,14 +688,14 @@ export function TaskInspector({
                 anchorRef={taskMenuTriggerRef}
                 containerRef={taskMenuRef}
                 panelRef={taskMenuPanelRef}
-                className="absolute right-0 top-full z-[80] min-w-40 rounded-panel border border-border bg-card p-1 shadow-lg"
+                className="absolute right-0 top-full z-[80] min-w-40 rounded-panel border border-border bg-surface p-1 shadow-lg"
                 heroClassName="min-w-40"
                 items={[{
                   key: 'delete',
                   textValue: t('detail.delete'),
                   'aria-label': t('detail.delete'),
                   danger: true,
-                  className: 'flex min-h-11 w-full items-center gap-2 rounded-control px-3 text-left text-sm text-destructive hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:min-h-8',
+                  className: 'flex min-h-11 w-full items-center gap-2 rounded-control px-3 text-left text-sm text-danger hover:bg-danger/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus xl:min-h-8',
                   content: <><Trash2 className="h-3.5 w-3.5" aria-hidden="true" />{t('detail.delete')}</>,
                 }]}
               />
@@ -717,7 +717,7 @@ export function TaskInspector({
         <form id={formId} onSubmit={handleSubmit} className="flex-1 overflow-y-auto overflow-x-hidden flex flex-col">
           <div className="flex flex-1 flex-col gap-2.5 px-4 pb-4 pt-1">
             {/* Title */}
-            <div className="rounded-xl bg-muted/25 p-3">
+            <div className="rounded-xl bg-default/25 p-3">
             <div className="flex items-start gap-2">
               <Checkbox
                 data-testid="detail-title-complete"
@@ -746,7 +746,7 @@ export function TaskInspector({
                 rows={1}
                 className={cn(
                   'focus-soft max-h-[4.5rem] min-h-6 flex-1 resize-none overflow-y-auto rounded-control border border-transparent bg-transparent px-1.5 -mx-1.5 text-base font-semibold leading-6 [field-sizing:content] transition-[box-shadow,background-color] duration-150 focus-visible:bg-background',
-                  task.completedAt && 'text-muted-foreground line-through',
+                  task.completedAt && 'text-muted line-through',
                 )}
               />
             </div>
@@ -760,7 +760,7 @@ export function TaskInspector({
                 onChange={e => { setDescription(e.target.value); handleChange(); }}
                 placeholder={t('detail.descriptionPlaceholder')}
                 rows={2}
-                className="focus-soft min-h-12 max-h-40 w-full resize-y rounded-control border border-transparent bg-transparent px-2.5 py-2 text-sm [field-sizing:content] transition-[box-shadow,background-color] duration-150 placeholder:text-muted-foreground/60 focus-visible:bg-background"
+                className="focus-soft min-h-12 max-h-40 w-full resize-y rounded-control border border-transparent bg-transparent px-2.5 py-2 text-sm [field-sizing:content] transition-[box-shadow,background-color] duration-150 placeholder:text-muted/60 focus-visible:bg-background"
               />
             </div>
             </div>
@@ -850,7 +850,7 @@ export function TaskInspector({
               onAddCustom={handleAddCustomReminder}
             />
 
-            <div className="rounded-xl bg-muted/25">
+            <div className="rounded-xl bg-default/25">
               <button
                 type="button"
                 data-testid="pomodoro-toggle"
@@ -859,10 +859,10 @@ export function TaskInspector({
                 className="flex min-h-11 w-full items-center justify-between px-3 py-2 text-sm font-medium text-foreground"
               >
                 <span className="flex items-center gap-2">
-                  <Timer className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                  <Timer className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
                   {t('pomodoro.title')}
                 </span>
-                <ChevronDown className={cn('h-4 w-4 text-muted-foreground transition-transform', pomodoroOpen && 'rotate-180')} aria-hidden="true" />
+                <ChevronDown className={cn('h-4 w-4 text-muted transition-transform', pomodoroOpen && 'rotate-180')} aria-hidden="true" />
               </button>
               {pomodoroOpen && (
                 <div className="px-1 pb-1">
@@ -883,7 +883,7 @@ export function TaskInspector({
           {autosave.state !== 'idle' && (
             <div
               aria-live="polite"
-              className="mx-4 mb-2 flex min-h-7 items-center justify-between rounded-control bg-muted/60 px-2.5 text-[11px] text-muted-foreground"
+              className="mx-4 mb-2 flex min-h-7 items-center justify-between rounded-control bg-default/60 px-2.5 text-[11px] text-muted"
               data-testid="detail-sync-status"
             >
               <span>
@@ -897,7 +897,7 @@ export function TaskInspector({
                 <button
                   type="button"
                   onClick={() => void autosave.undo()}
-                  className="font-medium text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="font-medium text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                 >
                   Undo
                 </button>
@@ -905,13 +905,13 @@ export function TaskInspector({
             </div>
           )}
           {error && (
-            <div role="alert" className="mx-4 mb-2 rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            <div role="alert" className="mx-4 mb-2 rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">
               {error}
             </div>
           )}
           {/* Pinned to the bottom of the scrolling form: on a long task the
               actions used to sit below the fold, half-clipped by the rail. */}
-          <div className="sticky bottom-0 z-10 flex shrink-0 justify-end gap-2 border-t border-border/60 bg-card/95 px-4 py-2.5 backdrop-blur-sm">
+          <div className="sticky bottom-0 z-10 flex shrink-0 justify-end gap-2 border-t border-border/60 bg-surface/95 px-4 py-2.5 backdrop-blur-sm">
             <Button
               type="button"
               variant="ghost"
@@ -935,7 +935,7 @@ export function TaskInspector({
               disabled={saving || !title.trim()}
               className={cn(
                 "gap-1.5 px-4 transition-transform duration-150",
-                isDirty && !saving && "ring-2 ring-primary shadow-sm shadow-primary/10"
+                isDirty && !saving && "ring-2 ring-accent shadow-sm shadow-accent/10"
               )}
             >
               <Save className="h-3.5 w-3.5" aria-hidden="true" />
@@ -953,10 +953,10 @@ export function TaskInspector({
         aria-labelledby="discard-confirm-title"
         aria-describedby="discard-confirm-description"
         overlayClassName="frosted-backdrop fixed inset-0 z-[90] flex items-center justify-center bg-black/50"
-        className="frosted-surface bg-card rounded-xl border border-border p-6 w-[90vw] max-w-sm shadow-lg"
+        className="frosted-surface bg-surface rounded-xl border border-border p-6 w-[90vw] max-w-sm shadow-lg"
       >
         <h3 id="discard-confirm-title" className="font-semibold text-base mb-2">{t('detail.discardChanges')}</h3>
-        <p id="discard-confirm-description" className="text-sm text-muted-foreground mb-4">
+        <p id="discard-confirm-description" className="text-sm text-muted mb-4">
           {t('detail.discardMessage')}
         </p>
         <div className="flex gap-2 justify-end">
@@ -982,10 +982,10 @@ export function TaskInspector({
         aria-labelledby="delete-confirm-title"
         aria-describedby="delete-confirm-description"
         overlayClassName="frosted-backdrop fixed inset-0 z-[90] flex items-center justify-center bg-black/50"
-        className="frosted-surface bg-card rounded-xl border border-border p-6 w-[90vw] max-w-sm shadow-lg"
+        className="frosted-surface bg-surface rounded-xl border border-border p-6 w-[90vw] max-w-sm shadow-lg"
       >
         <h3 id="delete-confirm-title" className="font-semibold text-base mb-2">{t('detail.delete')}</h3>
-        <p id="delete-confirm-description" className="text-sm text-muted-foreground mb-4">
+        <p id="delete-confirm-description" className="text-sm text-muted mb-4">
           {t('detail.deleteTaskMessage')}
         </p>
         <div className="flex gap-2 justify-end">
@@ -1016,10 +1016,10 @@ export function TaskInspector({
         aria-labelledby="complete-confirm-title"
         aria-describedby="complete-confirm-desc"
         overlayClassName="frosted-backdrop fixed inset-0 z-[90] flex items-center justify-center bg-black/50"
-        className="frosted-surface bg-card rounded-xl border border-border p-6 w-[90vw] max-w-sm shadow-lg"
+        className="frosted-surface bg-surface rounded-xl border border-border p-6 w-[90vw] max-w-sm shadow-lg"
       >
         <h3 id="complete-confirm-title" className="font-semibold text-base mb-2">{t('detail.complete')}</h3>
-        <p id="complete-confirm-desc" className="text-sm text-muted-foreground mb-4">
+        <p id="complete-confirm-desc" className="text-sm text-muted mb-4">
           {t('detail.completeWithIncompleteSubtasks', { count: subtasks.filter(st => !st.completedAt).length })}
         </p>
         <div className="flex gap-2 justify-end">

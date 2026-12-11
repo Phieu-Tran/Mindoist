@@ -297,7 +297,7 @@ export function CalendarView({
             onChangeView={changeView}
           />
           </div>
-          {(projectionError || projectionLoadError) && <div role="alert" className="mb-2 flex items-center justify-between rounded-control bg-destructive/10 px-3 py-2 text-xs text-destructive"><span>{projectionError || (projectionLoadError instanceof Error ? projectionLoadError.message : t('calendar.projectionLoadFailed'))}</span><button type="button" className="font-medium underline-offset-2 hover:underline" onClick={() => { setProjectionError(null); void loadProjection(); }}>{t('calendar.retry')}</button></div>}
+          {(projectionError || projectionLoadError) && <div role="alert" className="mb-2 flex items-center justify-between rounded-control bg-danger/10 px-3 py-2 text-xs text-danger"><span>{projectionError || (projectionLoadError instanceof Error ? projectionLoadError.message : t('calendar.projectionLoadFailed'))}</span><button type="button" className="font-medium underline-offset-2 hover:underline" onClick={() => { setProjectionError(null); void loadProjection(); }}>{t('calendar.retry')}</button></div>}
           <CalendarGridView
             anchorDate={anchorDate}
             projection={projection}

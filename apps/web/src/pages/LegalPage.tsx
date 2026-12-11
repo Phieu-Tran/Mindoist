@@ -22,7 +22,7 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
         <aside className="hidden lg:block">
           <nav className="sticky top-8 space-y-1 text-sm" aria-label={page.title}>
             {sections.map(section => (
-              <a key={section.id} href={`#${section.id}`} className="block rounded-control px-3 py-2 text-muted-foreground hover:bg-hover-surface hover:text-foreground">
+              <a key={section.id} href={`#${section.id}`} className="block rounded-control px-3 py-2 text-muted hover:bg-default-hover hover:text-foreground">
                 {section.title.replace(/^\d+\.\s*/, '')}
               </a>
             ))}
@@ -31,9 +31,9 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
 
         <article>
           <header className="border-b border-border pb-8">
-            <p className="text-sm font-medium text-primary">Mindoist</p>
+            <p className="text-sm font-medium text-accent">Mindoist</p>
             <h1 className="mt-3 text-4xl font-semibold tracking-tight">{page.title}</h1>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">{page.description}</p>
+            <p className="mt-4 max-w-2xl text-base leading-7 text-muted">{page.description}</p>
             <p className="mt-4 text-sm font-medium text-foreground">{page.effective}</p>
           </header>
 
@@ -41,10 +41,10 @@ export function LegalPage({ kind }: { kind: LegalKind }) {
             {sections.map(section => (
               <section key={section.id} id={section.id} className="scroll-mt-8">
                 <h2 className="text-xl font-semibold tracking-tight">{section.title}</h2>
-                <div className="mt-3 space-y-3 text-[0.96rem] leading-7 text-muted-foreground">
+                <div className="mt-3 space-y-3 text-[0.96rem] leading-7 text-muted">
                   {section.paragraphs?.map(paragraph => <p key={paragraph}>{paragraph}</p>)}
                   {section.bullets && (
-                    <ul className="list-disc space-y-2 pl-5 marker:text-primary">
+                    <ul className="list-disc space-y-2 pl-5 marker:text-accent">
                       {section.bullets.map(bullet => <li key={bullet}>{bullet}</li>)}
                     </ul>
                   )}

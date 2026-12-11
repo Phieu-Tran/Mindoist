@@ -73,7 +73,7 @@ export function TagManager({ state, selectedTagId, onSelect }: Props) {
     <section data-testid="tag-manager" className="p-4">
       <h2 className="mb-3 text-lg font-semibold">{t('tags.title')}</h2>
       {state.error && (
-        <div role="alert" className="mb-3 flex items-center justify-between rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <div role="alert" className="mb-3 flex items-center justify-between rounded-md bg-danger/10 px-3 py-2 text-sm text-danger">
           <span>{state.error}</span>
           <Button type="button" size="sm" variant="outline" onClick={() => void state.refetch()}>{t('tags.retry')}</Button>
         </div>
@@ -86,14 +86,14 @@ export function TagManager({ state, selectedTagId, onSelect }: Props) {
           disabled={pending}
           value={newColor || primitiveColors.slate[500]}
           onChange={e => setNewColor(e.target.value)}
-          className="h-9 w-12 cursor-pointer rounded border border-input bg-transparent p-1"
+          className="h-9 w-12 cursor-pointer rounded border border-border bg-transparent p-1"
         />
         <Button type="submit" disabled={pending || !newName.trim()}>{t('tags.create')}</Button>
       </form>
       {state.loading ? (
         <p aria-live="polite">{t('tags.loading')}</p>
       ) : state.tags.length === 0 ? (
-        <p data-testid="tags-empty" className="text-sm text-muted-foreground">{t('tags.empty')}</p>
+        <p data-testid="tags-empty" className="text-sm text-muted">{t('tags.empty')}</p>
       ) : (
         <div className="flex flex-col gap-2" role="list">
           {state.tags.map(tag => (

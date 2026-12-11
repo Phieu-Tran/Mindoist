@@ -112,16 +112,16 @@ export function TagsField({ taskId, value, tags, save, onChange, onCreateTag, on
   };
   return (
     <div ref={ref} className="relative shrink-0" title={error ?? undefined}>
-      <button ref={triggerRef} type="button" data-testid="detail-tags" onClick={() => setOpen((current) => !current)} aria-haspopup="dialog" aria-expanded={open} title={selectedTags.map((tag) => tag.name).join(', ') || t('detail.noTags')} className={cn('flex min-h-11 max-w-[11rem] items-center gap-1.5 rounded-md border-0 bg-background/75 px-1.5 text-[12px] font-medium transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:min-h-8', value.length === 0 && 'font-normal text-muted-foreground')}>
-        <Tag className="h-3 w-3 shrink-0" aria-hidden="true" /><span className="truncate text-left">{summary}</span><ChevronDown className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <button ref={triggerRef} type="button" data-testid="detail-tags" onClick={() => setOpen((current) => !current)} aria-haspopup="dialog" aria-expanded={open} title={selectedTags.map((tag) => tag.name).join(', ') || t('detail.noTags')} className={cn('flex min-h-11 max-w-[11rem] items-center gap-1.5 rounded-md border-0 bg-background/75 px-1.5 text-[12px] font-medium transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus xl:min-h-8', value.length === 0 && 'font-normal text-muted')}>
+        <Tag className="h-3 w-3 shrink-0" aria-hidden="true" /><span className="truncate text-left">{summary}</span><ChevronDown className="h-3 w-3 shrink-0 text-muted" aria-hidden="true" />
       </button>
-      <PopoverPanel open={open} onClose={close} anchorRef={triggerRef} containerRef={ref} panelRef={panelRef} role="dialog" aria-label={t('tags.manageTags')} className="absolute left-0 z-50 mt-1 w-[17rem] overflow-hidden rounded-xl border-0 bg-popover p-2 shadow-xl" heroClassName="w-[17rem] p-2">
+      <PopoverPanel open={open} onClose={close} anchorRef={triggerRef} containerRef={ref} panelRef={panelRef} role="dialog" aria-label={t('tags.manageTags')} className="absolute left-0 z-50 mt-1 w-[17rem] overflow-hidden rounded-xl border-0 bg-overlay p-2 shadow-xl" heroClassName="w-[17rem] p-2">
           <div className="px-1 pb-1 pt-0.5">
             <p className="m-0 text-[12px] font-semibold text-foreground">{t('tags.manageTags')}</p>
-            <p className="m-0 mt-0.5 text-[0.68rem] leading-4 text-muted-foreground">{t('tags.manageHint')}</p>
+            <p className="m-0 mt-0.5 text-[0.68rem] leading-4 text-muted">{t('tags.manageHint')}</p>
           </div>
           {onCreateTag && (
-            <div className="mt-1.5 flex gap-1 rounded-lg bg-muted p-1">
+            <div className="mt-1.5 flex gap-1 rounded-lg bg-default p-1">
               <label className="sr-only" htmlFor={`new-tag-${taskId}`}>{t('tags.namePlaceholder')}</label>
               <input
                 id={`new-tag-${taskId}`}
@@ -139,32 +139,32 @@ export function TagsField({ taskId, value, tags, save, onChange, onCreateTag, on
                 placeholder={`${t('tags.namePlaceholder')}…`}
                 autoComplete="off"
                 maxLength={60}
-                className="min-w-0 flex-1 rounded-md border-0 bg-transparent px-2 py-1.5 text-[12px] outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                className="min-w-0 flex-1 rounded-md border-0 bg-transparent px-2 py-1.5 text-[12px] outline-none placeholder:text-muted focus-visible:ring-2 focus-visible:ring-focus"
               />
-              <button type="button" onClick={() => { void create(); }} disabled={!newTagName.trim() || creating} aria-label={t('tags.addTag')} aria-busy={creating} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground transition-[opacity,transform] hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <button type="button" onClick={() => { void create(); }} disabled={!newTagName.trim() || creating} aria-label={t('tags.addTag')} aria-busy={creating} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent text-accent-foreground transition-[opacity,transform] hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
           )}
-          {(createError || deleteError || editError) && <p className="m-0 px-2 py-1.5 text-[12px] text-destructive" role="alert">{createError || deleteError || editError}</p>}
+          {(createError || deleteError || editError) && <p className="m-0 px-2 py-1.5 text-[12px] text-danger" role="alert">{createError || deleteError || editError}</p>}
           <div className="mt-1 max-h-64 overflow-y-auto" role="listbox" aria-label={t('sidebar.tags')}>
-            {tags.length === 0 ? <p className="px-2 py-2 text-[12px] text-muted-foreground">{t('tags.empty')}</p> : tags.map((tag) => {
+            {tags.length === 0 ? <p className="px-2 py-2 text-[12px] text-muted">{t('tags.empty')}</p> : tags.map((tag) => {
               const selected = value.includes(tag.id);
               const confirming = deleteConfirmId === tag.id;
               return (
-                <div key={tag.id} role="presentation" className={cn('rounded-lg', confirming && 'bg-destructive/10')}>
+                <div key={tag.id} role="presentation" className={cn('rounded-lg', confirming && 'bg-danger/10')}>
                   <div className="flex items-center gap-1">
-                    <button type="button" role="option" data-testid={`detail-tag-${tag.id}`} aria-selected={selected} onClick={() => toggle(tag.id)} className={cn('flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-[12px] transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring xl:min-h-8', selected && 'bg-muted font-medium')}>
+                    <button type="button" role="option" data-testid={`detail-tag-${tag.id}`} aria-selected={selected} onClick={() => toggle(tag.id)} className={cn('flex min-h-11 min-w-0 flex-1 items-center gap-1.5 rounded-lg px-2 py-1.5 text-left text-[12px] transition-colors hover:bg-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus xl:min-h-8', selected && 'bg-default font-medium')}>
                       <Check className={cn('h-3 w-3 shrink-0', !selected && 'opacity-0')} aria-hidden="true" />
                       <span className="truncate">#{tag.name}</span>
                     </button>
                     {onUpdateTag && (
-                      <button type="button" aria-label={t('tags.editTag', { name: tag.name })} disabled={editingPending} onClick={() => { setEditing(tag.id); setEditName(tag.name); setEditColor(tag.color || ''); setEditError(''); }} className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">
+                      <button type="button" aria-label={t('tags.editTag', { name: tag.name })} disabled={editingPending} onClick={() => { setEditing(tag.id); setEditName(tag.name); setEditColor(tag.color || ''); setEditError(''); }} className="flex h-8 w-8 items-center justify-center rounded-md text-muted hover:bg-default focus-visible:ring-2 focus-visible:ring-focus">
                         <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     )}
                     {onDeleteTag && (
-                      <button type="button" aria-label={t('tags.deleteTag', { name: tag.name })} onClick={() => { setDeleteError(''); setDeleteConfirmId(confirming ? null : tag.id); }} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                      <button type="button" aria-label={t('tags.deleteTag', { name: tag.name })} onClick={() => { setDeleteError(''); setDeleteConfirmId(confirming ? null : tag.id); }} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted transition-colors hover:bg-danger/10 hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     )}
@@ -173,7 +173,7 @@ export function TagsField({ taskId, value, tags, save, onChange, onCreateTag, on
                     <div className="flex flex-wrap gap-1 p-2">
                       <input aria-label={t('tags.editName')} value={editName} onChange={event => setEditName(event.target.value)} disabled={editingPending} maxLength={120} className="min-w-0 flex-1 rounded border p-1 text-[12px]" />
                       <input type="color" aria-label={t('tags.color')} value={editColor || primitiveColors.slate[500]} onChange={event => setEditColor(event.target.value)} disabled={editingPending} className="h-8 w-8" />
-                      <button type="button" disabled={editingPending || !editName.trim()} onClick={() => void rename()} className="rounded bg-primary px-2 text-[12px] text-primary-foreground">{t('tags.save')}</button>
+                      <button type="button" disabled={editingPending || !editName.trim()} onClick={() => void rename()} className="rounded bg-accent px-2 text-[12px] text-accent-foreground">{t('tags.save')}</button>
                       <button type="button" disabled={editingPending} onClick={() => setEditing(null)} className="px-2 text-[12px]">{t('tags.cancel')}</button>
                     </div>
                   )}
@@ -181,8 +181,8 @@ export function TagsField({ taskId, value, tags, save, onChange, onCreateTag, on
                     <div className="px-2 pb-2 pt-1">
                       <p className="m-0 text-[0.68rem] leading-4 text-foreground">{t('tags.deleteConfirm', { name: tag.name })}</p>
                       <div className="mt-1.5 flex justify-end gap-1">
-                        <button type="button" onClick={() => setDeleteConfirmId(null)} className="rounded-md px-2 py-1 text-[0.68rem] font-medium text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('tags.cancel')}</button>
-                        <button type="button" onClick={() => { void remove(tag); }} disabled={deletingTagId === tag.id} aria-busy={deletingTagId === tag.id} className="rounded-md bg-destructive px-2 py-1 text-[0.68rem] font-semibold text-destructive-foreground hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('tags.delete')}</button>
+                        <button type="button" onClick={() => setDeleteConfirmId(null)} className="rounded-md px-2 py-1 text-[0.68rem] font-medium text-muted hover:bg-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">{t('tags.cancel')}</button>
+                        <button type="button" onClick={() => { void remove(tag); }} disabled={deletingTagId === tag.id} aria-busy={deletingTagId === tag.id} className="rounded-md bg-danger px-2 py-1 text-[0.68rem] font-semibold text-danger-foreground hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">{t('tags.delete')}</button>
                       </div>
                     </div>
                   )}

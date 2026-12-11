@@ -29,7 +29,7 @@ export function UndoToast({ toast, onUndo, onDismiss, dismissLabel }: Props) {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 8 }}
           transition={{ duration: 0.16 }}
-          className="fixed bottom-4 left-1/2 z-[70] flex w-[min(calc(100vw-2rem),28rem)] -translate-x-1/2 items-center gap-3 rounded-lg border border-border bg-popover px-3 py-2.5 text-sm text-popover-foreground shadow-lg shadow-black/10 dark:shadow-black/30 sm:bottom-5"
+          className="fixed bottom-4 left-1/2 z-[70] flex w-[min(calc(100vw-2rem),28rem)] -translate-x-1/2 items-center gap-3 rounded-lg border border-border bg-overlay px-3 py-2.5 text-sm text-overlay-foreground shadow-lg shadow-black/10 dark:shadow-black/30 sm:bottom-5"
         >
           <span className="min-w-0 flex-1 truncate">{toast.message}</span>
           {toast.onUndo && toast.actionLabel && (
@@ -39,7 +39,7 @@ export function UndoToast({ toast, onUndo, onDismiss, dismissLabel }: Props) {
               size="sm"
               data-testid="undo-toast-action"
               onClick={onUndo}
-              className="h-8 shrink-0 gap-1.5 px-2 text-primary hover:text-primary"
+              className="h-8 shrink-0 gap-1.5 px-2 text-accent hover:text-accent"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               {toast.actionLabel}
@@ -51,7 +51,7 @@ export function UndoToast({ toast, onUndo, onDismiss, dismissLabel }: Props) {
             size="icon"
             data-testid="undo-toast-dismiss"
             onClick={onDismiss}
-            className="h-7 w-7 shrink-0 text-muted-foreground"
+            className="h-7 w-7 shrink-0 text-muted"
             aria-label={dismissLabel}
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />

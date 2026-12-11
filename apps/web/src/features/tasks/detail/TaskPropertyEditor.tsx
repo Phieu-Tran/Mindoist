@@ -32,7 +32,7 @@ function PropertyField({ definition, editor }: { definition: TaskPropertyDefinit
 
 export function TaskPropertyEditor(props: TaskPropertyEditorProps) {
   return (
-    <div className="flex flex-col gap-2 rounded-xl bg-muted/25 p-2.5" data-testid="task-property-registry">
+    <div className="flex flex-col gap-2 rounded-xl bg-default/25 p-2.5" data-testid="task-property-registry">
       {sections.map((section) => (
         <div key={section} data-property-section={section} className={section === 'schedule' ? 'grid gap-2' : 'flex flex-wrap items-start gap-1'}>
           {propertiesForSection(section).map((definition) => <PropertyField key={definition.id} definition={definition} editor={props} />)}

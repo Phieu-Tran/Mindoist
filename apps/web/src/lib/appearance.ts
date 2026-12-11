@@ -1,13 +1,4 @@
-import { hues, type Hue } from '@mindoist/design-tokens';
-
 export type Theme = 'light' | 'dark' | 'system';
-export type Accent = Hue;
-
-export const ACCENT_STORAGE_KEY = 'accent';
-export const DEFAULT_ACCENT: Accent = 'indigo';
-
-export const ACCENT_OPTIONS: ReadonlyArray<{ value: Accent; labelKey: string }> = hues.map(value => ({ value, labelKey: `appearance.colors.${value}` }));
-
 export function getStoredTheme(): Theme {
   const stored = localStorage.getItem('theme');
   if (stored === 'light' || stored === 'dark' || stored === 'system') return stored;
@@ -22,12 +13,11 @@ export function resolveTheme(theme: Theme): 'light' | 'dark' {
 }
 
 const THEME_COLOR: Record<'light' | 'dark', string> = {
-  light: '#f7f8fa',
-  dark: '#121417',
+  light: '#f5f5f5',
+  dark: '#09090b',
 };
 
 export const THEME_CHANGE_EVENT = 'mindoist:theme-change';
-export const ACCENT_CHANGE_EVENT = 'mindoist:accent-change';
 
 export function applyTheme(theme: Theme) {
   const root = document.documentElement;
@@ -48,23 +38,6 @@ export function applyTheme(theme: Theme) {
   window.dispatchEvent(new CustomEvent<Theme>(THEME_CHANGE_EVENT, { detail: theme }));
 }
 
-export function getStoredAccent(): Accent {
-  const stored = localStorage.getItem(ACCENT_STORAGE_KEY);
-  if (stored === 'ocean') return 'sky';
-  return ACCENT_OPTIONS.some(option => option.value === stored)
-    ? stored as Accent
-    : DEFAULT_ACCENT;
-}
-
-export function applyAccent(accent: Accent) {
-  document.documentElement.dataset.accent = accent;
-  localStorage.setItem(ACCENT_STORAGE_KEY, accent);
-  // Same reasoning as THEME_CHANGE_EVENT above — AccentPicker also renders
-  // in both the sidebar and Settings simultaneously.
-  window.dispatchEvent(new CustomEvent<Accent>(ACCENT_CHANGE_EVENT, { detail: accent }));
-}
-
 export function initializeAppearance() {
   applyTheme(getStoredTheme());
-  applyAccent(getStoredAccent());
 }

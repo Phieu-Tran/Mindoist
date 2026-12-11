@@ -542,7 +542,7 @@ export function SummaryCalendar({
               </p>
             </div>
             <div className="summary-ledger-actions">
-              <label className="flex min-h-9 items-center gap-2 text-sm text-muted-foreground">
+              <label className="flex min-h-9 items-center gap-2 text-sm text-muted">
                 <input
                   type="checkbox"
                   data-testid="summary-export-completed-only"

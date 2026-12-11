@@ -119,7 +119,7 @@ export function Onboarding({ user, onComplete }: Props) {
 
   return (
     <main className="min-h-screen bg-background text-foreground lg:grid lg:grid-cols-[minmax(18rem,0.8fr)_minmax(32rem,1.2fr)]">
-      <aside className="border-b border-border bg-sidebar px-6 py-6 lg:flex lg:min-h-screen lg:flex-col lg:justify-between lg:border-b-0 lg:border-r lg:px-10 lg:py-10">
+      <aside className="border-b border-border bg-surface px-6 py-6 lg:flex lg:min-h-screen lg:flex-col lg:justify-between lg:border-b-0 lg:border-r lg:px-10 lg:py-10">
         <div>
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -137,13 +137,13 @@ export function Onboarding({ user, onComplete }: Props) {
           </div>
 
           <div className="mt-8 hidden max-w-sm lg:block">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent">
               {t('onboarding.eyebrow')}
             </p>
             <p className="mt-3 text-3xl font-semibold leading-tight">
               {t('onboarding.sideTitle')}
             </p>
-            <p className="mt-3 text-sm leading-6 text-muted-foreground">
+            <p className="mt-3 text-sm leading-6 text-muted">
               {t('onboarding.sideDescription')}
             </p>
           </div>
@@ -160,15 +160,15 @@ export function Onboarding({ user, onComplete }: Props) {
                   aria-current={current ? 'step' : undefined}
                   className={cn(
                     'flex min-w-0 items-center gap-3 rounded-control px-2 py-2 text-sm transition-colors lg:px-3',
-                    current && 'bg-sidebar-accent text-foreground',
-                    !current && 'text-muted-foreground',
+                    current && 'bg-default text-foreground',
+                    !current && 'text-muted',
                   )}
                 >
                   <span
                     className={cn(
                       'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-semibold tabular-nums',
-                      complete && 'border-primary bg-primary text-primary-foreground',
-                      current && 'border-primary text-primary',
+                      complete && 'border-accent bg-accent text-accent-foreground',
+                      current && 'border-accent text-accent',
                       !complete && !current && 'border-border',
                     )}
                     aria-hidden="true"
@@ -182,7 +182,7 @@ export function Onboarding({ user, onComplete }: Props) {
           </ol>
         </nav>
 
-        <p className="mt-6 hidden text-xs leading-5 text-muted-foreground lg:block">
+        <p className="mt-6 hidden text-xs leading-5 text-muted lg:block">
           {t('onboarding.privateNote')}
         </p>
       </aside>
@@ -198,7 +198,7 @@ export function Onboarding({ user, onComplete }: Props) {
               ref={errorRef}
               role="alert"
               tabIndex={-1}
-              className="mb-5 rounded-control bg-destructive/10 px-4 py-3 text-sm text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="mb-5 rounded-control bg-danger/10 px-4 py-3 text-sm text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               {error}
             </div>
@@ -206,11 +206,11 @@ export function Onboarding({ user, onComplete }: Props) {
 
           {step === 0 && (
             <form noValidate onSubmit={continueFromProfile}>
-              <p className="text-sm font-medium text-primary">{t('onboarding.stepCount', { current: 1 })}</p>
+              <p className="text-sm font-medium text-accent">{t('onboarding.stepCount', { current: 1 })}</p>
               <h1 id="onboarding-title" className="mt-2 text-3xl font-semibold tracking-tight">
                 {t('onboarding.profile.title')}
               </h1>
-              <p className="mt-3 text-base leading-6 text-muted-foreground">
+              <p className="mt-3 text-base leading-6 text-muted">
                 {t('onboarding.profile.description')}
               </p>
 
@@ -236,7 +236,7 @@ export function Onboarding({ user, onComplete }: Props) {
                     autoFocus
                   />
                   {fieldErrors.name && (
-                    <p id="onboarding-name-error" className="mt-1 text-xs text-destructive">
+                    <p id="onboarding-name-error" className="mt-1 text-xs text-danger">
                       {fieldErrors.name}
                     </p>
                   )}
@@ -255,7 +255,7 @@ export function Onboarding({ user, onComplete }: Props) {
                     }}
                     aria-invalid={Boolean(fieldErrors.timeZone)}
                     aria-describedby="onboarding-timezone-help"
-                    className="h-11 w-full cursor-pointer rounded-control border border-input bg-background px-3 text-base transition-colors hover:border-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    className="h-11 w-full cursor-pointer rounded-control border border-border bg-background px-3 text-base transition-colors hover:border-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     required
                   >
                     {timeZones.map(zone => (
@@ -264,7 +264,7 @@ export function Onboarding({ user, onComplete }: Props) {
                       </option>
                     ))}
                   </select>
-                  <p id="onboarding-timezone-help" className="mt-1.5 text-xs leading-5 text-muted-foreground">
+                  <p id="onboarding-timezone-help" className="mt-1.5 text-xs leading-5 text-muted">
                     {t('onboarding.profile.timeZoneHelp')}
                   </p>
                 </div>
@@ -279,27 +279,27 @@ export function Onboarding({ user, onComplete }: Props) {
 
           {step === 1 && (
             <div>
-              <p className="text-sm font-medium text-primary">{t('onboarding.stepCount', { current: 2 })}</p>
+              <p className="text-sm font-medium text-accent">{t('onboarding.stepCount', { current: 2 })}</p>
               <h1 id="onboarding-title" className="mt-2 text-3xl font-semibold tracking-tight">
                 {t('onboarding.intro.title')}
               </h1>
-              <p className="mt-3 text-base leading-6 text-muted-foreground">
+              <p className="mt-3 text-base leading-6 text-muted">
                 {t('onboarding.intro.description')}
               </p>
 
-              <div className="mt-8 divide-y divide-border rounded-panel border border-border bg-card">
+              <div className="mt-8 divide-y divide-border rounded-panel border border-border bg-surface">
                 {[
                   { icon: Inbox, title: t('onboarding.intro.captureTitle'), body: t('onboarding.intro.captureBody') },
                   { icon: CalendarDays, title: t('onboarding.intro.planTitle'), body: t('onboarding.intro.planBody') },
                   { icon: CircleCheck, title: t('onboarding.intro.focusTitle'), body: t('onboarding.intro.focusBody') },
                 ].map(item => (
                   <div key={item.title} className="flex gap-4 px-4 py-4 sm:px-5">
-                    <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-primary/10 text-primary">
+                    <span className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-control bg-accent/10 text-accent">
                       <item.icon size={20} aria-hidden="true" />
                     </span>
                     <div>
                       <h2 className="text-base font-semibold">{item.title}</h2>
-                      <p className="mt-1 text-sm leading-6 text-muted-foreground">{item.body}</p>
+                      <p className="mt-1 text-sm leading-6 text-muted">{item.body}</p>
                     </div>
                   </div>
                 ))}
@@ -320,11 +320,11 @@ export function Onboarding({ user, onComplete }: Props) {
 
           {step === 2 && (
             <form noValidate onSubmit={createPassword}>
-              <p className="text-sm font-medium text-primary">{t('onboarding.stepCount', { current: 3 })}</p>
+              <p className="text-sm font-medium text-accent">{t('onboarding.stepCount', { current: 3 })}</p>
               <h1 id="onboarding-title" className="mt-2 text-3xl font-semibold tracking-tight">
                 {t('onboarding.password.title')}
               </h1>
-              <p className="mt-3 text-base leading-6 text-muted-foreground">
+              <p className="mt-3 text-base leading-6 text-muted">
                 {t('onboarding.password.description')}
               </p>
 
@@ -355,7 +355,7 @@ export function Onboarding({ user, onComplete }: Props) {
                     <button
                       type="button"
                       onClick={() => setShowPassword(current => !current)}
-                      className="absolute right-0 top-0 flex h-11 w-11 cursor-pointer items-center justify-center rounded-control text-muted-foreground transition-colors hover:bg-hover-surface hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      className="absolute right-0 top-0 flex h-11 w-11 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-default-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
                       aria-label={showPassword ? t('onboarding.password.hide') : t('onboarding.password.show')}
                     >
                       {showPassword ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
@@ -363,7 +363,7 @@ export function Onboarding({ user, onComplete }: Props) {
                   </div>
                   <p
                     id="onboarding-password-help"
-                    className={cn('mt-1 text-xs', fieldErrors.password ? 'text-destructive' : 'text-muted-foreground')}
+                    className={cn('mt-1 text-xs', fieldErrors.password ? 'text-danger' : 'text-muted')}
                   >
                     {fieldErrors.password || t('onboarding.password.help')}
                   </p>
@@ -395,7 +395,7 @@ export function Onboarding({ user, onComplete }: Props) {
                     className="h-11 text-base"
                   />
                   {fieldErrors.confirmPassword && (
-                    <p id="onboarding-confirm-error" className="mt-1 text-xs text-destructive">
+                    <p id="onboarding-confirm-error" className="mt-1 text-xs text-danger">
                       {fieldErrors.confirmPassword}
                     </p>
                   )}

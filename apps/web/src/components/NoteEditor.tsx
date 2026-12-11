@@ -66,11 +66,11 @@ export function NoteEditor({ note, onSave, onClose, onDelete }: Props) {
   }, [dirty, handleSave, onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-card md:relative md:inset-auto md:w-[32rem] md:border-l md:border-border">
+    <div className="fixed inset-0 z-50 flex flex-col bg-surface md:relative md:inset-auto md:w-[32rem] md:border-l md:border-border">
       {/* Header */}
       <div className="flex items-center gap-2 px-4 py-3 border-b border-border shrink-0" aria-label={t('notes.editor')}>
         <button
-          className="md:hidden min-h-11 min-w-11 rounded hover:bg-hover-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="md:hidden min-h-11 min-w-11 rounded hover:bg-default-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           onClick={handleClose}
           aria-label={t('notes.back')}
         >
@@ -83,14 +83,14 @@ export function NoteEditor({ note, onSave, onClose, onDelete }: Props) {
           </Button>
         )}
         <button
-          className="min-h-11 min-w-11 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="min-h-11 min-w-11 rounded hover:bg-danger/10 text-muted hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           onClick={() => setShowDeleteConfirm(true)}
           aria-label={t('notes.delete')}
         >
           <Trash2 className="w-4 h-4" />
         </button>
         <button
-          className="min-h-11 min-w-11 rounded hover:bg-hover-surface text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="min-h-11 min-w-11 rounded hover:bg-default-hover text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           onClick={handleClose}
           aria-label={t('notes.close')}
         >
@@ -108,7 +108,7 @@ export function NoteEditor({ note, onSave, onClose, onDelete }: Props) {
           onChange={e => { setTitle(e.target.value); setDirty(true); }}
           placeholder={t('notes.untitled')}
           aria-label={t('notes.titleLabel')}
-          className="h-auto px-0 text-lg font-semibold border-none shadow-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-auto px-0 text-lg font-semibold border-none shadow-none focus-visible:ring-2 focus-visible:ring-focus"
         />
         <label htmlFor="note-editor-content" className="sr-only">{t('notes.contentLabel')}</label>
         <textarea
@@ -120,8 +120,8 @@ export function NoteEditor({ note, onSave, onClose, onDelete }: Props) {
           aria-label={t('notes.contentLabel')}
           className={cn(
             'w-full min-h-[300px] resize-none border-none shadow-none',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring bg-transparent',
-            'text-base leading-relaxed text-foreground placeholder:text-muted-foreground/50',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus bg-transparent',
+            'text-base leading-relaxed text-foreground placeholder:text-muted/50',
             'font-sans'
           )}
         />
@@ -135,7 +135,7 @@ export function NoteEditor({ note, onSave, onClose, onDelete }: Props) {
         >
           <div
             ref={deleteDialogRef}
-            className="frosted-surface bg-card rounded-xl border border-border p-6 w-[90vw] max-w-sm shadow-lg"
+            className="frosted-surface bg-surface rounded-xl border border-border p-6 w-[90vw] max-w-sm shadow-lg"
             onClick={e => e.stopPropagation()}
             role="alertdialog"
             aria-modal="true"
@@ -143,7 +143,7 @@ export function NoteEditor({ note, onSave, onClose, onDelete }: Props) {
             aria-describedby="note-delete-description"
           >
             <h3 id="note-delete-title" className="font-semibold text-base mb-2">{t('notes.delete')}</h3>
-            <p id="note-delete-description" className="text-sm text-muted-foreground mb-4">
+            <p id="note-delete-description" className="text-sm text-muted mb-4">
               {t('notes.deleteConfirm')}
             </p>
             <div className="flex gap-2 justify-end">

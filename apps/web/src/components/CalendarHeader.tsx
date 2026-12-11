@@ -14,7 +14,7 @@ export function CalendarHeader({ panelOpen, togglePanel, hasGcalEvents }: Props)
 
   return (
     <div className="calendar-header-row">
-      <CalendarIcon className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+      <CalendarIcon className="h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
       <h2 className="calendar-header-title">{t('sidebar.calendar')}</h2>
       <div className="calendar-legend" role="list" aria-label={t('calendar.priorityLegend')}>
         {PRIORITIES.map(priority => (

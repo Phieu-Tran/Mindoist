@@ -35,7 +35,7 @@ export function ShortcutHelpDialog() {
       overlayClassName="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
       dismissOn="mousedown"
       as="section"
-      className="w-full max-w-lg rounded-panel border border-border bg-card shadow-2xl"
+      className="w-full max-w-lg rounded-panel border border-border bg-surface shadow-2xl"
       data-testid="shortcut-help-dialog"
     >
       <header className="flex items-center justify-between border-b border-border px-4 py-3">
@@ -45,8 +45,8 @@ export function ShortcutHelpDialog() {
       <dl className="grid grid-cols-[max-content_1fr] gap-x-5 gap-y-3 p-4 text-sm">
         {SHORTCUTS.map(([keys, label]) => (
           <div key={keys} className="contents">
-            <dt><kbd className="rounded-chip border border-border bg-muted px-2 py-1 font-mono text-xs">{keys}</kbd></dt>
-            <dd className="m-0 text-muted-foreground">{label}</dd>
+            <dt><kbd className="rounded-chip border border-border bg-default px-2 py-1 font-mono text-xs">{keys}</kbd></dt>
+            <dd className="m-0 text-muted">{label}</dd>
           </div>
         ))}
       </dl>

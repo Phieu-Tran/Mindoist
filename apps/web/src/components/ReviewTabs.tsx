@@ -20,7 +20,7 @@ export function ReviewTabs({ active, onSelect }: ReviewTabsProps) {
 
   return (
     <nav
-      className="mb-4 flex w-full max-w-xl gap-1 overflow-x-auto rounded-control border border-border bg-card p-1"
+      className="mb-4 flex w-full max-w-xl gap-1 overflow-x-auto rounded-control border border-border bg-surface p-1"
       aria-label={t('sidebar.review')}
       data-testid="review-tabs"
     >
@@ -36,8 +36,8 @@ export function ReviewTabs({ active, onSelect }: ReviewTabsProps) {
             onClick={() => onSelect(tab.view)}
             className={cn(
               'flex min-h-10 min-w-max flex-1 items-center justify-center gap-2 rounded-control px-3 text-sm font-medium transition-colors',
-              'hover:bg-hover-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-              selected && 'bg-hover-surface font-semibold text-foreground',
+              'hover:bg-default-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus',
+              selected && 'bg-default-hover font-semibold text-foreground',
             )}
           >
             <Icon className="h-4 w-4" aria-hidden="true" />

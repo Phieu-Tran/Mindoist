@@ -73,7 +73,7 @@ export function PlanningCeremony({ tasks, timeBlocks, workHoursPerDay, onUpdateT
 
   return (
     <section className="px-3 pb-3" data-testid="planning-ceremony">
-      <div className="mindoist-segmented mb-2 grid grid-cols-3 gap-1 rounded-lg bg-muted/60 p-0.5" role="tablist" aria-label={t('calendar.ceremony.label')}>
+      <div className="mindoist-segmented mb-2 grid grid-cols-3 gap-1 rounded-lg bg-default/60 p-0.5" role="tablist" aria-label={t('calendar.ceremony.label')}>
         {(['plan', 'focus', 'shutdown'] as const).map(item => (
           <button key={item} type="button" role="tab" aria-selected={mode === item} onClick={() => setMode(item)} className={cn('rounded-md px-1 py-1.5 text-[0.68rem] font-medium', mode === item && 'bg-background text-foreground shadow-sm')}>
             {t(`calendar.ceremony.tabs.${item}`)}
@@ -82,35 +82,35 @@ export function PlanningCeremony({ tasks, timeBlocks, workHoursPerDay, onUpdateT
       </div>
 
       {mode === 'plan' && (
-        <div className="space-y-1.5 text-xs text-muted-foreground" data-testid="ceremony-plan">
-          <div className="flex items-center justify-between"><span>{t('calendar.ceremony.timeBlocked')}</span><strong className={cn('text-foreground', overbooked && 'text-destructive')}>{hours(planned)} / {workHoursPerDay}h</strong></div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className={cn('h-full rounded-full bg-primary', overbooked && 'bg-destructive')} style={{ width: `${Math.min(100, planned / capacity * 100)}%` }} /></div>
+        <div className="space-y-1.5 text-xs text-muted" data-testid="ceremony-plan">
+          <div className="flex items-center justify-between"><span>{t('calendar.ceremony.timeBlocked')}</span><strong className={cn('text-foreground', overbooked && 'text-danger')}>{hours(planned)} / {workHoursPerDay}h</strong></div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-default"><div className={cn('h-full rounded-full bg-accent', overbooked && 'bg-danger')} style={{ width: `${Math.min(100, planned / capacity * 100)}%` }} /></div>
           <div className="flex items-center justify-between"><span>{t('calendar.ceremony.remainingCapacity')}</span><span>{hours(Math.max(0, capacity - planned))}</span></div>
           <div className="flex items-center justify-between"><span>{t('calendar.ceremony.unscheduled')}</span><span>{unscheduled.length} · {hours(unscheduled.reduce((sum, task) => sum + (task.estimateMin ?? 0), 0))}</span></div>
-          {overbooked && <p role="alert" className="m-0 rounded bg-destructive/10 px-2 py-1 text-destructive">{t('calendar.ceremony.overcommitted', { duration: hours(planned - capacity) })}</p>}
+          {overbooked && <p role="alert" className="m-0 rounded bg-danger/10 px-2 py-1 text-danger">{t('calendar.ceremony.overcommitted', { duration: hours(planned - capacity) })}</p>}
         </div>
       )}
 
       {mode === 'focus' && (
         <div className="space-y-2 text-xs" data-testid="ceremony-focus">
           {focusBlock ? <>
-            <div><span className="text-muted-foreground">{new Date(focusBlock.startAt).getTime() <= now ? t('calendar.ceremony.currentBlock') : t('calendar.ceremony.nextBlock')}</span><strong className="mt-0.5 block truncate">{focusBlock.taskId ? taskMap.get(focusBlock.taskId)?.title ?? t('calendar.ceremony.scheduledTask') : t('calendar.ceremony.focusBlock')}</strong></div>
-            <div className="flex items-center justify-between"><span className="font-mono text-lg tabular-nums">{timerText(elapsedSeconds)}</span><span className="text-muted-foreground">{t('calendar.ceremony.actualMinutes', { count: persistedActual })}</span></div>
+            <div><span className="text-muted">{new Date(focusBlock.startAt).getTime() <= now ? t('calendar.ceremony.currentBlock') : t('calendar.ceremony.nextBlock')}</span><strong className="mt-0.5 block truncate">{focusBlock.taskId ? taskMap.get(focusBlock.taskId)?.title ?? t('calendar.ceremony.scheduledTask') : t('calendar.ceremony.focusBlock')}</strong></div>
+            <div className="flex items-center justify-between"><span className="font-mono text-lg tabular-nums">{timerText(elapsedSeconds)}</span><span className="text-muted">{t('calendar.ceremony.actualMinutes', { count: persistedActual })}</span></div>
             <div className="grid grid-cols-2 gap-1">
-              <button type="button" className="rounded-control border border-border px-2 py-1.5 hover:bg-muted" onClick={() => running ? void persistFocus() : setRunning(true)}>{running ? t('calendar.ceremony.pause') : t('calendar.ceremony.start')}</button>
-              <button type="button" className="rounded-control bg-primary px-2 py-1.5 text-primary-foreground" onClick={() => void persistFocus(true)}>{t('calendar.ceremony.complete')}</button>
+              <button type="button" className="rounded-control border border-border px-2 py-1.5 hover:bg-default" onClick={() => running ? void persistFocus() : setRunning(true)}>{running ? t('calendar.ceremony.pause') : t('calendar.ceremony.start')}</button>
+              <button type="button" className="rounded-control bg-accent px-2 py-1.5 text-accent-foreground" onClick={() => void persistFocus(true)}>{t('calendar.ceremony.complete')}</button>
             </div>
-          </> : <p className="m-0 text-muted-foreground">{t('calendar.ceremony.noFocusBlock')}</p>}
+          </> : <p className="m-0 text-muted">{t('calendar.ceremony.noFocusBlock')}</p>}
         </div>
       )}
 
       {mode === 'shutdown' && (
-        <div className="space-y-1.5 text-xs text-muted-foreground" data-testid="ceremony-shutdown">
+        <div className="space-y-1.5 text-xs text-muted" data-testid="ceremony-shutdown">
           <div className="flex items-center justify-between"><span>{t('calendar.ceremony.plannedActual')}</span><strong className="text-foreground">{hours(planned)} / {hours(actual)}</strong></div>
           <div className="flex items-center justify-between"><span>{t('calendar.ceremony.slippedTasks')}</span><span>{slipped.length}</span></div>
-          {slipped.length > 1 && <button type="button" onClick={() => void onMoveAllTomorrow?.(slipped)} className="w-full rounded-control bg-primary px-2 py-1.5 font-medium text-primary-foreground">{t('calendar.ceremony.moveAllTomorrow')}</button>}
-          {slipped.slice(0, 4).map(task => <button key={task.id} type="button" onClick={() => void onMoveTomorrow?.(task)} className="block w-full truncate rounded px-1.5 py-1 text-left hover:bg-muted">{t('calendar.ceremony.moveTomorrow', { title: task.title })}</button>)}
-          {!slipped.length && <p className="m-0 rounded bg-primary/10 px-2 py-1 text-foreground">{t('calendar.ceremony.cleanShutdown')}</p>}
+          {slipped.length > 1 && <button type="button" onClick={() => void onMoveAllTomorrow?.(slipped)} className="w-full rounded-control bg-accent px-2 py-1.5 font-medium text-accent-foreground">{t('calendar.ceremony.moveAllTomorrow')}</button>}
+          {slipped.slice(0, 4).map(task => <button key={task.id} type="button" onClick={() => void onMoveTomorrow?.(task)} className="block w-full truncate rounded px-1.5 py-1 text-left hover:bg-default">{t('calendar.ceremony.moveTomorrow', { title: task.title })}</button>)}
+          {!slipped.length && <p className="m-0 rounded bg-accent/10 px-2 py-1 text-foreground">{t('calendar.ceremony.cleanShutdown')}</p>}
         </div>
       )}
     </section>

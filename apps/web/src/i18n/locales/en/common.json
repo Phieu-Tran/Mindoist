@@ -42,9 +42,6 @@
   "appearance": {
     "label": "Appearance",
     "language": "Language",
-    "accent": "Accent color",
-    "chooseAccent": "Choose an accent color",
-    "currentAccent": "Accent color (currently {{accent}})",
     "colors": {
       "slate": "Slate",
       "indigo": "Indigo",
@@ -55,6 +52,9 @@
       "lime": "Lime",
       "rose": "Rose",
       "amber": "Amber"
-    }
+    },
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
   }
 }

@@ -68,10 +68,10 @@ export function Register({ onRegister, onGoogleLogin, onSwitchToLogin }: Props) 
   return (
     <div className="min-h-screen flex">
       {/* Brand panel - desktop only */}
-      <div className="hidden lg:flex lg:w-1/2 bg-sidebar items-center justify-center p-12">
+      <div className="hidden lg:flex lg:w-1/2 bg-surface items-center justify-center p-12">
         <div className="max-w-md">
           <p className="text-3xl font-bold text-foreground mb-4">{t('app_title', { defaultValue: 'Mindoist' })}</p>
-          <p className="text-muted-foreground text-lg leading-relaxed">
+          <p className="text-muted text-lg leading-relaxed">
             {t('brand_tagline', { defaultValue: 'Start your calm productivity journey today.' })}
           </p>
         </div>
@@ -90,7 +90,7 @@ export function Register({ onRegister, onGoogleLogin, onSwitchToLogin }: Props) 
               ref={errorRef}
               role="alert"
               tabIndex={-1}
-              className="mb-4 rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="mb-4 rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               {error}
             </div>
@@ -115,7 +115,7 @@ export function Register({ onRegister, onGoogleLogin, onSwitchToLogin }: Props) 
                 className="h-[44px] text-base"
                 data-testid="register-name"
               />
-              {fieldErrors.name && <p id="register-name-error" className="text-xs text-destructive mt-1">{fieldErrors.name}</p>}
+              {fieldErrors.name && <p id="register-name-error" className="text-xs text-danger mt-1">{fieldErrors.name}</p>}
             </div>
 
             <div>
@@ -136,7 +136,7 @@ export function Register({ onRegister, onGoogleLogin, onSwitchToLogin }: Props) 
                 className="h-[44px] text-base"
                 data-testid="register-email"
               />
-              {fieldErrors.email && <p id="register-email-error" className="text-xs text-destructive mt-1">{fieldErrors.email}</p>}
+              {fieldErrors.email && <p id="register-email-error" className="text-xs text-danger mt-1">{fieldErrors.email}</p>}
             </div>
 
             <div>
@@ -158,7 +158,7 @@ export function Register({ onRegister, onGoogleLogin, onSwitchToLogin }: Props) 
                 className="h-[44px] text-base"
                 data-testid="register-password"
               />
-              {fieldErrors.password && <p id="register-password-error" className="text-xs text-destructive mt-1">{fieldErrors.password}</p>}
+              {fieldErrors.password && <p id="register-password-error" className="text-xs text-danger mt-1">{fieldErrors.password}</p>}
             </div>
 
             <div>
@@ -179,7 +179,7 @@ export function Register({ onRegister, onGoogleLogin, onSwitchToLogin }: Props) 
                 className="h-[44px] text-base"
                 data-testid="register-confirm"
               />
-              {fieldErrors.confirmPassword && <p id="register-confirm-error" className="text-xs text-destructive mt-1">{fieldErrors.confirmPassword}</p>}
+              {fieldErrors.confirmPassword && <p id="register-confirm-error" className="text-xs text-danger mt-1">{fieldErrors.confirmPassword}</p>}
             </div>
 
             <Button type="submit" disabled={submitting} className="mt-2 min-h-[44px] w-full" data-testid="register-submit">
@@ -187,7 +187,7 @@ export function Register({ onRegister, onGoogleLogin, onSwitchToLogin }: Props) 
             </Button>
           </form>
 
-          <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+          <div className="my-5 flex items-center gap-3 text-xs text-muted">
             <div className="h-px flex-1 bg-border" />
             <span>{t('or')}</span>
             <div className="h-px flex-1 bg-border" />
@@ -204,11 +204,11 @@ export function Register({ onRegister, onGoogleLogin, onSwitchToLogin }: Props) 
             {googleSubmitting ? t('connecting_google') : t('continue_with_google')}
           </Button>
 
-          <p className="mt-6 text-center text-sm text-muted-foreground">
+          <p className="mt-6 text-center text-sm text-muted">
             {t('has_account')}{' '}
             <button
               onClick={onSwitchToLogin}
-              className="text-primary font-medium underline-offset-4 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:rounded bg-transparent border-none p-0"
+              className="text-accent font-medium underline-offset-4 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:rounded bg-transparent border-none p-0"
             >
               {t('login')}
             </button>

@@ -47,7 +47,7 @@ export function ExportView({ userId }: Props) {
 
   return (
     <div className="max-w-lg">
-      <p className="text-sm text-muted-foreground mb-6">{t('export.description')}</p>
+      <p className="text-sm text-muted mb-6">{t('export.description')}</p>
       <div className="flex flex-col gap-3">
         <Button
           variant="outline"
@@ -55,12 +55,12 @@ export function ExportView({ userId }: Props) {
           onClick={() => handleExport('json')}
           disabled={downloading}
         >
-          <FileJson className="h-5 w-5 text-muted-foreground" />
+          <FileJson className="h-5 w-5 text-muted" />
           <div className="text-left">
             <div className="font-medium">JSON</div>
-            <div className="text-xs text-muted-foreground">{t('export.jsonHint')}</div>
+            <div className="text-xs text-muted">{t('export.jsonHint')}</div>
           </div>
-          <Download className="ml-auto h-4 w-4 text-muted-foreground" />
+          <Download className="ml-auto h-4 w-4 text-muted" />
         </Button>
         <Button
           variant="outline"
@@ -68,12 +68,12 @@ export function ExportView({ userId }: Props) {
           onClick={() => handleExport('csv')}
           disabled={downloading}
         >
-          <FileText className="h-5 w-5 text-muted-foreground" />
+          <FileText className="h-5 w-5 text-muted" />
           <div className="text-left">
             <div className="font-medium">CSV</div>
-            <div className="text-xs text-muted-foreground">{t('export.csvHint')}</div>
+            <div className="text-xs text-muted">{t('export.csvHint')}</div>
           </div>
-          <Download className="ml-auto h-4 w-4 text-muted-foreground" />
+          <Download className="ml-auto h-4 w-4 text-muted" />
         </Button>
       </div>
     </div>

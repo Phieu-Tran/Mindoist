@@ -249,7 +249,7 @@ export function GlobalQuickCapture({
           )}
         </div>
 
-        {submitError && <p role="alert" className="px-4 text-sm text-destructive">{submitError}</p>}
+        {submitError && <p role="alert" className="px-4 text-sm text-danger">{submitError}</p>}
 
         <div className="command-context-row">
           <span className={`command-mode is-${mode}`}><CommandIcon className="size-3.5" aria-hidden="true" />{modeLabel}</span>
@@ -381,7 +381,7 @@ export function GlobalQuickCapture({
 
           {mode === 'search' && (
             <CommandMenu.Group heading={t('quickAdd.command.tasks')} className="command-group">
-              {matchingTasks.map(task => <CommandMenu.Item key={task.id} value={`?${task.title}`} onSelect={() => { void run(() => onSelectTask?.(task)); }} className="command-item">{task.completedAt ? <Check className="size-4" aria-label={t('summary.completed')} /> : <Search className="size-4" aria-hidden="true" />}<span className="min-w-0 flex-1 truncate">{task.title}</span>{task.description && <span className="max-w-40 truncate text-xs text-muted-foreground">{task.description}</span>}{task.completedAt && <span className="shrink-0 text-xs text-muted-foreground">{new Date(task.completedAt).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' })}</span>}</CommandMenu.Item>)}
+              {matchingTasks.map(task => <CommandMenu.Item key={task.id} value={`?${task.title}`} onSelect={() => { void run(() => onSelectTask?.(task)); }} className="command-item">{task.completedAt ? <Check className="size-4" aria-label={t('summary.completed')} /> : <Search className="size-4" aria-hidden="true" />}<span className="min-w-0 flex-1 truncate">{task.title}</span>{task.description && <span className="max-w-40 truncate text-xs text-muted">{task.description}</span>}{task.completedAt && <span className="shrink-0 text-xs text-muted">{new Date(task.completedAt).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short', year: 'numeric' })}</span>}</CommandMenu.Item>)}
             </CommandMenu.Group>
           )}
         </CommandMenu.List>

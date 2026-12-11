@@ -21,7 +21,7 @@ export function ProjectField({ taskId, value, projects, save, onChange }: Props)
   };
   return (
     <div className="flex min-h-11 shrink-0 items-center gap-1 rounded-control bg-background/75 pl-1.5 xl:min-h-8" title={error ?? undefined}>
-      <FolderOpen className="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <FolderOpen className="h-3 w-3 shrink-0 text-muted" aria-hidden="true" />
       <Select
         value={value}
         options={[{ value: '', label: t('detail.noProject') }, ...projects.map((project) => ({ value: project.id, label: project.name }))]}

@@ -368,7 +368,7 @@ export function ProjectWorkspace({
               ? t('workspace.calendarSyncOn', { defaultValue: 'Calendar sync on' })
               : t('workspace.calendarSyncOff', { defaultValue: 'Calendar sync off' })}
             onClick={() => { void handleToggleCalendarSync(); }}
-            className={cn('h-8 gap-1.5', project.calendarSyncEnabled && 'border-primary/40 bg-primary/10 text-primary')}
+            className={cn('h-8 gap-1.5', project.calendarSyncEnabled && 'border-accent/40 bg-accent/10 text-accent')}
           >
             <CalendarSync className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden md:inline">
@@ -411,10 +411,10 @@ export function ProjectWorkspace({
         aria-labelledby="delete-project-confirm-title"
         aria-describedby="delete-project-confirm-description"
         overlayClassName="frosted-backdrop fixed inset-0 z-[90] flex items-center justify-center bg-black/50"
-        className="frosted-surface bg-card rounded-xl border border-border p-6 w-[90vw] max-w-sm shadow-lg"
+        className="frosted-surface bg-surface rounded-xl border border-border p-6 w-[90vw] max-w-sm shadow-lg"
       >
         <h3 id="delete-project-confirm-title" className="font-semibold text-base mb-2">{t('workspace.deleteProject')}</h3>
-        <p id="delete-project-confirm-description" className="text-sm text-muted-foreground mb-4">
+        <p id="delete-project-confirm-description" className="text-sm text-muted mb-4">
           {t('workspace.deleteProjectConfirm', { name: project.name })}
         </p>
         <div className="flex gap-2 justify-end">

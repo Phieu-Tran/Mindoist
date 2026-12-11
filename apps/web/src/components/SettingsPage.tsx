@@ -5,10 +5,8 @@ import { User as UserIcon, Palette, Cloud, Upload, Info, Timer, Bell, Send } fro
 import { Button } from './ui/button';
 import { Switch } from './ui/switch';
 import { ThemeToggle } from './ThemeToggle';
-import { AccentPicker } from './AccentPicker';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { DensityToggle } from './DensityToggle';
-import { UiKitToggle } from './UiKitToggle';
 import { featureFlags } from '@/lib/feature-flags';
 import { GoogleConnectButton } from './GoogleConnectButton';
 import { GoogleDriveBackup } from './GoogleDriveBackup';
@@ -176,11 +174,11 @@ export function SettingsPage({
   return (
     <div className="flex max-w-[44rem] flex-col gap-6 sm:flex-row">
       <label className="grid gap-1 sm:hidden">
-        <span className="text-xs font-semibold text-muted-foreground">{t('settingsPage.category')}</span>
+        <span className="text-xs font-semibold text-muted">{t('settingsPage.category')}</span>
         <select
           value={category}
           onChange={event => setCategory(event.target.value as SettingsCategory)}
-          className="min-h-11 w-full rounded-control border border-input bg-card px-3 text-base text-foreground transition-colors hover:border-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="min-h-11 w-full rounded-control border border-border bg-surface px-3 text-base text-foreground transition-colors hover:border-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           data-testid="settings-category-select"
         >
           {categories.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
@@ -199,8 +197,8 @@ export function SettingsPage({
               aria-current={active ? 'page' : undefined}
               className={cn(
                 'flex shrink-0 items-center gap-2.5 rounded-control px-3 py-2 text-left text-sm transition-colors',
-                'hover:bg-hover-surface hover:text-hover-surface-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-                active && 'bg-sidebar-accent font-semibold text-foreground'
+                'hover:bg-default-hover hover:text-default-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+                active && 'bg-default font-semibold text-foreground'
               )}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -214,23 +212,23 @@ export function SettingsPage({
         {category === 'account' && (
           <div data-testid="settings-panel-account" className="flex flex-col gap-4">
             <h3 className="m-0 text-lg font-semibold">{t('settingsPage.account')}</h3>
-            <div className="flex items-center justify-between rounded-panel border border-border/70 bg-card p-4">
+            <div className="flex items-center justify-between rounded-panel border border-border/70 bg-surface p-4">
               <div className="min-w-0">
                 <p className="m-0 truncate text-sm font-medium">{user?.name || '—'}</p>
-                <p className="m-0 truncate text-xs text-muted-foreground">{user?.email || '—'}</p>
+                <p className="m-0 truncate text-xs text-muted">{user?.email || '—'}</p>
               </div>
             </div>
             <form
-              className="flex flex-col gap-3 rounded-panel border border-border/70 bg-card p-4"
+              className="flex flex-col gap-3 rounded-panel border border-border/70 bg-surface p-4"
               onSubmit={handleSavePassword}
               data-testid="settings-password-form"
             >
               <div>
                 <p className="m-0 text-sm font-medium">{t('settingsPage.password')}</p>
-                <p className="m-0 text-xs text-muted-foreground">{t('settingsPage.passwordHint')}</p>
+                <p className="m-0 text-xs text-muted">{t('settingsPage.passwordHint')}</p>
               </div>
               <label className="grid gap-1">
-                <span className="text-xs font-semibold text-muted-foreground">
+                <span className="text-xs font-semibold text-muted">
                   {t('settingsPage.newPassword')}
                 </span>
                 <input
@@ -243,12 +241,12 @@ export function SettingsPage({
                     setPasswordError(null);
                     setPasswordSuccess(false);
                   }}
-                  className="min-h-10 rounded-control border border-input bg-background px-3 text-sm transition-colors hover:border-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="min-h-10 rounded-control border border-border bg-background px-3 text-sm transition-colors hover:border-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   data-testid="settings-password-input"
                 />
               </label>
               <label className="grid gap-1">
-                <span className="text-xs font-semibold text-muted-foreground">
+                <span className="text-xs font-semibold text-muted">
                   {t('settingsPage.confirmPassword')}
                 </span>
                 <input
@@ -261,17 +259,17 @@ export function SettingsPage({
                     setPasswordError(null);
                     setPasswordSuccess(false);
                   }}
-                  className="min-h-10 rounded-control border border-input bg-background px-3 text-sm transition-colors hover:border-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="min-h-10 rounded-control border border-border bg-background px-3 text-sm transition-colors hover:border-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                   data-testid="settings-password-confirm-input"
                 />
               </label>
               {passwordError && (
-                <p className="m-0 text-xs font-medium text-destructive" data-testid="settings-password-error">
+                <p className="m-0 text-xs font-medium text-danger" data-testid="settings-password-error">
                   {passwordError}
                 </p>
               )}
               {passwordSuccess && (
-                <p className="m-0 text-xs font-medium text-muted-foreground" data-testid="settings-password-success">
+                <p className="m-0 text-xs font-medium text-muted" data-testid="settings-password-success">
                   {t('settingsPage.passwordSaved')}
                 </p>
               )}
@@ -289,34 +287,21 @@ export function SettingsPage({
         {category === 'appearance' && (
           <div data-testid="settings-panel-appearance" className="flex flex-col gap-4">
             <h3 className="m-0 text-lg font-semibold">{t('settingsPage.appearance')}</h3>
-            <div className="flex items-center justify-between rounded-panel border border-border/70 bg-card p-4">
+            <div className="flex items-center justify-between rounded-panel border border-border/70 bg-surface p-4">
               <span className="text-sm font-medium">{t('settingsPage.theme')}</span>
               <ThemeToggle />
             </div>
-            <div className="flex items-center justify-between rounded-panel border border-border/70 bg-card p-4">
-              <span className="text-sm font-medium">{tc('appearance.accent')}</span>
-              <AccentPicker side="bottom" variant="icon" />
-            </div>
-            <div className="flex items-center justify-between rounded-panel border border-border/70 bg-card p-4">
+            <div className="flex items-center justify-between rounded-panel border border-border/70 bg-surface p-4">
               <span className="text-sm font-medium">{t('settingsPage.language')}</span>
               <LanguageSwitcher />
             </div>
-            <div className="flex items-center justify-between gap-4 rounded-panel border border-border/70 bg-card p-4">
+            <div className="flex items-center justify-between gap-4 rounded-panel border border-border/70 bg-surface p-4">
               <div>
                 <span className="block text-sm font-medium">Density</span>
-                <span className="text-xs text-muted-foreground">Choose roomier or information-dense task rows.</span>
+                <span className="text-xs text-muted">Choose roomier or information-dense task rows.</span>
               </div>
               <DensityToggle />
             </div>
-            {featureFlags.uiKitSwitcher && (
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-panel border border-border/70 bg-card p-4">
-                <div>
-                  <span className="block text-sm font-medium">{t('settingsPage.uiKit')}</span>
-                  <span className="text-xs text-muted-foreground">{t('settingsPage.uiKitHint')}</span>
-                </div>
-                <UiKitToggle />
-              </div>
-            )}
           </div>
         )}
 
@@ -324,7 +309,7 @@ export function SettingsPage({
           <div data-testid="settings-panel-integrations" className="flex flex-col gap-4">
             <div>
               <h3 className="m-0 text-lg font-semibold">{t('settingsPage.integrations')}</h3>
-              <p className="m-0 mt-1 text-sm text-muted-foreground">{t('settingsPage.integrationsHint')}</p>
+              <p className="m-0 mt-1 text-sm text-muted">{t('settingsPage.integrationsHint')}</p>
             </div>
             <ObsidianSettingsCard settings={obsidianSettings} onSave={onSaveObsidianSettings} />
             <TelegramConnectCard />
@@ -334,14 +319,14 @@ export function SettingsPage({
         {category === 'google' && (
           <div data-testid="settings-panel-google" className="flex flex-col gap-4">
             <h3 className="m-0 text-lg font-semibold">{t('settingsPage.google')}</h3>
-            <div className="flex items-center justify-between rounded-panel border border-border/70 bg-card p-4">
+            <div className="flex items-center justify-between rounded-panel border border-border/70 bg-surface p-4">
               <div>
                 <p className="m-0 text-sm font-medium">{t('settingsPage.googleCalendar')}</p>
-                <p className="m-0 text-xs text-muted-foreground">{t('settingsPage.googleCalendarHint')}</p>
+                <p className="m-0 text-xs text-muted">{t('settingsPage.googleCalendarHint')}</p>
               </div>
               <GoogleConnectButton />
             </div>
-            <div className="rounded-panel border border-border/70 bg-card p-4">
+            <div className="rounded-panel border border-border/70 bg-surface p-4">
               <GoogleDriveBackup gcalConnected={gcalConnected} onConnectGoogle={onConnectGoogle} />
             </div>
           </div>
@@ -350,19 +335,19 @@ export function SettingsPage({
         {category === 'data' && (
           <div data-testid="settings-panel-data" className="flex flex-col gap-4">
             <h3 className="m-0 text-lg font-semibold">{t('settingsPage.data')}</h3>
-            <div className="flex items-center justify-between rounded-panel border border-border/70 bg-card p-4">
+            <div className="flex items-center justify-between rounded-panel border border-border/70 bg-surface p-4">
               <div>
                 <p className="m-0 text-sm font-medium">{t('settingsPage.importTitle')}</p>
-                <p className="m-0 text-xs text-muted-foreground">{t('settingsPage.importHint')}</p>
+                <p className="m-0 text-xs text-muted">{t('settingsPage.importHint')}</p>
               </div>
               <Button variant="outline" onClick={onGoToImport} data-testid="settings-go-to-import">
                 {t('sidebar.import')}
               </Button>
             </div>
-            <div className="flex items-center justify-between rounded-panel border border-border/70 bg-card p-4">
+            <div className="flex items-center justify-between rounded-panel border border-border/70 bg-surface p-4">
               <div>
                 <p className="m-0 text-sm font-medium">{t('settingsPage.exportTitle')}</p>
-                <p className="m-0 text-xs text-muted-foreground">{t('settingsPage.exportHint')}</p>
+                <p className="m-0 text-xs text-muted">{t('settingsPage.exportHint')}</p>
               </div>
               <Button variant="outline" onClick={onGoToExport} data-testid="settings-go-to-export">
                 {t('sidebar.export')}
@@ -374,14 +359,14 @@ export function SettingsPage({
         {category === 'productivity' && (
           <div data-testid="settings-panel-productivity" className="flex flex-col gap-4">
             <h3 className="m-0 text-lg font-semibold">{t('settingsPage.productivity')}</h3>
-            <div className="rounded-panel border border-border/70 bg-card p-4">
+            <div className="rounded-panel border border-border/70 bg-surface p-4">
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <p className="m-0 flex items-center gap-2 text-sm font-medium">
-                    <Bell className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+                    <Bell className="h-4 w-4 text-muted" aria-hidden="true" />
                     {t('settingsPage.notifications')}
                   </p>
-                  <p className="m-0 mt-1 text-xs text-muted-foreground">
+                  <p className="m-0 mt-1 text-xs text-muted">
                     {notificationStatus === 'unsupported'
                       ? t('settingsPage.notificationsUnsupported')
                       : notificationStatus === 'denied'
@@ -389,7 +374,7 @@ export function SettingsPage({
                         : t('settingsPage.notificationsHint')}
                   </p>
                   {notificationError && (
-                    <p className="m-0 mt-2 text-xs font-medium text-destructive" data-testid="notifications-error">
+                    <p className="m-0 mt-2 text-xs font-medium text-danger" data-testid="notifications-error">
                       {notificationError}
                     </p>
                   )}
@@ -403,12 +388,12 @@ export function SettingsPage({
                 />
               </div>
             </div>
-            <div className="rounded-panel border border-border/70 bg-card p-4">
+            <div className="rounded-panel border border-border/70 bg-surface p-4">
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="m-0 text-sm font-medium">{t('settingsPage.pomodoroWorkMinutes')}</p>
-                    <p className="m-0 text-xs text-muted-foreground">{t('settingsPage.pomodoroWorkMinutesHint')}</p>
+                    <p className="m-0 text-xs text-muted">{t('settingsPage.pomodoroWorkMinutesHint')}</p>
                   </div>
                   <input
                     type="number"
@@ -417,14 +402,14 @@ export function SettingsPage({
                     value={workInput}
                     onChange={e => setWorkInput(e.target.value)}
                     onBlur={() => { const v = Math.max(1, Math.min(120, parseInt(workInput, 10) || 25)); setWorkInput(String(v)); }}
-                    className="w-20 rounded-control border border-input bg-background px-2 py-1.5 text-right text-sm transition-colors hover:border-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    className="w-20 rounded-control border border-border bg-background px-2 py-1.5 text-right text-sm transition-colors hover:border-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     data-testid="pomodoro-work-input"
                   />
                 </div>
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="m-0 text-sm font-medium">{t('settingsPage.pomodoroBreakMinutes')}</p>
-                    <p className="m-0 text-xs text-muted-foreground">{t('settingsPage.pomodoroBreakMinutesHint')}</p>
+                    <p className="m-0 text-xs text-muted">{t('settingsPage.pomodoroBreakMinutesHint')}</p>
                   </div>
                   <input
                     type="number"
@@ -433,7 +418,7 @@ export function SettingsPage({
                     value={breakInput}
                     onChange={e => setBreakInput(e.target.value)}
                     onBlur={() => { const v = Math.max(1, Math.min(60, parseInt(breakInput, 10) || 5)); setBreakInput(String(v)); }}
-                    className="w-20 rounded-control border border-input bg-background px-2 py-1.5 text-right text-sm transition-colors hover:border-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    className="w-20 rounded-control border border-border bg-background px-2 py-1.5 text-right text-sm transition-colors hover:border-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     data-testid="pomodoro-break-input"
                   />
                 </div>
@@ -452,12 +437,12 @@ export function SettingsPage({
               </div>
             </div>
 
-            <div className="rounded-panel border border-border/70 bg-card p-4">
+            <div className="rounded-panel border border-border/70 bg-surface p-4">
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="m-0 text-sm font-medium">{t('settingsPage.workHoursPerDay')}</p>
-                    <p className="m-0 text-xs text-muted-foreground">{t('settingsPage.workHoursPerDayHint')}</p>
+                    <p className="m-0 text-xs text-muted">{t('settingsPage.workHoursPerDayHint')}</p>
                   </div>
                   <input
                     type="number"
@@ -466,7 +451,7 @@ export function SettingsPage({
                     value={workHoursInput}
                     onChange={e => setWorkHoursInput(e.target.value)}
                     onBlur={() => { const v = Math.max(1, Math.min(24, parseInt(workHoursInput, 10) || 8)); setWorkHoursInput(String(v)); }}
-                    className="w-20 rounded-control border border-input bg-background px-2 py-1.5 text-right text-sm transition-colors hover:border-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                    className="w-20 rounded-control border border-border bg-background px-2 py-1.5 text-right text-sm transition-colors hover:border-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     data-testid="work-hours-input"
                   />
                 </div>
@@ -490,7 +475,7 @@ export function SettingsPage({
         {category === 'about' && (
           <div data-testid="settings-panel-about" className="flex flex-col gap-2">
             <h3 className="m-0 text-lg font-semibold">{tc('app.title')}</h3>
-            <p className="m-0 text-sm text-muted-foreground">{tc('app.description')}</p>
+            <p className="m-0 text-sm text-muted">{tc('app.description')}</p>
           </div>
         )}
       </div>

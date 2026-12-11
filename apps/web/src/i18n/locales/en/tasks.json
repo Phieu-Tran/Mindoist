@@ -18,7 +18,7 @@
     "admin": "Admin Console",
     "trashed": "Trash",
     "export": "Export",
-      "more": "More",
+    "more": "More",
     "history": "History",
     "navigationLabel": "Mindoist navigation"
   },
@@ -76,10 +76,22 @@
     "noArea": "No area",
     "color": "Project color",
     "templates": {
-      "DAILY_LOG": { "name": "Daily Log", "description": "A dated board for today's flow" },
-      "JOB": { "name": "Job Search", "description": "Track every application stage" },
-      "PERSONAL": { "name": "Personal", "description": "Plan from backlog to today" },
-      "CUSTOM": { "name": "Custom", "description": "Build your own workflow" }
+      "DAILY_LOG": {
+        "name": "Daily Log",
+        "description": "A dated board for today's flow"
+      },
+      "JOB": {
+        "name": "Job Search",
+        "description": "Track every application stage"
+      },
+      "PERSONAL": {
+        "name": "Personal",
+        "description": "Plan from backlog to today"
+      },
+      "CUSTOM": {
+        "name": "Custom",
+        "description": "Build your own workflow"
+      }
     },
     "colors": {
       "slate": "Slate",
@@ -91,7 +103,8 @@
       "rose": "Rose",
       "amber": "Amber",
       "lime": "Lime"
-    }
+    },
+    "allProjects": "All projects"
   },
   "workspace": {
     "taskViews": "Task views",
@@ -443,7 +456,8 @@
       "close": "Close"
     },
     "reminderFailed": "Created “{{title}}”, but the reminder could not be saved. Try adding the reminder again.",
-    "saveFailed": "“{{title}}” wasn’t saved: {{error}}"
+    "saveFailed": "“{{title}}” wasn’t saved: {{error}}",
+    "searchOrAdd": "Search or add a task"
   },
   "toggleSidebar": "Toggle sidebar",
   "skipToMain": "Skip to main content",
@@ -688,7 +702,11 @@
     "closePanel": "Close plan panel",
     "ceremony": {
       "label": "Daily planning modes",
-      "tabs": { "plan": "Plan", "focus": "Focus", "shutdown": "Close day" },
+      "tabs": {
+        "plan": "Plan",
+        "focus": "Focus",
+        "shutdown": "Close day"
+      },
       "timeBlocked": "Time blocked",
       "remainingCapacity": "Remaining capacity",
       "unscheduled": "Unscheduled",
@@ -711,12 +729,12 @@
   },
   "summary": {
     "eyebrow": "Your momentum",
-      "title": "Summary",
-      "subtitle": "Track task momentum by week, month, year, and project.",
-      "planned": "Planned this week",
-      "carryOver": "Carry over",
-      "carryOverDescription": "Open tasks scheduled before today",
-      "reviewNext": "Review next",
+    "title": "Summary",
+    "subtitle": "Track task momentum by week, month, year, and project.",
+    "planned": "Planned this week",
+    "carryOver": "Carry over",
+    "carryOverDescription": "Open tasks scheduled before today",
+    "reviewNext": "Review next",
     "projectFilter": "Filter by project",
     "allProjects": "All projects",
     "noProject": "No project",

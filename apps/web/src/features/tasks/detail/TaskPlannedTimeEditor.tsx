@@ -134,7 +134,7 @@ export function TaskPlannedTimeEditor({ taskId, defaultDate, onChanged }: Props)
       className="rounded-lg bg-background/75 px-2.5 py-2"
     >
       <div className="flex flex-wrap items-center gap-1.5">
-        <div className="mr-auto flex min-h-8 items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+        <div className="mr-auto flex min-h-8 items-center gap-1.5 text-[11px] font-medium text-muted">
           <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{t('detail.plannedTime')}</span>
         </div>
@@ -146,23 +146,23 @@ export function TaskPlannedTimeEditor({ taskId, defaultDate, onChanged }: Props)
           return (
             <div
               key={block.id}
-              className="group flex min-h-9 items-center rounded-control bg-muted/65 text-[12px]"
+              className="group flex min-h-9 items-center rounded-control bg-default/65 text-[12px]"
             >
               <button
                 type="button"
                 onClick={() => beginEdit(block)}
                 aria-label={t('detail.editPlannedTime', { range: label })}
-                className="flex min-h-9 items-center gap-1.5 px-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex min-h-9 items-center gap-1.5 px-2 text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 <span className="tabular-nums">{label}</span>
-                <Pencil className="h-3 w-3 text-muted-foreground opacity-60" aria-hidden="true" />
+                <Pencil className="h-3 w-3 text-muted opacity-60" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => void removeBlock(block)}
                 disabled={saving}
                 aria-label={t('detail.removePlannedTime', { range: label })}
-                className="flex min-h-9 w-8 items-center justify-center rounded-r-control text-muted-foreground hover:bg-destructive/10 hover:text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                className="flex min-h-9 w-8 items-center justify-center rounded-r-control text-muted hover:bg-danger/10 hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -174,53 +174,53 @@ export function TaskPlannedTimeEditor({ taskId, defaultDate, onChanged }: Props)
           <button
             type="button"
             onClick={beginCreate}
-            className="flex min-h-9 items-center gap-1 rounded-control bg-muted/55 px-2 text-[12px] text-muted-foreground transition-colors hover:bg-muted hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex min-h-9 items-center gap-1 rounded-control bg-default/55 px-2 text-[12px] text-muted transition-colors hover:bg-default hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             {t('detail.addPlannedTime')}
           </button>
         )}
-        {loading && <span className="text-[12px] text-muted-foreground">{t('detail.plannedTimeLoading')}</span>}
+        {loading && <span className="text-[12px] text-muted">{t('detail.plannedTimeLoading')}</span>}
       </div>
 
       {editingId && (
         <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto_auto] items-end gap-1.5 border-t border-border/60 pt-2">
-          <label className="grid gap-1 text-[10px] font-medium text-muted-foreground">
+          <label className="grid gap-1 text-[10px] font-medium text-muted">
             <span>{t('detail.plannedDate')}</span>
             <input
               type="date"
               value={draft.date}
               onChange={event => setDraft(current => ({ ...current, date: event.target.value }))}
-              className="min-h-9 min-w-0 rounded-control border border-input bg-background px-2 text-[12px] text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring"
+              className="min-h-9 min-w-0 rounded-control border border-border bg-background px-2 text-[12px] text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-focus"
             />
           </label>
-          <label className="grid gap-1 text-[10px] font-medium text-muted-foreground">
+          <label className="grid gap-1 text-[10px] font-medium text-muted">
             <span>{t('detail.plannedStart')}</span>
             <input
               type="time"
               value={draft.startTime}
               onChange={event => setDraft(current => ({ ...current, startTime: event.target.value }))}
-              className="min-h-9 w-[5.6rem] rounded-control border border-input bg-background px-2 text-[12px] tabular-nums text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring"
+              className="min-h-9 w-[5.6rem] rounded-control border border-border bg-background px-2 text-[12px] tabular-nums text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-focus"
             />
           </label>
-          <label className="grid gap-1 text-[10px] font-medium text-muted-foreground">
+          <label className="grid gap-1 text-[10px] font-medium text-muted">
             <span>{t('detail.plannedEnd')}</span>
             <input
               type="time"
               value={draft.endTime}
               onChange={event => setDraft(current => ({ ...current, endTime: event.target.value }))}
-              className="min-h-9 w-[5.6rem] rounded-control border border-input bg-background px-2 text-[12px] tabular-nums text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-ring"
+              className="min-h-9 w-[5.6rem] rounded-control border border-border bg-background px-2 text-[12px] tabular-nums text-foreground outline-none focus:border-ring focus:ring-2 focus:ring-focus"
             />
           </label>
           <div className="col-span-3 flex items-center justify-between gap-2">
-            <span className="min-h-4 text-[11px] text-destructive" role={error ? 'alert' : undefined}>{error}</span>
+            <span className="min-h-4 text-[11px] text-danger" role={error ? 'alert' : undefined}>{error}</span>
             <div className="flex gap-1">
               <button
                 type="button"
                 onClick={() => { setEditingId(null); setError(''); }}
                 disabled={saving}
                 aria-label={t('detail.cancelPlannedTime')}
-                className="flex min-h-9 w-9 items-center justify-center rounded-control text-muted-foreground hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+                className="flex min-h-9 w-9 items-center justify-center rounded-control text-muted hover:bg-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -230,7 +230,7 @@ export function TaskPlannedTimeEditor({ taskId, defaultDate, onChanged }: Props)
                 disabled={saving}
                 aria-label={t('detail.savePlannedTime')}
                 className={cn(
-                  'flex min-h-9 items-center gap-1 rounded-control bg-primary px-2.5 text-[12px] font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50',
+                  'flex min-h-9 items-center gap-1 rounded-control bg-accent px-2.5 text-[12px] font-medium text-accent-foreground hover:bg-accent/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50',
                 )}
               >
                 <Check className="h-3.5 w-3.5" aria-hidden="true" />
@@ -241,7 +241,7 @@ export function TaskPlannedTimeEditor({ taskId, defaultDate, onChanged }: Props)
         </div>
       )}
       {!editingId && (error || loadError) && (
-        <p className="mt-1 text-[11px] text-destructive" role="alert">
+        <p className="mt-1 text-[11px] text-danger" role="alert">
           {error || t('detail.plannedTimeLoadError')}
         </p>
       )}

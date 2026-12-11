@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Clock3, ExternalLink, Send, Unplug } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { buttonVariants } from '@heroui/react';
+import { Button } from '@/components/ui/button';
 import {
   createTelegramLinkChallenge,
   disconnectTelegram,
@@ -95,10 +96,10 @@ export function TelegramConnectCard() {
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="rounded-panel border border-border/70 bg-card p-4" aria-labelledby="telegram-connect-title">
+      <section className="rounded-panel border border-border/70 bg-surface p-4" aria-labelledby="telegram-connect-title">
         <div className="flex flex-col gap-4">
         <div className="flex items-start gap-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent/10 text-accent">
             <Send className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
@@ -119,7 +120,7 @@ export function TelegramConnectCard() {
                 </span>
               )}
             </div>
-            <p className="m-0 mt-1 text-xs leading-5 text-muted-foreground">
+            <p className="m-0 mt-1 text-xs leading-5 text-muted">
               {t('settingsPage.telegramHint')}
             </p>
           </div>
@@ -127,18 +128,18 @@ export function TelegramConnectCard() {
 
         <div className="border-t border-border/60 pt-4" aria-live="polite">
           {!status && !error && (
-            <p className="m-0 text-sm text-muted-foreground">{t('settingsPage.telegramLoading')}</p>
+            <p className="m-0 text-sm text-muted">{t('settingsPage.telegramLoading')}</p>
           )}
 
           {status?.state === 'unavailable' && (
-            <p className="m-0 text-sm text-muted-foreground">{t('settingsPage.telegramUnavailable')}</p>
+            <p className="m-0 text-sm text-muted">{t('settingsPage.telegramUnavailable')}</p>
           )}
 
           {status?.state === 'connected' && (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <p className="m-0 truncate text-sm font-medium">{connectedIdentity}</p>
-                <p className="m-0 mt-0.5 text-xs text-muted-foreground">
+                <p className="m-0 mt-0.5 text-xs text-muted">
                   {t('settingsPage.telegramLinkedAt', {
                     date: new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(new Date(status.linkedAt)),
                   })}
@@ -167,7 +168,7 @@ export function TelegramConnectCard() {
                     : t('settingsPage.telegramUnlinked')}
                 </p>
                 {status.state === 'pending' && (
-                  <p className="m-0 mt-0.5 text-xs text-muted-foreground">
+                  <p className="m-0 mt-0.5 text-xs text-muted">
                     {t('settingsPage.telegramExpires', {
                       time: new Intl.DateTimeFormat(i18n.language, { hour: '2-digit', minute: '2-digit' })
                         .format(new Date(status.expiresAt)),
@@ -207,7 +208,7 @@ export function TelegramConnectCard() {
 
           {error && (
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2" role="alert">
-              <p className="m-0 text-xs font-medium text-destructive">{error}</p>
+              <p className="m-0 text-xs font-medium text-danger">{error}</p>
               {!status && (
                 <Button
                   type="button"

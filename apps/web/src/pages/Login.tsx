@@ -59,11 +59,11 @@ export function Login({ onLogin, onGoogleLogin, onSwitchToRegister }: Props) {
   return (
     <div className="min-h-screen flex">
       {/* Brand panel - desktop only */}
-      <div className="hidden lg:flex lg:w-1/2 bg-sidebar items-center justify-center p-12">
+      <div className="hidden lg:flex lg:w-1/2 bg-surface items-center justify-center p-12">
         <div className="max-w-md">
           <img src="/favicon.svg" alt="" className="mb-6 h-14 w-14 rounded-panel shadow-lg" aria-hidden="true" />
           <p className="text-3xl font-bold text-foreground mb-4">{t('app_title', { defaultValue: 'Mindoist' })}</p>
-          <p className="text-muted-foreground text-lg leading-relaxed">
+          <p className="text-muted text-lg leading-relaxed">
             {t('brand_tagline', { defaultValue: 'Calm productivity. Capture fast, focus on what matters.' })}
           </p>
         </div>
@@ -83,7 +83,7 @@ export function Login({ onLogin, onGoogleLogin, onSwitchToRegister }: Props) {
               id="login-error"
               role="alert"
               tabIndex={-1}
-              className="mb-4 rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="mb-4 rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
             >
               {error}
             </div>
@@ -108,7 +108,7 @@ export function Login({ onLogin, onGoogleLogin, onSwitchToRegister }: Props) {
                 data-testid="login-email"
                 className="h-[44px] text-base"
               />
-              {fieldErrors.email && <p id="login-email-error" className="mt-1 text-xs text-destructive">{fieldErrors.email}</p>}
+              {fieldErrors.email && <p id="login-email-error" className="mt-1 text-xs text-danger">{fieldErrors.email}</p>}
             </div>
 
             <div>
@@ -129,7 +129,7 @@ export function Login({ onLogin, onGoogleLogin, onSwitchToRegister }: Props) {
                 data-testid="login-password"
                 className="h-[44px] text-base"
               />
-              {fieldErrors.password && <p id="login-password-error" className="mt-1 text-xs text-destructive">{fieldErrors.password}</p>}
+              {fieldErrors.password && <p id="login-password-error" className="mt-1 text-xs text-danger">{fieldErrors.password}</p>}
             </div>
 
             <Button type="submit" disabled={submitting} className="mt-2 min-h-[44px] w-full" data-testid="login-submit">
@@ -137,7 +137,7 @@ export function Login({ onLogin, onGoogleLogin, onSwitchToRegister }: Props) {
             </Button>
           </form>
 
-          <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+          <div className="my-5 flex items-center gap-3 text-xs text-muted">
             <div className="h-px flex-1 bg-border" />
             <span>{t('or')}</span>
             <div className="h-px flex-1 bg-border" />
@@ -154,11 +154,11 @@ export function Login({ onLogin, onGoogleLogin, onSwitchToRegister }: Props) {
             {googleSubmitting ? t('connecting_google') : t('continue_with_google')}
           </Button>
 
-          <p className="mt-6 text-center text-sm text-muted-foreground">
+          <p className="mt-6 text-center text-sm text-muted">
             {t('no_account')}{' '}
             <button
               onClick={onSwitchToRegister}
-              className="text-primary font-medium underline-offset-4 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:rounded bg-transparent border-none p-0"
+              className="text-accent font-medium underline-offset-4 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:rounded bg-transparent border-none p-0"
             >
               {t('register')}
             </button>

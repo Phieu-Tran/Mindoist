@@ -1,11 +1,19 @@
 import * as React from 'react';
-import { getKitOverrides, type InputProps } from './kit';
-import { Input as LegacyInput } from './legacy/input';
+import { Input as HeroInput } from '@heroui/react';
+import type { InputProps } from './types';
 
-const Input = React.forwardRef<HTMLInputElement, InputProps>((props, ref) => {
-  const Impl = getKitOverrides().Input ?? LegacyInput;
-  return <Impl ref={ref} {...props} />;
-});
-Input.displayName = 'Input';
+type HeroInputProps = React.ComponentProps<typeof HeroInput>;
 
-export { Input, type InputProps };
+export const Input = React.forwardRef<HTMLInputElement, InputProps>(
+  ({ type = 'text', className, ...props }, ref) => (
+    <HeroInput
+      ref={ref}
+      type={type}
+      fullWidth
+      className={className}
+      {...(props as Omit<HeroInputProps, 'className'>)}
+    />
+  ),
+);
+Input.displayName = 'HeroUIInput';
+export type { InputProps } from './types';

@@ -18,7 +18,7 @@
     "admin": "Quản trị",
     "trashed": "Thùng rác",
     "export": "Xuất dữ liệu",
-      "more": "Khác",
+    "more": "Khác",
     "history": "Lịch sử",
     "navigationLabel": "Điều hướng Mindoist"
   },
@@ -75,10 +75,22 @@
     "noArea": "Không có khu vực",
     "color": "Màu dự án",
     "templates": {
-      "DAILY_LOG": { "name": "Nhật ký ngày", "description": "Bảng theo ngày cho nhịp làm việc hôm nay" },
-      "JOB": { "name": "Tìm việc", "description": "Theo dõi từng vòng ứng tuyển" },
-      "PERSONAL": { "name": "Cá nhân", "description": "Lên kế hoạch từ tồn đọng đến hôm nay" },
-      "CUSTOM": { "name": "Tùy chỉnh", "description": "Tự xây dựng quy trình riêng" }
+      "DAILY_LOG": {
+        "name": "Nhật ký ngày",
+        "description": "Bảng theo ngày cho nhịp làm việc hôm nay"
+      },
+      "JOB": {
+        "name": "Tìm việc",
+        "description": "Theo dõi từng vòng ứng tuyển"
+      },
+      "PERSONAL": {
+        "name": "Cá nhân",
+        "description": "Lên kế hoạch từ tồn đọng đến hôm nay"
+      },
+      "CUSTOM": {
+        "name": "Tùy chỉnh",
+        "description": "Tự xây dựng quy trình riêng"
+      }
     },
     "colors": {
       "slate": "Xám đá",
@@ -90,7 +102,8 @@
       "rose": "Hồng",
       "amber": "Hổ phách",
       "lime": "Xanh chanh"
-    }
+    },
+    "allProjects": "Tất cả dự án"
   },
   "workspace": {
     "taskViews": "Chế độ xem công việc",
@@ -441,7 +454,8 @@
       "close": "Đóng"
     },
     "reminderFailed": "Đã tạo “{{title}}”, nhưng chưa lưu được nhắc việc. Hãy thêm lại nhắc việc.",
-    "saveFailed": "Chưa lưu được “{{title}}”: {{error}}"
+    "saveFailed": "Chưa lưu được “{{title}}”: {{error}}",
+    "searchOrAdd": "Tìm hoặc thêm việc"
   },
   "toggleSidebar": "Ẩn/hiện thanh bên",
   "skipToMain": "Chuyển tới nội dung chính",
@@ -686,7 +700,11 @@
     "closePanel": "Đóng bảng kế hoạch",
     "ceremony": {
       "label": "Các chế độ kế hoạch trong ngày",
-      "tabs": { "plan": "Kế hoạch", "focus": "Tập trung", "shutdown": "Chốt ngày" },
+      "tabs": {
+        "plan": "Kế hoạch",
+        "focus": "Tập trung",
+        "shutdown": "Chốt ngày"
+      },
       "timeBlocked": "Thời gian đã xếp",
       "remainingCapacity": "Thời gian còn lại",
       "unscheduled": "Chưa xếp lịch",
@@ -709,12 +727,12 @@
   },
   "summary": {
     "eyebrow": "Nhịp tiến độ",
-      "title": "Tổng quan",
-      "subtitle": "Theo dõi tiến độ task theo tuần, tháng, năm và dự án.",
-      "planned": "Đã lên kế hoạch tuần này",
-      "carryOver": "Việc tồn",
-      "carryOverDescription": "Việc mở được lên lịch trước hôm nay",
-      "reviewNext": "Xem tiếp",
+    "title": "Tổng quan",
+    "subtitle": "Theo dõi tiến độ task theo tuần, tháng, năm và dự án.",
+    "planned": "Đã lên kế hoạch tuần này",
+    "carryOver": "Việc tồn",
+    "carryOverDescription": "Việc mở được lên lịch trước hôm nay",
+    "reviewNext": "Xem tiếp",
     "projectFilter": "Lọc theo dự án",
     "allProjects": "Tất cả dự án",
     "noProject": "Không có dự án",

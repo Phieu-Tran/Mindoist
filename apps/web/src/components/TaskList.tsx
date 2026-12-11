@@ -91,17 +91,17 @@ function getDueMeta(task: Task, t: (k: string, opts?: any) => string, locale?: s
     const startDateStr = task.startDate.slice(0, 10);
     if (startDateStr !== dueDate) {
       const label = `${formatShortDate(startDateStr)} → ${formatShortDate(dueDate)}`;
-      if (task.completedAt) return { label, className: 'text-muted-foreground' };
-      if (dueDate < today) return { label, className: 'text-destructive font-medium' };
-      return { label, className: 'text-muted-foreground' };
+      if (task.completedAt) return { label, className: 'text-muted' };
+      if (dueDate < today) return { label, className: 'text-danger font-medium' };
+      return { label, className: 'text-muted' };
     }
   }
 
   if (task.completedAt) {
-    return { label: formatFriendlyDate(dueDate, locale), className: 'text-muted-foreground' };
+    return { label: formatFriendlyDate(dueDate, locale), className: 'text-muted' };
   }
   if (dueDate < today) {
-    return { label: t('meta.dueOverdue'), className: 'text-destructive font-medium' };
+    return { label: t('meta.dueOverdue'), className: 'text-danger font-medium' };
   }
   if (dueDate === today) {
     // A timed deadline that already passed today is overdue too: the chip used
@@ -111,14 +111,14 @@ function getDueMeta(task: Task, t: (k: string, opts?: any) => string, locale?: s
       const [hours, minutes] = time.split(':').map(Number);
       const due = new Date();
       due.setHours(hours, minutes, 0, 0);
-      if (due.getTime() < Date.now()) return { label: t('meta.dueToday'), className: 'text-destructive font-medium' };
+      if (due.getTime() < Date.now()) return { label: t('meta.dueToday'), className: 'text-danger font-medium' };
     }
-    return { label: t('meta.dueToday'), className: 'text-primary font-medium' };
+    return { label: t('meta.dueToday'), className: 'text-accent font-medium' };
   }
   if (dueDate === tomorrow) {
-    return { label: t('meta.dueTomorrow'), className: 'text-muted-foreground' };
+    return { label: t('meta.dueTomorrow'), className: 'text-muted' };
   }
-  return { label: formatFriendlyDate(dueDate, locale), className: 'text-muted-foreground' };
+  return { label: formatFriendlyDate(dueDate, locale), className: 'text-muted' };
 }
 
 function getPriorityLabel(priority: number | null): string | null {
@@ -135,7 +135,7 @@ function getPriorityChipClass(priority: number | null): string | null {
 
 function getDueChipClass(dueClassName: string): string {
   if (dueClassName.includes('destructive')) return 'chip-overdue';
-  if (dueClassName.includes('text-primary')) return 'chip-today';
+  if (dueClassName.includes('text-accent')) return 'chip-today';
   return 'chip-neutral';
 }
 
@@ -349,15 +349,15 @@ const TaskRow = memo(function TaskRow({
       className={cn(
         "task-row-density group relative grid grid-cols-[2.75rem_minmax(0,1fr)] px-1 transition-colors",
         hasMeta && "task-row-density-has-meta",
-        "hover:bg-card hover:shadow-sm focus-within:bg-card focus-within:shadow-sm",
+        "hover:bg-surface hover:shadow-sm focus-within:bg-surface focus-within:shadow-sm",
         // The row's colour (its own, else its project's) is a slim bar at the
         // left edge, not a wash across the row: a list of late tasks already
         // has red in every line, and seven tinted rows on top read as alarms.
         identityColor && "task-row-identity",
         taskColorClass(identityColor),
-        isSelected && "bg-sidebar-accent/80 shadow-sm",
+        isSelected && "bg-default/80 shadow-sm",
         isAnimating && "task-completing",
-        isDragOver && "ring-2 ring-inset ring-primary bg-primary/5"
+        isDragOver && "ring-2 ring-inset ring-accent bg-accent/5"
       )}
     >
       {isBulkEnabled && !isBulkActive && !onRestore && (
@@ -366,7 +366,7 @@ const TaskRow = memo(function TaskRow({
           checked={isBulkSelected}
           onCheckedChange={() => onSelectForBulk?.(task)}
           aria-label={t('list.selectTask', { title: task.title })}
-          className="absolute right-2 top-2.5 z-10 h-4 w-4 rounded-chip border-muted-foreground/45 bg-background/80 shadow-none opacity-0 transition-opacity hover:bg-muted group-hover:opacity-100 group-focus-within:opacity-100"
+          className="absolute right-2 top-2.5 z-10 h-4 w-4 rounded-chip border-muted/45 bg-background/80 shadow-none opacity-0 transition-opacity hover:bg-default group-hover:opacity-100 group-focus-within:opacity-100"
         />
       )}
       <div className="flex items-start justify-center pt-[var(--density-task-padding)]">
@@ -378,7 +378,7 @@ const TaskRow = memo(function TaskRow({
             data-testid={`task-restore-${task.id}`}
             onClick={(e) => { e.stopPropagation(); onRestore(task.id); }}
             aria-label={t('list.restoreTask')}
-            className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground hover:text-primary"
+            className="mt-0.5 h-5 w-5 shrink-0 text-muted hover:text-accent"
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </Button>
@@ -404,7 +404,7 @@ const TaskRow = memo(function TaskRow({
         type="button"
         onClick={() => onSelect(task)}
         className={cn(
-          "min-w-0 rounded-md py-[var(--density-task-padding)] pr-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+          "min-w-0 rounded-md py-[var(--density-task-padding)] pr-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2",
           isBulkEnabled && "pr-9"
         )}
       >
@@ -412,7 +412,7 @@ const TaskRow = memo(function TaskRow({
           data-testid={`task-title-${task.id}`}
           className={cn(
             "block truncate text-sm font-medium leading-5 transition-colors",
-            task.completedAt ? "line-through text-muted-foreground" : "text-foreground group-hover:text-primary"
+            task.completedAt ? "line-through text-muted" : "text-foreground group-hover:text-accent"
           )}
         >
           {task.title}
@@ -446,7 +446,7 @@ function BulkActionBar({
   if (selectedCount === 0) return null;
 
   return (
-    <div data-testid="bulk-action-bar" className="mb-2 flex min-h-10 flex-wrap items-center gap-2 rounded-md border border-border/70 bg-muted/35 px-2 py-1.5 text-xs text-muted-foreground">
+    <div data-testid="bulk-action-bar" className="mb-2 flex min-h-10 flex-wrap items-center gap-2 rounded-md border border-border/70 bg-default/35 px-2 py-1.5 text-xs text-muted">
       <span data-testid="bulk-selected-count" className="mr-auto font-medium text-foreground">
         {t('list.selectedCount', { count: selectedCount })}
       </span>
@@ -484,7 +484,7 @@ function BulkActionBar({
           size="sm"
           data-testid="bulk-delete"
           onClick={onDelete}
-          className="h-8 gap-1.5 px-2 text-xs text-destructive hover:text-destructive"
+          className="h-8 gap-1.5 px-2 text-xs text-danger hover:text-danger"
         >
           <Trash2 className="h-3.5 w-3.5" />
           {t('list.bulkDelete')}
@@ -550,8 +550,8 @@ function EmptyState({ view, t }: { view: SidebarView; t: (k: string) => string }
 
   return (
     <div data-testid="empty-message" className="mx-auto mt-12 flex max-w-sm flex-col items-center rounded-lg border border-dashed border-border/80 px-6 py-8 text-center">
-      <Icon className="mb-3 h-10 w-10 text-muted-foreground/35" />
-      <p className="text-sm text-muted-foreground">{t(emptyKeyMap[view])}</p>
+      <Icon className="mb-3 h-10 w-10 text-muted/35" />
+      <p className="text-sm text-muted">{t(emptyKeyMap[view])}</p>
     </div>
   );
 }
@@ -773,7 +773,7 @@ export function TaskList({ tasks, loading, error, onToggle, onSelect, onBulkComp
           data-testid="error-banner"
           role="alert"
           aria-live="assertive"
-          className="mb-3 rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive flex items-center justify-between"
+          className="mb-3 rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger flex items-center justify-between"
         >
           <span>{error}</span>
           {onRetry && (
@@ -802,7 +802,7 @@ export function TaskList({ tasks, loading, error, onToggle, onSelect, onBulkComp
       {(view === 'completed' || view === 'today') && groupedTasks ? (
         Array.from(groupedTasks.entries()).map(([dayKey, dayTasks]) => (
           <div key={dayKey} data-testid={`completed-group-${dayKey}`}>
-            <h4 className="px-1 pb-1 pt-5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <h4 className="px-1 pb-1 pt-5 text-xs font-semibold uppercase tracking-wide text-muted">
               {view === 'today' ? t(`myDay.${dayKey}`) : formatDateHeading(dayKey, t, i18n.language)}
             </h4>
             <div className="flex flex-col gap-0.5">
@@ -840,7 +840,7 @@ export function TaskList({ tasks, loading, error, onToggle, onSelect, onBulkComp
       ) : groupedTasks ? (
         Array.from(groupedTasks.entries()).map(([dayKey, dayTasks]) => (
           <div key={dayKey} data-testid={`group-${dayKey}`}>
-            <h4 className="px-1 pb-1 pt-5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <h4 className="px-1 pb-1 pt-5 text-xs font-semibold uppercase tracking-wide text-muted">
               {formatDateHeading(dayKey, t, i18n.language)}
             </h4>
             <div className="flex flex-col gap-0.5">

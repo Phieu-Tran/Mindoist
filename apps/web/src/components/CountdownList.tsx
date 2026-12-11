@@ -136,19 +136,19 @@ export function CountdownList({ countdowns, loading, error, onCreate, onUpdate, 
   };
 
   if (loading) {
-    return <div role="status" className="flex items-center justify-center py-12 text-sm text-muted-foreground">{t('countdown.loading')}</div>;
+    return <div role="status" className="flex items-center justify-center py-12 text-sm text-muted">{t('countdown.loading')}</div>;
   }
 
   return (
     <div>
       {error && (
-        <div role="alert" className="mb-3 rounded-lg border border-destructive/20 bg-destructive/10 p-4 text-sm text-destructive">
+        <div role="alert" className="mb-3 rounded-lg border border-danger/20 bg-danger/10 p-4 text-sm text-danger">
           {error}
         </div>
       )}
 
       <div className="mb-4 flex items-center justify-between gap-3">
-        <p className="m-0 text-sm text-muted-foreground">{countdowns.length ? t('countdown.compactHint') : t('countdown.compactEmptyHint')}</p>
+        <p className="m-0 text-sm text-muted">{countdowns.length ? t('countdown.compactHint') : t('countdown.compactEmptyHint')}</p>
         <Button size="sm" onClick={startCreate} data-testid="countdown-add-toggle">
           <Plus className="mr-1 h-4 w-4" />
           {t('countdown.add')}
@@ -159,7 +159,7 @@ export function CountdownList({ countdowns, loading, error, onCreate, onUpdate, 
         <form
           onSubmit={handleSubmit}
           data-testid="countdown-form"
-          className="mb-5 flex flex-col gap-3 rounded-xl border border-border bg-card p-4"
+          className="mb-5 flex flex-col gap-3 rounded-xl border border-border bg-surface p-4"
         >
           <div className="flex items-center justify-between gap-3">
             <h3 className="m-0 text-sm font-semibold">
@@ -171,7 +171,7 @@ export function CountdownList({ countdowns, loading, error, onCreate, onUpdate, 
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="flex-1">
-              <label htmlFor="countdown-title" className="mb-1 block text-xs font-medium text-muted-foreground">{t('countdown.title')}</label>
+              <label htmlFor="countdown-title" className="mb-1 block text-xs font-medium text-muted">{t('countdown.title')}</label>
               <Input
                 id="countdown-title"
                 data-testid="countdown-title-input"
@@ -182,7 +182,7 @@ export function CountdownList({ countdowns, loading, error, onCreate, onUpdate, 
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">{t('countdown.date')}</label>
+              <label className="mb-1 block text-xs font-medium text-muted">{t('countdown.date')}</label>
               <DatePicker
                 value={targetDate}
                 onChange={setTargetDate}
@@ -191,7 +191,7 @@ export function CountdownList({ countdowns, loading, error, onCreate, onUpdate, 
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">{t('countdown.time')}</label>
+              <label className="mb-1 block text-xs font-medium text-muted">{t('countdown.time')}</label>
               <TimePicker
                 value={targetTime}
                 onChange={setTargetTime}
@@ -201,7 +201,7 @@ export function CountdownList({ countdowns, loading, error, onCreate, onUpdate, 
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">{t('countdown.color')}</label>
+              <label className="mb-1 block text-xs font-medium text-muted">{t('countdown.color')}</label>
               <div className="flex flex-wrap gap-1">
                 {TASK_COLOR_OPTIONS.map(option => (
                   <button
@@ -211,7 +211,7 @@ export function CountdownList({ countdowns, loading, error, onCreate, onUpdate, 
                     aria-pressed={color === option.value}
                     onClick={() => setColor(option.value)}
                     className={cn(
-                      'task-color-swatch flex h-6 w-6 items-center justify-center rounded-full transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      'task-color-swatch flex h-6 w-6 items-center justify-center rounded-full transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus',
                       taskColorClass(option.value)
                     )}
                   >
@@ -223,7 +223,7 @@ export function CountdownList({ countdowns, loading, error, onCreate, onUpdate, 
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
             <div className="flex-1">
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">{t('countdown.imageUrl')}</label>
+              <label className="mb-1 block text-xs font-medium text-muted">{t('countdown.imageUrl')}</label>
               <Input
                 data-testid="countdown-image-input"
                 value={imageUrl}
@@ -232,13 +232,13 @@ export function CountdownList({ countdowns, loading, error, onCreate, onUpdate, 
               />
             </div>
             <div>
-              <label htmlFor="countdown-reminder" className="mb-1 block text-xs font-medium text-muted-foreground">{t('countdown.reminder')}</label>
+              <label htmlFor="countdown-reminder" className="mb-1 block text-xs font-medium text-muted">{t('countdown.reminder')}</label>
               <select
                 id="countdown-reminder"
                 data-testid="countdown-reminder-select"
                 value={reminderDaysBefore}
                 onChange={e => setReminderDaysBefore(e.target.value)}
-                className="h-9 w-40 rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="h-9 w-40 rounded-md border border-border bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
               >
                 <option value="">{t('countdown.reminderNone')}</option>
                 <option value="1">{t('countdown.reminderDays', { count: 1 })}</option>
@@ -253,7 +253,7 @@ export function CountdownList({ countdowns, loading, error, onCreate, onUpdate, 
           <div className="flex items-center justify-between rounded-lg border border-border p-3">
             <div>
               <p className="m-0 text-sm font-medium">{t('countdown.showInCalendar')}</p>
-              <p className="m-0 mt-0.5 text-xs text-muted-foreground">{t('countdown.showInCalendarHint')}</p>
+              <p className="m-0 mt-0.5 text-xs text-muted">{t('countdown.showInCalendarHint')}</p>
             </div>
             <Switch
               checked={showInCalendar}
@@ -267,8 +267,8 @@ export function CountdownList({ countdowns, loading, error, onCreate, onUpdate, 
 
       {countdowns.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/80 py-16 text-center">
-          <Gift className="mb-3 h-10 w-10 text-muted-foreground/35" />
-          <p className="text-sm text-muted-foreground">{t('countdown.empty')}</p>
+          <Gift className="mb-3 h-10 w-10 text-muted/35" />
+          <p className="text-sm text-muted">{t('countdown.empty')}</p>
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" data-testid="countdown-grid">
@@ -303,7 +303,7 @@ export function CountdownList({ countdowns, loading, error, onCreate, onUpdate, 
                     onClick={() => startEdit(countdown)}
                     aria-label={t('countdown.edit')}
                     className={cn(
-                      'flex min-h-11 min-w-11 items-center justify-center rounded-md transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:opacity-0 md:group-hover:opacity-100',
+                      'flex min-h-11 min-w-11 items-center justify-center rounded-md transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus md:opacity-0 md:group-hover:opacity-100',
                       hasImage ? 'hover:bg-white/20' : 'hover:bg-black/10',
                     )}
                   >
@@ -314,7 +314,7 @@ export function CountdownList({ countdowns, loading, error, onCreate, onUpdate, 
                     onClick={() => onDelete(countdown.id)}
                     aria-label={t('countdown.delete')}
                     className={cn(
-                      'flex min-h-11 min-w-11 items-center justify-center rounded-md transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:opacity-0 md:group-hover:opacity-100',
+                      'flex min-h-11 min-w-11 items-center justify-center rounded-md transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus md:opacity-0 md:group-hover:opacity-100',
                       hasImage ? 'hover:bg-white/20' : 'hover:bg-black/10',
                     )}
                   >

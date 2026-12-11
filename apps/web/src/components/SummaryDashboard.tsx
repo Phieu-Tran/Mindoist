@@ -192,18 +192,18 @@ export function SummaryDashboard({
   if (loading) {
     return (
       <div data-testid="summary-loading" className="grid gap-4 animate-pulse" aria-label={t('summary.loading')}>
-        <div className="h-9 w-52 rounded-md bg-muted" />
+        <div className="h-9 w-52 rounded-md bg-default" />
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-          {[0, 1, 2, 3, 4].map(item => <div key={item} className="h-28 rounded-xl bg-muted" />)}
+          {[0, 1, 2, 3, 4].map(item => <div key={item} className="h-28 rounded-xl bg-default" />)}
         </div>
-        <div className="h-64 rounded-xl bg-muted" />
+        <div className="h-64 rounded-xl bg-default" />
       </div>
     );
   }
 
   if (error) {
     return (
-      <div data-testid="summary-error" role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 p-5 text-sm text-destructive">
+      <div data-testid="summary-error" role="alert" className="rounded-xl border border-danger/30 bg-danger/10 p-5 text-sm text-danger">
         <p className="m-0">{error}</p>
         <Button type="button" variant="outline" size="sm" className="mt-3" onClick={onRetry}>
           {t('list.retry')}

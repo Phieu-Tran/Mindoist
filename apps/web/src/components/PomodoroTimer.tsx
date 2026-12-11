@@ -232,17 +232,17 @@ export function PomodoroTimer({
       data-testid="pomodoro-timer"
       data-phase={phase}
       data-status={status}
-      className="rounded-xl border border-border bg-muted/30 p-4"
+      className="rounded-xl border border-border bg-default/30 p-4"
       aria-labelledby={`pomodoro-title-${taskId}`}
     >
       <div className="mb-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Timer className="h-4 w-4 text-primary" aria-hidden="true" />
+          <Timer className="h-4 w-4 text-accent" aria-hidden="true" />
           <h4 id={`pomodoro-title-${taskId}`} className="text-sm font-semibold">
             {t('pomodoro.title')}
           </h4>
         </div>
-        <span className="text-xs font-medium text-muted-foreground">
+        <span className="text-xs font-medium text-muted">
           {t('pomodoro.sessions', { count: sessionCount })}
         </span>
       </div>
@@ -258,7 +258,7 @@ export function PomodoroTimer({
               strokeWidth="7"
             />
             <circle
-              className={cn('fill-none', phase === 'work' ? 'stroke-primary' : 'stroke-muted-foreground')}
+              className={cn('fill-none', phase === 'work' ? 'stroke-accent' : 'stroke-muted')}
               cx="50"
               cy="50"
               r={RING_RADIUS}
@@ -272,7 +272,7 @@ export function PomodoroTimer({
             <span data-testid="pomodoro-time" className="font-mono text-xl font-semibold tabular-nums">
               {formatTime(remainingSeconds)}
             </span>
-            <span role="status" aria-live="polite" className="text-[11px] text-muted-foreground">
+            <span role="status" aria-live="polite" className="text-[11px] text-muted">
               {statusLabel}
             </span>
           </div>
@@ -297,7 +297,7 @@ export function PomodoroTimer({
         </div>
       </div>
 
-      {error && <p role="alert" className="mt-3 text-center text-xs text-destructive">{error}</p>}
+      {error && <p role="alert" className="mt-3 text-center text-xs text-danger">{error}</p>}
     </section>
   );
 }

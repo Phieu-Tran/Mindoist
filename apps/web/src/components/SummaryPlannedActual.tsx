@@ -66,27 +66,27 @@ export function SummaryPlannedActual({ from, to, taskIds, timeBlocks }: Props) {
     <article data-testid="summary-planned-actual" className="summary-panel col-span-full" aria-busy={loading}>
       <div className="summary-panel-heading">
         <div>
-          <h3 className="flex items-center gap-2"><Clock3 className="size-4 text-primary" aria-hidden="true" />{t('summary.plannedActual')}</h3>
+          <h3 className="flex items-center gap-2"><Clock3 className="size-4 text-accent" aria-hidden="true" />{t('summary.plannedActual')}</h3>
           <p>{t('summary.plannedActualDescription')}</p>
         </div>
-        <span className="text-xs tabular-nums text-muted-foreground">
+        <span className="text-xs tabular-nums text-muted">
           {t('summary.blocksCompleted', { completed: stats.completedBlocks, total: stats.totalBlocks })}
         </span>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-4">
-        <div className="rounded-lg bg-muted/55 p-3"><span className="text-xs text-muted-foreground">{t('summary.plannedTime')}</span><strong data-testid="summary-planned-minutes" className="mt-1 block text-xl tabular-nums">{formatMinutes(stats.plannedMin)}</strong></div>
-        <div className="rounded-lg bg-primary/8 p-3"><span className="text-xs text-muted-foreground">{t('summary.actualTime')}</span><strong data-testid="summary-actual-minutes" className="mt-1 block text-xl tabular-nums text-primary">{formatMinutes(stats.actualMin)}</strong></div>
-        <div className="rounded-lg bg-muted/55 p-3"><span className="text-xs text-muted-foreground">{t('summary.variance')}</span><strong data-testid="summary-variance-minutes" className="mt-1 block text-xl tabular-nums">{variancePrefix}{formatMinutes(stats.varianceMin)}</strong></div>
-        <div className="rounded-lg bg-warning/10 p-3"><span className="text-xs text-muted-foreground">{t('summary.slippedBlocks')}</span><strong data-testid="summary-slipped-blocks" className="mt-1 block text-xl tabular-nums text-warning-foreground">{stats.slippedBlocks}</strong></div>
+        <div className="rounded-lg bg-default/55 p-3"><span className="text-xs text-muted">{t('summary.plannedTime')}</span><strong data-testid="summary-planned-minutes" className="mt-1 block text-xl tabular-nums">{formatMinutes(stats.plannedMin)}</strong></div>
+        <div className="rounded-lg bg-accent/8 p-3"><span className="text-xs text-muted">{t('summary.actualTime')}</span><strong data-testid="summary-actual-minutes" className="mt-1 block text-xl tabular-nums text-accent">{formatMinutes(stats.actualMin)}</strong></div>
+        <div className="rounded-lg bg-default/55 p-3"><span className="text-xs text-muted">{t('summary.variance')}</span><strong data-testid="summary-variance-minutes" className="mt-1 block text-xl tabular-nums">{variancePrefix}{formatMinutes(stats.varianceMin)}</strong></div>
+        <div className="rounded-lg bg-warning/10 p-3"><span className="text-xs text-muted">{t('summary.slippedBlocks')}</span><strong data-testid="summary-slipped-blocks" className="mt-1 block text-xl tabular-nums text-warning-foreground">{stats.slippedBlocks}</strong></div>
       </div>
 
-      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted" aria-label={t('summary.actualProgress', { progress })} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
-        <div className="h-full rounded-full bg-primary transition-[width] motion-reduce:transition-none" style={{ width: `${progress}%` }} />
+      <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-default" aria-label={t('summary.actualProgress', { progress })} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
+        <div className="h-full rounded-full bg-accent transition-[width] motion-reduce:transition-none" style={{ width: `${progress}%` }} />
       </div>
 
       {error && (
-        <div role="alert" className="mt-3 flex items-center justify-between gap-3 text-xs text-destructive">
+        <div role="alert" className="mt-3 flex items-center justify-between gap-3 text-xs text-danger">
           <span>{error}</span>
           <Button type="button" variant="ghost" size="sm" onClick={() => { void load(); }}><RotateCcw className="mr-1 size-3" aria-hidden="true" />{t('calendar.retry')}</Button>
         </div>

@@ -18,14 +18,14 @@ export function DensityToggle() {
   const [density, setDensity] = useState<Density>(storedDensity);
 
   return (
-    <div className="mindoist-segmented inline-grid grid-cols-3 rounded-control bg-muted p-0.5" role="radiogroup" aria-label="Interface density">
+    <div className="mindoist-segmented inline-grid grid-cols-3 rounded-control bg-default p-0.5" role="radiogroup" aria-label="Interface density">
       {(['compact', 'cozy', 'comfortable'] as const).map(option => (
         <button
           key={option}
           type="button"
           role="radio"
           aria-checked={density === option}
-          className={cn('rounded px-2.5 py-1.5 text-xs capitalize text-muted-foreground', density === option && 'bg-background font-semibold text-foreground shadow-sm')}
+          className={cn('rounded px-2.5 py-1.5 text-xs capitalize text-muted', density === option && 'bg-background font-semibold text-foreground shadow-sm')}
           onClick={() => { setDensity(option); applyDensity(option); }}
         >
           {option}

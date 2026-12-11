@@ -42,9 +42,6 @@
   "appearance": {
     "label": "Giao diện",
     "language": "Ngôn ngữ",
-    "accent": "Màu chủ đạo",
-    "chooseAccent": "Chọn màu chủ đạo",
-    "currentAccent": "Màu chủ đạo (hiện tại {{accent}})",
     "colors": {
       "slate": "Xám đá",
       "indigo": "Chàm",
@@ -55,6 +52,9 @@
       "lime": "Xanh chanh",
       "rose": "Hồng",
       "amber": "Hổ phách"
-    }
+    },
+    "light": "Sáng",
+    "dark": "Tối",
+    "system": "Theo hệ thống"
   }
 }
