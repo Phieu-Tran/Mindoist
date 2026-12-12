@@ -157,6 +157,7 @@ i18n.use(initReactI18next).init({
         dueCountdown: {
           remaining: 'Due in {{duration}}',
           overdue: '{{duration}} overdue',
+          late: '{{duration}} late',
           days: '{{days}}d',
           daysHours: '{{days}}d {{hours}}h',
           hoursMinutes: '{{hours}}h {{minutes}}m',

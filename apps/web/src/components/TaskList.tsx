@@ -144,6 +144,11 @@ function getDueChipClass(dueClassName: string): string {
 
 interface SubtaskStat { done: number; total: number }
 
+const LEADING_EMOJI = /^\p{Extended_Pictographic}/u;
+function startsWithEmoji(name: string): boolean {
+  return LEADING_EMOJI.test(name.trim());
+}
+
 // Same "has anything to show" check drives both TaskMeta's render-nothing
 // path and TaskRow's row-height class — kept as one function so they can
 // never disagree (an empty meta div under a tall row, or vice versa).
@@ -163,19 +168,21 @@ function TaskMeta({
   projectMap,
   tagMap,
   subtaskStat,
+  inOverdueGroup = false,
   t,
 }: {
   task: Task;
   projectMap: ReadonlyMap<string, Project>;
   tagMap: ReadonlyMap<string, TagType>;
   subtaskStat?: SubtaskStat;
+  inOverdueGroup?: boolean;
   t: (k: string, opts?: any) => string;
 }) {
   const { i18n } = useTranslation();
   const due = getDueMeta(task, t, i18n.language);
   const countdownDate = task.deadline?.date ?? null;
   const countdownTime = task.deadline?.time ?? null;
-  const countdown = useCountdownLabel(countdownDate, countdownTime, task.completedAt, { coarseOverdue: true });
+  const countdown = useCountdownLabel(countdownDate, countdownTime, task.completedAt, { coarseOverdue: true, shortOverdue: inOverdueGroup });
   // "Overdue · 3 days overdue" said the same thing twice, on every late row.
   // Once the countdown itself reads overdue, the generic word is dropped; a
   // date range ("31/08 → 08/10") still carries information and stays.
@@ -200,7 +207,9 @@ function TaskMeta({
         // testids on the inner spans stay distinct so both pieces remain
         // independently assertable.
         <span className={cn('chip chip-plain shrink-0', getDueChipClass(due.className))}>
-          <CalendarDays className="h-3 w-3" />
+          {/* Every row under the Overdue heading is late: a red icon on each
+              one is noise, the red number already says it. */}
+          <CalendarDays className={cn('h-3 w-3', inOverdueGroup && 'text-muted')} />
           {!dueLabelIsRedundant && (
             <span data-testid={`task-due-${task.id}`}>
               {due.label}
@@ -225,7 +234,10 @@ function TaskMeta({
       )}
       {project && (
         <span data-testid={`task-project-${task.id}`} className="chip chip-plain chip-neutral shrink-0">
-          <span className={cn('w-1.5 h-1.5 rounded-full', projectColorClass(project.color))} />
+          {/* A name that opens with an emoji already has its own marker. */}
+          {!startsWithEmoji(project.name) && (
+            <span className={cn('w-1.5 h-1.5 rounded-full', projectColorClass(project.color))} />
+          )}
           {project.name}
         </span>
       )}
@@ -294,6 +306,7 @@ const TaskRow = memo(function TaskRow({
   onRowDragEnd,
   onRestore,
   deferOffscreen,
+  inOverdueGroup = false,
 }: {
   task: Task;
   projectMap: ReadonlyMap<string, Project>;
@@ -318,6 +331,7 @@ const TaskRow = memo(function TaskRow({
   onRowDragEnd: () => void;
   onRestore?: (taskId: string) => void;
   deferOffscreen: boolean;
+  inOverdueGroup?: boolean;
 }) {
   const hasMeta = taskHasMetadata(task, subtaskStat);
   const isPending = task.id.startsWith('optimistic-');
@@ -378,7 +392,7 @@ const TaskRow = memo(function TaskRow({
         divided={false}
         leading={leading}
         titleProps={{ 'data-testid': `task-title-${task.id}` }}
-        details={hasMeta ? <TaskMeta task={task} projectMap={projectMap} tagMap={tagMap} subtaskStat={subtaskStat} t={t} /> : undefined}
+        details={hasMeta ? <TaskMeta task={task} projectMap={projectMap} tagMap={tagMap} subtaskStat={subtaskStat} inOverdueGroup={inOverdueGroup} t={t} /> : undefined}
         actions={isBulkEnabled && !isBulkActive && !onRestore ? (
           <Checkbox
             data-testid={`task-select-${task.id}`}
@@ -819,6 +833,7 @@ export function TaskList({ tasks, loading, error, onToggle, onSelect, onBulkComp
                   onRowDragEnd={handleRowDragEnd}
                   onRestore={rowRestore}
                   deferOffscreen={displayTasks.length > 50}
+                  inOverdueGroup={view === 'today' && dayKey === 'overdue'}
                 />
               ))}
             </div>

@@ -43,7 +43,9 @@ export function useCountdownLabel(
   completedAt?: string | null,
   // List rows drop the hours once a task is a day or more late: "46 days
   // overdue" reads at a glance, "46 days 12 hours overdue" does not.
-  options: { coarseOverdue?: boolean } = {},
+  // Under a heading that already says "Overdue", rows say "10 days late"
+  // instead of repeating "Overdue 10 days" on every line.
+  options: { coarseOverdue?: boolean; shortOverdue?: boolean } = {},
 ): { label: string; urgency: Urgency } | null {
   const { t } = useTranslation('tasks');
   const [now, setNow] = useState(() => Date.now());
@@ -74,7 +76,7 @@ export function useCountdownLabel(
       ? t('dueCountdown.hoursMinutes', { hours, minutes })
       : t('dueCountdown.minutes', { minutes: totalMinutes });
   const label = overdue
-    ? t('dueCountdown.overdue', { duration })
+    ? t(options.shortOverdue ? 'dueCountdown.late' : 'dueCountdown.overdue', { duration })
     : t('dueCountdown.remaining', { duration });
 
   return { label, urgency };

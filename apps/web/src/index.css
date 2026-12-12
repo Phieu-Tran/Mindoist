@@ -168,6 +168,29 @@
   background: var(--task-color-accent);
 }
 
+/* Inside a rounded task-list card the bar sat on the card's curved edge and
+   only some rows had one, so the left side read as jagged. There the colour
+   rings the round checkbox instead, and every row's checkbox is visible: the
+   kit's control is a white box with a 4% ring, which vanishes on a white card. */
+.task-list-card .task-row-density { padding-inline: 0.875rem; }
+.task-list-card .task-row-identity::before { display: none; }
+.task-list-card [data-testid^="task-toggle-"] .checkbox__control {
+  border-radius: 9999px;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklch, var(--muted) 50%, transparent);
+}
+.task-list-card .task-row-identity [data-testid^="task-toggle-"] .checkbox__control {
+  box-shadow: inset 0 0 0 1.5px var(--task-color-accent);
+}
+/* My Day's month view: a dot under days with open tasks (accent) or only a
+   countdown ending (warning), a little larger than the kit's 3 px dot. */
+.my-day-calendar .calendar__cell-indicator { width: 4px; height: 4px; border-radius: 9999px; background: var(--accent); }
+.my-day-calendar .calendar__cell-indicator.my-day-calendar-countdown { background: var(--warning); }
+.my-day-calendar [data-selected="true"] > .calendar__cell-indicator { background: var(--accent-foreground); }
+
+.task-list-card [data-testid^="task-toggle-"][data-state="checked"] .checkbox__control {
+  box-shadow: none;
+}
+
 /* Metadata chips (D3): same hue-safe relative-color-syntax recipe as
    task-color above, applied to the semantic due/priority roles. Soft
    pastel fill + saturated text — verified ≥4.5:1 AA in both themes

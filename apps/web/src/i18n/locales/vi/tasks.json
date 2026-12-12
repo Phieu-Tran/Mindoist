@@ -392,6 +392,7 @@
   "dueCountdown": {
     "remaining": "Còn {{duration}}",
     "overdue": "Quá hạn {{duration}}",
+    "late": "trễ {{duration}}",
     "minutes": "{{minutes}} phút",
     "hoursMinutes": "{{hours}} giờ {{minutes}} phút",
     "days": "{{days}} ngày",
