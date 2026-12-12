@@ -20,7 +20,7 @@ export function ProjectField({ taskId, value, projects, save, onChange }: Props)
     void commit({ projectId: next || null });
   };
   return (
-    <div className="flex min-h-11 shrink-0 items-center gap-1 rounded-control bg-background/75 pl-1.5 xl:min-h-8" title={error ?? undefined}>
+    <div className="flex min-h-11 shrink-0 items-center gap-1 rounded-control pl-1.5 xl:min-h-8" title={error ?? undefined}>
       <FolderOpen className="h-3 w-3 shrink-0 text-muted" aria-hidden="true" />
       <Select
         value={value}

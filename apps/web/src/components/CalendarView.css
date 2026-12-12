@@ -63,9 +63,7 @@
 
 .calendar-task-event-completed { opacity: 0.68; }
 .calendar-task-event-completed strong,
-.calendar-task-event-completed.mindoist-calendar-grid-chip,
-.calendar-task-event-completed.mindoist-month-event > span:last-child,
-.calendar-task-event-completed .mindoist-calendar-grid-block-button > span {
+.calendar-task-event-completed.mindoist-month-event > span:last-child {
   text-decoration: line-through;
   text-decoration-thickness: 1.5px;
 }

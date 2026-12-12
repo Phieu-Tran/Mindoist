@@ -247,6 +247,30 @@ export function CalendarView({
     }
   }, [projection?.timeBlocks, replaceBlock, t]);
 
+  // Schedule (Plan panel): the first free gap from now on today that fits the task's estimate (30 min by default).
+  const handleScheduleTask = useCallback((task: Task) => {
+    const length = task.estimateMin && task.estimateMin > 0 ? task.estimateMin : 30;
+    const today = new Date();
+    const todayKey = dayKey(today);
+    const busy = (projection?.timeBlocks ?? [])
+      .filter(block => !block.allDay && !block.deletedAt && dayKey(new Date(block.startAt)) === todayKey)
+      .map(block => {
+        const start = new Date(block.startAt);
+        const end = new Date(block.endAt);
+        return [start.getHours() * 60 + start.getMinutes(), end.getHours() * 60 + end.getMinutes()] as const;
+      });
+    let start = Math.ceil((today.getHours() * 60 + today.getMinutes()) / 15) * 15;
+    while (start + length <= 24 * 60) {
+      const clash = busy.find(([from, to]) => start < to && start + length > from);
+      if (!clash) {
+        void handleTaskDrop(task.id, today, start, false);
+        return;
+      }
+      start = Math.ceil(clash[1] / 15) * 15;
+    }
+    setProjectionError(t('calendar.noFreeSlotToday', { defaultValue: 'No free time left today for this task.' }));
+  }, [handleTaskDrop, projection?.timeBlocks, t]);
+
   const handleMoveDeadline = useCallback(async (taskId: string, date: string, time: string | null) => {
     const task = taskMap.get(taskId);
     if (!task) return;
@@ -279,7 +303,7 @@ export function CalendarView({
   return (
     <div className={cn('calendar-layout flex h-full min-h-0 gap-3', panelOpen && 'calendar-layout-plan-open')}>
       <CalendarMobileModeSwitch panelOpen={panelOpen} togglePanel={togglePanel} />
-      {panelOpen && <CalendarPlanningPanel tasks={tasks} todayTasks={todayTasks} backlogTasks={backlogTasks} projects={projects} timeBlocks={projection?.timeBlocks ?? []} workHoursPerDay={workHoursPerDay} onSelectTask={onSelectTask} onUpdateTask={onUpdateTask} onUpdateTimeBlock={handleBlockProgress} />}
+      {panelOpen && <CalendarPlanningPanel tasks={tasks} todayTasks={todayTasks} backlogTasks={backlogTasks} projects={projects} timeBlocks={projection?.timeBlocks ?? []} workHoursPerDay={workHoursPerDay} onSelectTask={onSelectTask} onUpdateTask={onUpdateTask} onUpdateTimeBlock={handleBlockProgress} onScheduleTask={handleScheduleTask} />}
       <div className="calendar-canvas flex min-w-0 flex-1 flex-col">
         <div className="calendar-view">
           {/* One bar: panel toggle, period navigation, the period itself, the

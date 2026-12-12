@@ -40,61 +40,50 @@ describe('CalendarView custom engine', () => {
     </I18nextProvider>,
   );
 
-  it('uses the custom engine and fixes the five-day view to Monday-Friday', async () => {
+  const dayColumns = () => screen.getAllByRole('group', { name: /Enter creates an event/ });
+
+  it('uses the kit time grid and fixes the five-day view to Monday-Friday', async () => {
     renderCalendar();
     await waitFor(() => expect(getCalendarProjection).toHaveBeenCalled());
-    expect(screen.getByText('Mon')).toBeInTheDocument();
-    expect(screen.getByText('Fri')).toBeInTheDocument();
-    expect(screen.getAllByRole('gridcell')).toHaveLength(5);
-    expect(document.querySelector('[data-calendar-engine="grid"]')).toBeTruthy();
+    const columns = dayColumns();
+    expect(columns).toHaveLength(5);
+    expect(columns[0]).toHaveAttribute('data-date', '2026-08-10');
+    expect(columns[4]).toHaveAttribute('data-date', '2026-08-14');
+    expect(document.querySelector('[data-calendar-engine="kit-time-grid"]')).toBeTruthy();
   });
 
-  it('renders month without FullCalendar', async () => {
+  it('renders month on the kit event calendar', async () => {
     window.history.replaceState({}, '', '/calendar?view=month&date=2026-08-12&plan=false');
     renderCalendar();
     await waitFor(() => expect(getCalendarProjection).toHaveBeenCalled());
-    expect(screen.getByRole('grid')).toHaveAccessibleName(/August 2026/i);
-    expect(screen.getAllByRole('gridcell')).toHaveLength(42);
+    expect(screen.getByRole('table', { name: /August 2026/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('cell').length).toBeGreaterThanOrEqual(35);
   });
 
-  it('creates a named one-hour slot inline from the keyboard', async () => {
+  it('hands a keyboard-picked slot to the create flow', async () => {
     window.history.replaceState({}, '', '/calendar?view=day&date=2026-08-12&plan=false');
     renderCalendar();
-    const day = await screen.findByRole('gridcell');
-    fireEvent.keyDown(day, { key: 'Enter' });
-    const titleInput = screen.getByRole('textbox', { name: 'Task name' });
-    fireEvent.change(titleInput, { target: { value: 'Write launch brief' } });
-    fireEvent.submit(titleInput.closest('form')!);
+    await waitFor(() => expect(getCalendarProjection).toHaveBeenCalled());
+    const column = dayColumns()[0];
+    column.focus();
+    fireEvent.keyDown(column, { key: 'Enter' });
     await waitFor(() => expect(onCreateTask).toHaveBeenCalledWith(expect.objectContaining({
-      title: 'Write launch brief',
       date: '2026-08-12',
-      startTime: '09:00',
-      endTime: '10:00',
       allDay: false,
+      startTime: expect.stringMatching(/^\d\d:\d\d$/),
     })));
   });
 
-  it('keeps the inline slot open and explains how to retry when creation fails', async () => {
-    onCreateTask.mockRejectedValueOnce(new Error('offline'));
-    window.history.replaceState({}, '', '/calendar?view=day&date=2026-08-12&plan=false');
-    renderCalendar();
-    fireEvent.keyDown(await screen.findByRole('gridcell'), { key: 'Enter' });
-    const titleInput = screen.getByRole('textbox', { name: 'Task name' });
-    fireEvent.change(titleInput, { target: { value: 'Retry this block' } });
-    fireEvent.submit(titleInput.closest('form')!);
-    expect(await screen.findByRole('alert')).toHaveTextContent('Check your connection and try again');
-    expect(titleInput).toBeEnabled();
-  });
-
-  it('shows plan capacity and unfinished overdue tasks', async () => {
+  it('shows plan capacity and unfinished overdue tasks in the planner', async () => {
     window.history.replaceState({}, '', '/calendar?view=day&date=2026-08-12&plan=true');
     const todayTask = makeTask({ id: 'today', title: 'Today work', estimateMin: 180 });
     const overdue = makeTask({ id: 'overdue', title: 'Renew certificate', deadline: { date: '2000-07-29' } });
     renderCalendar({ tasks: [overdue], todayTasks: [todayTask], workHoursPerDay: 6 });
     expect(screen.getByText('Time blocked').parentElement).toHaveTextContent('0h / 6h');
     expect(screen.getByText('3:00')).toBeInTheDocument();
-    const overdueSection = screen.getByTestId('calendar-overdue-section');
-    expect(within(overdueSection).getByText('Renew certificate')).toBeInTheDocument();
+    const planner = screen.getByTestId('calendar-planner');
+    expect(within(planner).getByText('Renew certificate')).toBeInTheDocument();
+    expect(within(planner).getByText('Today work')).toBeInTheDocument();
   });
 
   it('deep-links view, date and panel state through validated search values', async () => {

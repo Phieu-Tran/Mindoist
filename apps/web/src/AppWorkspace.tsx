@@ -183,7 +183,7 @@ function SessionWorkspace(props: AuthenticatedWorkspaceProps) {
 }
 
 function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWorkspaceProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const routerLocation = useRouterState({ select: state => state.location });
   const initialRoute = routeToView(routerLocation.pathname, routerLocation.searchStr);
@@ -897,6 +897,10 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
         if (!task.tagIds.includes(tagId)) await updateTask(task.id, { tagIds: [...task.tagIds, tagId] });
       }}
       onDismiss={() => setCalendarDraft(null)}
+      contextLabel={calendarDraft ? [
+        new Date(`${calendarDraft.date}T00:00:00`).toLocaleDateString(i18n.language, { weekday: 'short', day: 'numeric', month: 'short' }),
+        calendarDraft.allDay ? t('tasks:calendar.allDay') : [calendarDraft.startTime, calendarDraft.endTime].filter(Boolean).join('–'),
+      ].filter(Boolean).join(' · ') : undefined}
     />
     <WorkspaceLayout
       sidebarView={sidebarView}

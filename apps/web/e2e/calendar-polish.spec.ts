@@ -51,13 +51,15 @@ test('My Day shows upcoming countdown covers and calendar deadlines are readable
   await expect(widget.locator('img')).toHaveJSProperty('naturalWidth', 64);
 
   await page.goto('/calendar?view=day&date=2099-01-01&plan=0');
-  const first = page.getByRole('button', { name: 'Readable deadline, deadline 09:00' });
-  const second = page.getByRole('button', { name: 'Nearby deadline, deadline 09:15' });
-  await expect(first).toHaveCSS('height', '44px');
-  await expect(first).toHaveCSS('font-size', '13px');
+  // Deadlines are 30-minute marks on the kit TimeGrid; overlapping marks sit side by side.
+  const first = page.locator('[data-calendar-kind="deadline"]').filter({ hasText: 'Readable deadline' });
+  const second = page.locator('[data-calendar-kind="deadline"]').filter({ hasText: 'Nearby deadline' });
+  await first.scrollIntoViewIfNeeded();
+  await expect(first).toBeVisible();
   const firstBox = await first.boundingBox();
   const secondBox = await second.boundingBox();
-  expect(firstBox!.x + firstBox!.width).toBeLessThanOrEqual(secondBox!.x);
+  expect(firstBox!.height).toBeGreaterThanOrEqual(24);
+  expect(firstBox!.x + firstBox!.width).toBeLessThanOrEqual(secondBox!.x + 1);
   await first.click();
   await expect(page.getByTestId('detail-title')).toHaveValue('Readable deadline');
 });

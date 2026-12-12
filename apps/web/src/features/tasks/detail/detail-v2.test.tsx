@@ -42,7 +42,7 @@ describe('Task Detail v2 property composition', () => {
     ]);
   });
 
-  it('shows a due day whose single final date is the deadline', () => {
+  it('edits a single final date as the deadline', () => {
     const onDeadlineDateChange = vi.fn();
     const onDeadlineTimeChange = vi.fn();
     const onStartDateChange = vi.fn();
@@ -57,7 +57,6 @@ describe('Task Detail v2 property composition', () => {
       />,
     );
 
-    expect(screen.getByText('Due day')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Deadline:/ })).toBeInTheDocument();
     expect(screen.getByTestId('detail-deadline-v2')).toBeInTheDocument();
     expect(screen.getByTestId('detail-deadline-time-v2')).toBeInTheDocument();

@@ -1,4 +1,6 @@
-import { propertiesForSection, type TaskPropertyDefinition, type TaskPropertySectionId } from './property-registry';
+import { useTranslation } from 'react-i18next';
+import { TaskProperties, TaskPropertyRow } from '@/ui/blocks/task-properties/component';
+import { taskPropertyRegistry, type TaskPropertyDefinition } from './property-registry';
 import { ColorField } from './properties/ColorField';
 import { DeadlineField } from './properties/DeadlineField';
 import { EstimateField } from './properties/EstimateField';
@@ -9,7 +11,8 @@ import { RecurrenceField } from './properties/RecurrenceField';
 import { TagsField } from './properties/TagsField';
 import type { TaskPropertyEditorProps } from './properties/types';
 
-const sections: TaskPropertySectionId[] = ['organize', 'schedule', 'automation'];
+/** Rows in the order a planner reads them: where it belongs, how urgent, when, how long, how often. */
+const ORDER = ['project', 'priority', 'tags', 'color', 'deadline', 'plannedTime', 'estimate', 'recurrence'] as const;
 
 function PropertyField({ definition, editor }: { definition: TaskPropertyDefinition; editor: TaskPropertyEditorProps }) {
   const { draft } = editor;
@@ -30,14 +33,43 @@ function PropertyField({ definition, editor }: { definition: TaskPropertyDefinit
   }
 }
 
+/**
+ * The task's properties as the kit's property list (label | value rows). Mindoist's own pickers sit in the value
+ * column: they save on change and carry the colour, repeat, planned-time and reminder logic the kit pickers lack.
+ */
 export function TaskPropertyEditor(props: TaskPropertyEditorProps) {
+  const { t } = useTranslation('tasks');
+  const labels: Record<TaskPropertyDefinition['id'], string> = {
+    project: t('detail.project'),
+    priority: t('detail.priority'),
+    tags: t('detail.tags'),
+    color: t('detail.color'),
+    deadline: props.draft.startDate ? t('detail.timeline') : t('detail.deadline'),
+    plannedTime: t('detail.plannedTime'),
+    estimate: t('detail.duration', 'Duration'),
+    recurrence: t('detail.recurrence'),
+  };
+  const definitions = ORDER.map(id => taskPropertyRegistry.find(definition => definition.id === id)!);
   return (
-    <div className="flex flex-col gap-2 rounded-xl bg-default/25 p-2.5" data-testid="task-property-registry">
-      {sections.map((section) => (
-        <div key={section} data-property-section={section} className={section === 'schedule' ? 'grid gap-2' : 'flex flex-wrap items-start gap-1'}>
-          {propertiesForSection(section).map((definition) => <PropertyField key={definition.id} definition={definition} editor={props} />)}
-        </div>
+    <TaskProperties
+      value={{}}
+      onChange={() => undefined}
+      hideDue
+      title={null}
+      data-testid="task-property-registry"
+      className="gap-1.5 rounded-xl bg-default/25 p-3"
+    >
+      {definitions.map(definition => (
+        <TaskPropertyRow
+          key={definition.id}
+          label={labels[definition.id]}
+          alignTop={definition.id === 'plannedTime' || definition.id === 'recurrence' || definition.id === 'deadline'}
+          data-property={definition.id}
+          data-property-section={definition.section}
+        >
+          <PropertyField definition={definition} editor={props} />
+        </TaskPropertyRow>
       ))}
-    </div>
+    </TaskProperties>
   );
 }

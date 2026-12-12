@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, Clock as Clock3, Pencil, Plus, TrashBin as Trash2, Xmark as X } from '@gravity-ui/icons';
+import { Check, Pencil, Plus, TrashBin as Trash2, Xmark as X } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import type { TimeBlock } from '@mindoist/shared/types';
 import { cn } from '@/lib/utils';
@@ -131,13 +131,8 @@ export function TaskPlannedTimeEditor({ taskId, defaultDate, onChanged }: Props)
     <section
       aria-label={t('detail.plannedTime')}
       data-property-registry="planned-time"
-      className="rounded-lg bg-background/75 px-2.5 py-2"
     >
       <div className="flex flex-wrap items-center gap-1.5">
-        <div className="mr-auto flex min-h-8 items-center gap-1.5 text-[11px] font-medium text-muted">
-          <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>{t('detail.plannedTime')}</span>
-        </div>
 
         {!loading && sortedBlocks.map(block => {
           const start = new Date(block.startAt);
