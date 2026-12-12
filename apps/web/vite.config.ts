@@ -36,17 +36,20 @@ apiRoutes.forEach(r => {
 const previewProxy = process.env.E2E_API_PORT ? proxy : {};
 
 export default defineConfig({
+  define: {
+    // E2E runs a newly built preview for every command. Registering that
+    // build's service worker makes the page reload mid-test as soon as the
+    // worker activates, clearing the React tree during real mutations.
+    __MINDOIST_PWA__: JSON.stringify(!process.env.E2E_API_PORT),
+  },
   plugins: [
     tailwindcss(),
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      // E2E runs a newly built preview for every command. Registering that
-      // build's service worker makes autoUpdate reload the page mid-test as
-      // soon as the worker activates, clearing the React tree during real
-      // mutations. Keep production PWA behavior unchanged while making the
-      // isolated E2E preview deterministic.
-      injectRegister: process.env.E2E_API_PORT ? null : 'auto',
+      // src/lib/pwa-register.ts registers the worker itself, so it can check
+      // for new deploys while a tab stays open and choose when to reload.
+      injectRegister: null,
       includeAssets: ['favicon.svg'],
       manifest: {
         name: 'Mindoist',
