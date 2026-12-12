@@ -737,7 +737,8 @@
       "moveAllTomorrow": "Dời tất cả sang ngày mai",
       "moveTomorrow": "Dời sang mai · {{title}}",
       "cleanShutdown": "Đã khép ngày gọn gàng. Không có task bị trượt."
-    }
+    },
+    "noFreeSlotToday": "Hôm nay không còn khoảng trống cho task này."
   },
   "summary": {
     "eyebrow": "Nhịp tiến độ",

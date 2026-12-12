@@ -8,6 +8,7 @@ import { Checkbox } from './ui/checkbox';
 import { Skeleton } from './ui/skeleton';
 import { Button } from './ui/button';
 import { EmptyBlock } from '@/ui/blocks/empty-block/component';
+import { KIT_DRAG_TYPE } from '@/ui/composites/_dom/drag';
 import { useCountdownLabel } from './DueCountdown';
 import { cn } from '@/lib/utils';
 import type { Project, Tag as TagType, Task } from '@mindoist/shared/types';
@@ -602,6 +603,8 @@ export function TaskList({ tasks, loading, error, onToggle, onSelect, onBulkComp
     event.dataTransfer.setData(TASK_DRAG_TYPE, task.id);
     event.dataTransfer.setData(CALENDAR_TASK_DRAG_TYPE, task.id);
     event.dataTransfer.setData(TASK_DURATION_DRAG_TYPE, String(task.estimateMin ?? 60));
+    // The kit calendars (TimeGrid, EventCalendar) read the kit drag payload.
+    event.dataTransfer.setData(KIT_DRAG_TYPE, JSON.stringify({ id: task.id, kind: 'task', title: task.title, duration: task.estimateMin ?? 60 }));
     setDraggedTaskId(task.id);
   }, []);
 

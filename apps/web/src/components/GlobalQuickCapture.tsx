@@ -26,6 +26,8 @@ interface Props {
   onMoveTask?: (task: Task, projectId: string) => void | Promise<void>;
   onAssignTag?: (task: Task, tagId: string) => void | Promise<void>;
   onDismiss?: () => void;
+  /** Where a new task will go, shown instead of the current view (e.g. a calendar slot). */
+  contextLabel?: string;
 }
 
 interface PreviewEdits {
@@ -73,6 +75,7 @@ export function GlobalQuickCapture({
   projects = [],
   tags = [],
   currentView = 'today',
+  contextLabel,
   selectedTask = null,
   onNavigate,
   onSelectTask,
@@ -254,7 +257,7 @@ export function GlobalQuickCapture({
         <div className="command-context-row">
           <span className={`command-mode is-${mode}`}><CommandIcon className="size-3.5" aria-hidden="true" />{modeLabel}</span>
           <span className="command-context-divider" aria-hidden="true" />
-          <span>{t('quickAdd.command.inView', { view: currentViewLabel })}</span>
+          <span data-testid="command-context">{contextLabel ?? t('quickAdd.command.inView', { view: currentViewLabel })}</span>
           {selectedTask && <span className="command-selected-task">{t('quickAdd.command.selected', { title: selectedTask.title })}</span>}
         </div>
 

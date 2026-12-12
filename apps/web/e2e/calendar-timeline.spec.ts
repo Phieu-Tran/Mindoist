@@ -37,47 +37,53 @@ async function addTask(page: Page, value: string, title: string) {
   await expect(page.locator('[data-testid^="task-title-"]').filter({ hasText: title }).first()).toBeVisible();
 }
 
-async function dragCalendarEventTo(page: Page, title: string, targetTime: string) {
-  const event = page.locator('.mindoist-time-grid-block').filter({ hasText: title }).first();
-  await expect(event).toBeVisible();
-  const targetGrid = event.locator('xpath=ancestor::*[contains(@class, "mindoist-time-grid")]');
-  // The calendar opens scrolled to the current time, so where the grid sits
-  // depends on when the test runs. Start every drag from the same place.
-  await page.locator('.mindoist-calendar-grid').evaluate(grid => { grid.scrollTop = 0; });
-  const box = await targetGrid.boundingBox();
-  if (!box) throw new Error('Calendar time grid has no bounding box');
-  const [hour, minute] = targetTime.split(':').map(Number);
-  const y = ((hour * 60 + minute - 6 * 60) / (17 * 60)) * box.height;
-  await event.dragTo(targetGrid, { force: true, targetPosition: { x: box.width / 2, y } });
-  await page.waitForTimeout(350);
+const HOUR_PX = 56;
+const FIRST_HOUR = 6;
+
+/** The kit TimeGrid scrolls inside itself and opens at the current time: start every pointer test from 06:00. */
+async function scrollGridToTop(page: Page) {
+  await page.locator('[data-calendar-engine="kit-time-grid"] [data-date]').first().evaluate(column => {
+    let node: HTMLElement | null = column.parentElement;
+    while (node && getComputedStyle(node).overflowY !== 'auto') node = node.parentElement;
+    if (node) node.scrollTop = 0;
+  });
 }
 
-test('inline calendar creation shows progress before scheduling finishes', async ({ page }) => {
+function calendarBlock(page: Page, title: string) {
+  return page.locator('[data-calendar-kind="block"]').filter({ hasText: title }).first();
+}
+
+async function dragCalendarEventBy(page: Page, title: string, minutes: number) {
+  const event = calendarBlock(page, title);
+  await expect(event).toBeVisible();
+  await scrollGridToTop(page);
+  const box = await event.boundingBox();
+  if (!box) throw new Error('Calendar event has no bounding box');
+  const x = box.x + box.width / 2;
+  const y = box.y + 8;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 10, { steps: 3 });
+  await page.mouse.move(x, y + (minutes / 60) * HOUR_PX, { steps: 8 });
+  await page.mouse.up();
+}
+
+test('a keyboard-picked slot opens Quick Capture and schedules the task there', async ({ page }) => {
   await register(page);
   await page.goto('/calendar?view=day&date=2026-08-12&plan=0');
-  let release!: () => void;
-  const pending = new Promise<void>(resolve => { release = resolve; });
-  await page.route('**/time-blocks', async route => {
-    if (route.request().method() === 'POST') await pending;
-    await route.continue();
-  });
-  const title = `Pending calendar ${Date.now()}`;
-  await page.getByRole('gridcell').press('Enter');
-  await page.getByRole('textbox', { name: 'Task name', exact: true }).fill(title);
+  const column = page.getByRole('group', { name: /Enter creates an event/ });
+  await column.focus();
+  await column.press('Enter');
+  await expect(page.getByTestId('global-quick-capture')).toBeVisible();
+  await expect(page.getByTestId('command-context')).toContainText(/\d\d:\d\d–\d\d:\d\d/);
+  const title = `Keyboard slot ${Date.now()}`;
+  await page.getByTestId('global-quick-capture-input').fill(title);
   const saved = page.waitForResponse(response => response.request().method() === 'POST' && response.url().endsWith('/time-blocks'));
-  try {
-    await page.getByRole('button', { name: 'Create scheduled task' }).click();
-    await expect(page.getByRole('form', { name: 'Create scheduled task' })).toBeHidden();
-    await expect(page.getByRole('status').filter({ hasText: title })).toContainText('Saving');
-    await page.getByRole('gridcell').press('Enter');
-    await expect(page.getByRole('form', { name: 'Create scheduled task' })).toBeHidden();
-  } finally {
-    release();
-  }
+  await page.getByTestId('global-quick-capture-submit').click();
   expect((await saved).ok()).toBe(true);
-  await expect(page.locator('.mindoist-time-grid-block').filter({ hasText: title })).toBeVisible();
+  await expect(calendarBlock(page, title)).toBeVisible();
   await page.reload();
-  await expect(page.locator('.mindoist-time-grid-block').filter({ hasText: title })).toBeVisible();
+  await expect(calendarBlock(page, title)).toBeVisible();
 });
 
 test('[CALENDAR-01] week/day timeline deep link is time-based, persistent, and responsive', async ({ page }) => {
@@ -92,7 +98,7 @@ test('[CALENDAR-01] week/day timeline deep link is time-based, persistent, and r
 
   await selectView(page, '7 days');
   await expect(page.locator('.mindoist-calendar-grid')).toBeVisible();
-  await expect(page.locator('.mindoist-deadline-marker').filter({ hasText: 'Design review' })).toBeVisible();
+  await expect(page.locator('[data-calendar-kind="deadline"]').filter({ hasText: 'Design review' }).first()).toBeVisible();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('mindoist:calendar:view'))).toBe('timeGridWeek');
 
   await selectView(page, '1 day');
@@ -113,7 +119,7 @@ test('[CALENDAR-01] week/day timeline deep link is time-based, persistent, and r
     await page.waitForTimeout(250);
     await page.evaluate(() => document.fonts.ready);
     await expect(page.locator('.mindoist-calendar-grid')).toBeVisible();
-    await expect(page.locator('.mindoist-deadline-marker').filter({ hasText: 'Design review' })).toBeVisible();
+    await expect(page.locator('[data-calendar-kind="deadline"]').filter({ hasText: 'Design review' }).first()).toBeVisible();
     await expect(page.getByRole('alert')).toHaveCount(0);
     const hasHorizontalOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
@@ -168,22 +174,19 @@ test('[CALENDAR-02] dragging a calendar task updates and persists its scheduled 
   }, { taskId, planned });
   expect(created.success).toBe(true);
   await page.goto('/calendar?view=week&plan=0');
-  const scheduledEvent = page.locator('.mindoist-time-grid-block').filter({ hasText: 'Drag schedule' }).first();
+  const scheduledEvent = calendarBlock(page, 'Drag schedule');
   await expect(scheduledEvent).toBeVisible();
-  const initialLabel = await scheduledEvent.locator('small').textContent();
-  expect(initialLabel).toBeTruthy();
+  const initialLabel = await scheduledEvent.getAttribute('aria-label');
+  expect(initialLabel).toContain('10:00');
 
-  await dragCalendarEventTo(page, 'Drag schedule', '12:00:00');
+  await dragCalendarEventBy(page, 'Drag schedule', 120);
 
-  let draggedLabel: string | null = null;
-  await expect.poll(async () => {
-    draggedLabel = await page.locator('.mindoist-time-grid-block').filter({ hasText: 'Drag schedule' }).first().locator('small').textContent();
-    return draggedLabel;
-  }).not.toBe(initialLabel);
+  await expect.poll(() => calendarBlock(page, 'Drag schedule').getAttribute('aria-label')).toContain('12:00');
+  const draggedLabel = await calendarBlock(page, 'Drag schedule').getAttribute('aria-label');
 
   await page.reload();
   await expectView(page, '7 days');
-  await expect(page.locator('.mindoist-time-grid-block').filter({ hasText: 'Drag schedule' }).first().locator('small')).toHaveText(draggedLabel!);
+  await expect(calendarBlock(page, 'Drag schedule')).toHaveAttribute('aria-label', draggedLabel!);
   expect(pageErrors).toEqual([]);
 });
 
@@ -240,9 +243,7 @@ test('[CALENDAR-03] a task date range stays continuous across week rows and view
 
   await selectView(page, '7 days');
   await expect(
-    page.locator('.mindoist-calendar-grid-chip.is-range').filter({
-      hasText: 'Continuous launch range',
-    }).first(),
+    page.getByRole('button', { name: /^Continuous launch range, .*All day$/ }).first(),
   ).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
@@ -254,72 +255,36 @@ test('[CALENDAR-04] selecting a time range creates a task with persisted planned
 
   await register(page);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.getByTestId('sidebar-projects').click();
-  await page.getByRole('button', { name: 'New project' }).click();
-  const projectDialog = page.getByTestId('create-project-dialog');
-  await projectDialog.getByRole('textbox', { name: 'Project name' }).fill('Jade focus');
-  await projectDialog.getByRole('button', { name: 'Jade' }).click();
-  await projectDialog.getByRole('button', { name: 'Create' }).click();
-  await expect(page.getByTestId('sidebar').getByRole('link', { name: 'Jade focus', exact: true })).toBeVisible();
   await page.goto('/calendar?view=day&plan=0');
-  const dayGrid = page.locator('.mindoist-time-grid').first();
-  await expect(dayGrid).toBeVisible();
-  // The calendar opens scrolled to the current time; this test drags with raw
-  // mouse coordinates, so bring the morning back into view first.
-  await page.locator('.mindoist-calendar-grid').evaluate(grid => { grid.scrollTop = 0; });
-  const gridBox = await dayGrid.boundingBox();
-  if (!gridBox) throw new Error('Calendar time grid has no bounding box');
-  const yAt = (hour: number, minute = 0) => gridBox.y + (((hour * 60 + minute) - 6 * 60) / (17 * 60)) * gridBox.height;
-  await page.mouse.move(gridBox.x + gridBox.width / 2, yAt(9));
+  const dayColumn = page.locator('[data-calendar-engine="kit-time-grid"] [data-date]').first();
+  await expect(dayColumn).toBeVisible();
+  await scrollGridToTop(page);
+  const box = await dayColumn.boundingBox();
+  if (!box) throw new Error('Calendar day column has no bounding box');
+  const yAt = (hour: number, minute = 0) => box.y + ((hour * 60 + minute - FIRST_HOUR * 60) / 60) * HOUR_PX + 2;
+  await page.mouse.move(box.x + box.width / 2, yAt(9));
   await page.mouse.down();
-  await page.mouse.move(gridBox.x + gridBox.width / 2, yAt(10), { steps: 8 });
+  await page.mouse.move(box.x + box.width / 2, yAt(9, 30), { steps: 4 });
+  await page.mouse.move(box.x + box.width / 2, yAt(10, 5), { steps: 4 });
   await page.mouse.up();
 
-  const inlineTitle = page.getByRole('textbox', { name: 'Task name' });
-  await expect(inlineTitle).toBeVisible();
-  await page.getByRole('combobox', { name: 'Project' }).selectOption({ label: 'Jade focus' });
-  const inlineForm = page.getByRole('form', { name: 'Create scheduled task' });
-  await expect(inlineForm).toHaveAttribute(
-    'style',
-    /--calendar-draft-identity-color:\s*var\(--color-project-jade\)/,
-  );
-  await expect(inlineForm).toHaveCSS('border-left-style', 'none');
-  const colorPicker = page.getByRole('group', { name: 'Task color' });
-  await expect(colorPicker).toBeVisible();
-  await colorPicker.getByRole('button', { name: 'Rose' }).click();
-  await expect(inlineForm).toHaveAttribute(
-    'style',
-    /--calendar-draft-identity-color:\s*var\(--color-project-rose\)/,
-  );
-  await page.screenshot({
-    path: `${EVIDENCE_DIR}/calendar-inline-create-1440.png`,
-    fullPage: true,
-  });
-  await inlineTitle.fill('Calendar focus block');
-  await inlineTitle.press('Enter');
-  await expect(inlineTitle).toBeHidden();
+  await expect(page.getByTestId('global-quick-capture')).toBeVisible();
+  await expect(page.getByTestId('command-context')).toContainText('09:00–10:00');
+  await page.screenshot({ path: `${EVIDENCE_DIR}/calendar-inline-create-1440.png`, fullPage: true });
+  const input = page.getByTestId('global-quick-capture-input');
+  await input.fill('Calendar focus block');
+  await input.press('Enter');
+  await expect(page.getByTestId('global-quick-capture')).toBeHidden();
 
-  const plannedBlock = page.locator('.mindoist-time-grid-block').filter({ hasText: 'Calendar focus block' });
-  await expect(plannedBlock).toBeVisible({ timeout: 15_000 });
-  await expect(plannedBlock).toHaveCSS('border-left-style', 'none');
-  await expect(plannedBlock).toHaveAttribute(
-    'style',
-    /--calendar-identity-color:\s*var\(--color-project-rose\)/,
-  );
-  await expect(page.locator('.mindoist-deadline-marker').filter({ hasText: 'Calendar focus block' })).toHaveCount(0);
+  await expect(calendarBlock(page, 'Calendar focus block')).toBeVisible({ timeout: 15_000 });
+  await expect(calendarBlock(page, 'Calendar focus block')).toHaveAttribute('aria-label', /09:00 to 10:00/);
+  await expect(page.locator('[data-calendar-kind="deadline"]').filter({ hasText: 'Calendar focus block' })).toHaveCount(0);
   await page.reload();
-  const persistedBlock = page.locator('.mindoist-time-grid-block').filter({ hasText: 'Calendar focus block' });
-  await expect(persistedBlock).toBeVisible({ timeout: 15_000 });
-  await expect(persistedBlock).toHaveCSS('border-left-style', 'none');
-  await expect(persistedBlock).toHaveAttribute(
-    'style',
-    /--calendar-identity-color:\s*var\(--color-project-rose\)/,
-  );
-  await expect(page.locator('.mindoist-deadline-marker').filter({ hasText: 'Calendar focus block' })).toHaveCount(0);
+  await expect(calendarBlock(page, 'Calendar focus block')).toBeVisible({ timeout: 15_000 });
 
   // Opening a task from the calendar must keep the calendar on screen; a
   // /tasks/:id route change would switch the workspace to the All view.
-  await page.locator('.mindoist-time-grid-block').filter({ hasText: 'Calendar focus block' }).click();
+  await calendarBlock(page, 'Calendar focus block').click();
   await expect(page).toHaveURL(/\/calendar\?/);
   await expect(page.locator('.mindoist-calendar-grid')).toBeVisible();
   const plannedTimeEditor = page.getByRole('region', { name: 'Planned time' });

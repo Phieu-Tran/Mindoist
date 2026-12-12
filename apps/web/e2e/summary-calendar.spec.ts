@@ -105,12 +105,10 @@ test('[MORE-01] Summary keeps task details in context and offers weekly/monthly 
   ))).toContain('line-through');
 
   await page.goto('/calendar?view=5day&plan=0');
-  const timeGrid = page.locator('.mindoist-time-grid').first();
-  await expect(timeGrid).toBeVisible();
-  expect(await timeGrid.evaluate(element => parseFloat(getComputedStyle(element).minHeight))).toBeGreaterThanOrEqual(1496);
-  expect(await page.locator('.mindoist-calendar-hours span').nth(1).evaluate(element => (
-    parseFloat(getComputedStyle(element).fontSize)
-  ))).toBeGreaterThanOrEqual(12);
+  const dayColumns = page.locator('[data-calendar-engine="kit-time-grid"] [data-date]');
+  await expect(dayColumns).toHaveCount(5);
+  // 06:00 to midnight at 56px an hour: roomy enough to read a 15-minute block.
+  expect((await dayColumns.first().boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(18 * 56);
   await page.setViewportSize({ width: 375, height: 812 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.setViewportSize({ width: 1280, height: 720 });

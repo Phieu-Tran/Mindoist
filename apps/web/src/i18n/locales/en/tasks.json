@@ -739,7 +739,8 @@
       "moveAllTomorrow": "Move all to tomorrow",
       "moveTomorrow": "Move tomorrow · {{title}}",
       "cleanShutdown": "Day closed cleanly. Nothing slipped."
-    }
+    },
+    "noFreeSlotToday": "No free time left today for this task."
   },
   "summary": {
     "eyebrow": "Your momentum",

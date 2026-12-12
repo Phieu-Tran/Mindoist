@@ -1,17 +1,29 @@
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useMemo } from 'react';
+import { CalendarDate } from '@internationalized/date';
 import { useTranslation } from 'react-i18next';
 import type { GCalEvent } from '@/hooks/useApi';
 import type { Countdown, Task } from '@mindoist/shared/types';
-import { TASK_COLOR_OPTIONS } from '@/lib/task-colors';
+import { TimeGrid, type TimeSlot } from '@/ui/composites/time-grid/component';
+import type { CalendarEvent } from '@/ui/composites/event-calendar/component';
+import { cn } from '@/lib/utils';
 import { calendarProjectionToItems, type CalendarProjection } from '../projection';
-import { layoutTimedItems } from './layout';
-import { CALENDAR_SLOT_HEIGHT, dateToY, dayKey, snapMinutes, threeDayDates, weekDates, workWeekDates } from './time-grid';
-import type { CalendarItem, PositionedBlock } from './types';
-import { TimeGrid } from './TimeGrid';
-import { DeadlineLayer } from './DeadlineLayer';
+import { dayKey, threeDayDates, weekDates, workWeekDates } from './time-grid';
+import type { CalendarItem } from './types';
 import { MonthGrid } from './MonthGrid';
 
 export type GridCalendarView = 'dayGridMonth' | 'timeGridDay' | 'timeGrid3Day' | 'timeGrid5Day' | 'timeGridWeek';
+
+export interface CalendarCreateSlot {
+  title?: string;
+  projectId?: string;
+  color?: string;
+  date: string;
+  startAt?: string;
+  endAt?: string;
+  startTime?: string;
+  endTime?: string;
+  allDay: boolean;
+}
 
 interface Props {
   anchorDate: Date;
@@ -21,7 +33,7 @@ interface Props {
   gcalEvents?: GCalEvent[];
   countdowns?: Countdown[];
   onSelectTask: (task: Task) => void;
-  onCreateTask: (slot: { title?: string; projectId?: string; color?: string; date: string; startAt?: string; endAt?: string; startTime?: string; endTime?: string; allDay: boolean }) => Promise<void> | void;
+  onCreateTask: (slot: CalendarCreateSlot) => Promise<void> | void;
   onTaskDrop?: (taskId: string, day: Date, startMinutes: number, allDay: boolean) => void;
   onBlockMove?: (blockId: string, day: Date, startMinutes: number) => void;
   onBlockResize?: (blockId: string, endMinutes: number) => void;
@@ -29,24 +41,23 @@ interface Props {
   view?: GridCalendarView;
 }
 
-interface CalendarDraft {
-  date: string;
-  startMinutes: number;
-  endMinutes: number;
-  slot: ReturnType<typeof createSlot>;
-}
+/** The grid starts at 06:00, as it always has: the small hours are rarely planned. */
+const START_HOUR = 6;
+const HOUR_HEIGHT = 56;
+const DEADLINE_MINUTES = 30;
 
-function formatTime(value: Date): string {
-  return `${String(value.getHours()).padStart(2, '0')}:${String(value.getMinutes()).padStart(2, '0')}`;
-}
-
-function layoutForDay(day: Date, items: CalendarItem[]): PositionedBlock[] {
-  const key = dayKey(day);
-  const timed = items.filter((item): item is Extract<CalendarItem, { kind: 'block' | 'external' }> =>
-    (item.kind === 'block' || item.kind === 'external') && !item.allDay && dayKey(item.start) === key,
-  );
-  return layoutTimedItems(timed, { startHour: 6, slotHeight: CALENDAR_SLOT_HEIGHT, minHeight: 36 });
-}
+const pad = (value: number) => String(value).padStart(2, '0');
+const hhmm = (value: Date) => `${pad(value.getHours())}:${pad(value.getMinutes())}`;
+const toMinutes = (time: string) => {
+  const [hour, minute] = time.split(':').map(Number);
+  return hour * 60 + minute;
+};
+const fromMinutes = (minutes: number) => `${pad(Math.floor(minutes / 60) % 24)}:${pad(minutes % 60)}`;
+const dateFromKey = (key: string) => {
+  const [year, month, day] = key.split('-').map(Number);
+  return new Date(year, month - 1, day);
+};
+const toCalendarDate = (date: Date) => new CalendarDate(date.getFullYear(), date.getMonth() + 1, date.getDate());
 
 function externalItems(events: GCalEvent[], existing: CalendarItem[]): CalendarItem[] {
   const known = new Set(existing.filter(item => item.kind === 'external').map(item => item.event?.providerEventId ?? item.id));
@@ -76,16 +87,74 @@ function countdownItems(countdowns: Countdown[]): CalendarItem[] {
   });
 }
 
-function createSlot(day: Date, startMinutes: number, endMinutes: number) {
-  const start = new Date(day);
-  const startSnap = snapMinutes(startMinutes);
-  const endSnap = Math.max(startSnap + 15, snapMinutes(endMinutes));
-  start.setHours(0, startSnap, 0, 0);
-  const end = new Date(day);
-  end.setHours(0, endSnap, 0, 0);
-  return { date: dayKey(start), startAt: start.toISOString(), endAt: end.toISOString(), startTime: formatTime(start), endTime: formatTime(end), allDay: false };
+function slotTimes(slot: TimeSlot) {
+  const start = dateFromKey(slot.date);
+  start.setHours(0, toMinutes(slot.time), 0, 0);
+  const end = dateFromKey(slot.date);
+  end.setHours(0, toMinutes(slot.end), 0, 0);
+  return { date: slot.date, startAt: start.toISOString(), endAt: end.toISOString(), startTime: slot.time, endTime: slot.end, allDay: false };
 }
 
+interface MappedEvent {
+  event: CalendarEvent;
+  item: CalendarItem;
+}
+
+/**
+ * Mindoist's calendar items as kit events for the shown days: planned blocks and
+ * other calendars' events at their times, deadlines as short marks, and all-day
+ * blocks, deadlines, start→deadline ranges and countdowns in the all-day row.
+ * A deadline already inside its task's own block on that day is not drawn twice.
+ */
+function toKitEvents(items: CalendarItem[], days: Date[]): MappedEvent[] {
+  const keys = new Set(days.map(dayKey));
+  const out: MappedEvent[] = [];
+  const planned = new Map<string, [number, number][]>();
+  for (const item of items) {
+    if (item.kind !== 'block' || item.allDay) continue;
+    const key = `${item.taskId}@${dayKey(item.start)}`;
+    const start = item.start.getHours() * 60 + item.start.getMinutes();
+    planned.set(key, [...(planned.get(key) ?? []), [start, Math.max(start, item.end.getHours() * 60 + item.end.getMinutes())]]);
+  }
+  const covered = (taskId: string, date: string, time: string | null) => {
+    const ranges = planned.get(`${taskId}@${date}`);
+    if (!ranges) return false;
+    if (!time) return true;
+    const minute = toMinutes(time);
+    return ranges.some(([start, end]) => minute >= start && minute <= end);
+  };
+  const color = (item: CalendarItem) => (item.kind === 'external' ? 'var(--calendar-external-accent)' : item.identityColor);
+
+  for (const item of items) {
+    if (item.kind === 'range') {
+      for (const key of keys) {
+        if (item.startDate <= key && item.endDate >= key) out.push({ item, event: { id: `${item.id}@${key}`, title: item.title, date: key, color: color(item) } });
+      }
+      continue;
+    }
+    if (item.kind === 'deadline') {
+      if (!keys.has(item.date) || covered(item.taskId, item.date, item.allDay ? null : item.time)) continue;
+      out.push({
+        item,
+        event: item.allDay || !item.time
+          ? { id: item.id, title: item.title, date: item.date, color: color(item) }
+          : { id: item.id, title: item.title, date: item.date, time: item.time.slice(0, 5), end: fromMinutes(Math.min(24 * 60 - 1, toMinutes(item.time) + DEADLINE_MINUTES)), color: color(item) },
+      });
+      continue;
+    }
+    const key = dayKey(item.start);
+    if (!keys.has(key)) continue;
+    out.push({
+      item,
+      event: item.allDay
+        ? { id: item.id, title: item.title, date: key, color: color(item) }
+        : { id: item.id, title: item.title, date: key, time: hhmm(item.start), end: hhmm(item.end) === '00:00' ? '23:59' : hhmm(item.end), color: color(item) },
+    });
+  }
+  return out;
+}
+
+/** One calendar for every view: the kit's TimeGrid for day, 3, 5 and 7 days, the kit's EventCalendar for the month. */
 export function CalendarGridView({
   anchorDate,
   projection,
@@ -102,9 +171,6 @@ export function CalendarGridView({
   view = 'timeGrid5Day',
 }: Props) {
   const { t } = useTranslation('tasks');
-  const [draft, setDraft] = useState<CalendarDraft | null>(null);
-  // ponytail: keep one pending inline draft; use per-draft state if parallel creates are needed.
-  const pendingCreate = useRef(false);
   const days = useMemo(() => {
     if (view === 'timeGridDay') return [new Date(anchorDate)];
     if (view === 'timeGrid3Day') return threeDayDates(anchorDate);
@@ -116,48 +182,8 @@ export function CalendarGridView({
     const projected = projection ? calendarProjectionToItems(projection, tasks, projects ?? []) : [];
     return [...projected, ...externalItems(gcalEvents ?? [], projected), ...countdownItems(countdowns ?? [])];
   }, [countdowns, gcalEvents, projection, projects, tasks]);
-  const dayLayouts = useMemo(() => view === 'dayGridMonth' ? [] : days.map(day => {
-    const key = dayKey(day);
-    const blocks = layoutForDay(day, items);
-    // One task, one mark per day. A deadline that falls inside the task's own
-    // planned block (or an untimed deadline on a day the task is already
-    // blocked) used to be drawn a second time on top of that block.
-    const plannedRanges = new Map<string, [number, number][]>();
-    for (const { item } of blocks) {
-      if (item.kind !== 'block') continue;
-      const start = item.start.getHours() * 60 + item.start.getMinutes();
-      const end = Math.max(start, item.end.getHours() * 60 + item.end.getMinutes());
-      plannedRanges.set(item.taskId, [...(plannedRanges.get(item.taskId) ?? []), [start, end]]);
-    }
-    const coveredByBlock = (taskId: string, time?: string | null) => {
-      const ranges = plannedRanges.get(taskId);
-      if (!ranges) return false;
-      if (!time) return true;
-      const [hour, minute] = time.split(':').map(Number);
-      return ranges.some(([start, end]) => hour * 60 + minute >= start && hour * 60 + minute <= end);
-    };
-    return {
-      day, key,
-      blocks,
-      deadlines: items.filter((item): item is Extract<CalendarItem, { kind: 'deadline' }> => item.kind === 'deadline' && !item.allDay && item.date === key && !coveredByBlock(item.taskId, item.time)),
-      allDayItems: items.filter(item => (
-        item.kind === 'deadline' ? item.allDay && item.date === key && !coveredByBlock(item.taskId)
-          : item.kind === 'range' ? item.startDate <= key && item.endDate >= key
-            : item.allDay && dayKey(item.start) === key
-      )),
-    };
-  }), [days, items, view]);
-  const today = dayKey(new Date());
-  const gridRef = useRef<HTMLDivElement>(null);
-  const isTimeGrid = view !== 'dayGridMonth';
-
-  // Open on the part of the day that matters: the grid starts at 06:00 and
-  // used to stay scrolled there, so an afternoon visit showed an empty morning.
-  useLayoutEffect(() => {
-    const grid = gridRef.current;
-    if (!grid || !isTimeGrid) return;
-    grid.scrollTop = Math.max(0, dateToY(new Date(), 6, CALENDAR_SLOT_HEIGHT) - grid.clientHeight * 0.3);
-  }, [isTimeGrid]);
+  const mapped = useMemo(() => (view === 'dayGridMonth' ? [] : toKitEvents(items, days)), [days, items, view]);
+  const byId = useMemo(() => new Map(mapped.map(entry => [entry.event.id, entry.item])), [mapped]);
 
   if (view === 'dayGridMonth') {
     return (
@@ -169,117 +195,68 @@ export function CalendarGridView({
         onCreateAllDay={date => onCreateTask({ date, allDay: true })}
         onTaskDrop={onTaskDrop}
         onMoveDeadline={onMoveDeadline}
+        onBlockMove={onBlockMove}
       />
     );
   }
 
+  const now = new Date();
+  const scrollTo = fromMinutes(Math.max(START_HOUR * 60, now.getHours() * 60 + now.getMinutes() - 90));
+  const taskOf = (item: CalendarItem | undefined) => (item && item.kind !== 'external' ? tasksById.get(item.taskId) : undefined);
+
   return (
-    <div
-      ref={gridRef}
-      className="mindoist-calendar-grid"
-      data-calendar-engine="grid"
-      style={{
-        '--grid-days': days.length,
-        // A full week has to fit beside the planning panel on a laptop, so its
-        // columns may get narrower than the 3- and 5-day ones before the grid
-        // starts scrolling sideways (Sunday used to sit off-screen at 1440px).
-        '--calendar-grid-min-width': `${Math.max(42, 4.25 + days.length * (days.length >= 7 ? 7 : 9.5))}rem`,
-      } as CSSProperties}
-    >
-      <div className="mindoist-calendar-grid-header" aria-hidden="true">
-        <div className="mindoist-calendar-grid-corner" />
-        {days.map(day => {
-          const key = dayKey(day);
-          return (
-            <div key={key} className={`mindoist-calendar-grid-day-header${key === today ? ' is-today' : ''}${day.getDay() === 0 || day.getDay() === 6 ? ' is-weekend' : ''}`}>
-              <span>{day.toLocaleDateString(undefined, { weekday: 'short' })}</span>
-              <strong>{day.getDate()}</strong>
-            </div>
-          );
-        })}
-      </div>
-      <div className="mindoist-calendar-all-day-row">
-        <div className="mindoist-calendar-all-day-label">{t('calendar.allDay')}</div>
-        {dayLayouts.map(({ key, allDayItems }) => {
-          return <div key={key} className={`mindoist-calendar-grid-all-day${key === today ? ' is-today' : ''}`}>{allDayItems.slice(0, 3).map(item => {
-            const task = item.kind === 'external' ? undefined : tasksById.get(item.taskId);
-            const identityColor = item.kind === 'external' ? 'var(--calendar-external-accent)' : item.identityColor;
-            const className = `mindoist-calendar-grid-chip is-${item.kind}${item.kind !== 'external' && item.completed ? ' calendar-task-event-completed' : ''}`;
-            const style = { '--calendar-identity-color': identityColor } as CSSProperties;
-            return task
-              ? <button key={item.id} type="button" className={className} style={style} onClick={() => onSelectTask(task)}>{item.title}</button>
-              : <span key={item.id} className={className} style={style}>{item.title}</span>;
-          })}</div>;
-        })}
-      </div>
-      <div className="mindoist-calendar-time-body">
-        <div className="mindoist-calendar-hours" aria-hidden="true">
-          {Array.from({ length: 18 }, (_, index) => <span key={index}>{String(index + 6).padStart(2, '0')}:00</span>)}
-        </div>
-        <div className="mindoist-calendar-grid-columns">
-          {dayLayouts.map(({ day, key, blocks, deadlines }) => {
-            return (
-              <section key={key} className={`mindoist-calendar-grid-column${key === today ? ' is-today' : ''}`}>
-                <TimeGrid
-                  day={day}
-                  blocks={blocks}
-                  startHour={6}
-                  endHour={23}
-                  draft={draft?.date === key ? {
-                    start: draft.startMinutes,
-                    end: draft.endMinutes,
-                    timeLabel: `${draft.slot.startTime} – ${draft.slot.endTime}`,
-                  } : null}
-                  draftInputLabel={t('calendar.quickCreateLabel')}
-                  draftPlaceholder={t('calendar.quickCreatePlaceholder')}
-                  draftSaveLabel={t('calendar.quickCreateSave')}
-                  draftSavingLabel={t('calendar.quickCreateSaving')}
-                  draftCancelLabel={t('calendar.quickCreateCancel')}
-                  draftErrorMessage={t('calendar.quickCreateError')}
-                  draftProjectLabel={t('calendar.quickCreateProject')}
-                  draftNoProjectLabel={t('calendar.quickCreateNoProject')}
-                  draftProjects={projects}
-                  draftColorLabel={t('calendar.quickCreateColor')}
-                  draftInheritColorLabel={t('calendar.quickCreateInheritColor')}
-                  draftColors={TASK_COLOR_OPTIONS.map(option => ({ value: option.value, label: t(option.labelKey) }))}
-                  onEmptySelect={(selectedDay, startMinutes, endMinutes) => {
-                    if (pendingCreate.current) return;
-                    const start = snapMinutes(startMinutes);
-                    const end = Math.max(start + 15, snapMinutes(endMinutes));
-                    const slot = createSlot(selectedDay, start, end);
-                    setDraft({ date: slot.date, startMinutes: start, endMinutes: end, slot });
-                  }}
-                  onDraftCancel={() => { if (!pendingCreate.current) setDraft(null); }}
-                  onDraftSubmit={async (title, projectId, color) => {
-                    if (!draft || pendingCreate.current) return;
-                    pendingCreate.current = true;
-                    try {
-                      await onCreateTask({ ...draft.slot, title, projectId, color });
-                      setDraft(current => current === draft ? null : current);
-                    } finally {
-                      pendingCreate.current = false;
-                    }
-                  }}
-                  onTaskDrop={(taskId, selectedDay, startMinutes) => onTaskDrop?.(taskId, selectedDay, startMinutes, false)}
-                  onBlockMove={onBlockMove}
-                  onBlockResize={onBlockResize}
-                  renderBlock={block => {
-                    const task = block.item.kind === 'block' ? tasksById.get(block.item.taskId) : undefined;
-                    // Short blocks keep the title and put the start time beside
-                    // it; side-by-side blocks drop the end time. Either way the
-                    // title is what stays readable.
-                    const compact = block.height < 46;
-                    const narrow = block.columnCount > 1;
-                    const range = `${formatTime(block.item.start)} – ${formatTime(block.item.end)}`;
-                    return <button type="button" className={`mindoist-calendar-grid-block-button${compact ? ' is-compact' : ''}${narrow ? ' is-narrow' : ''}`} onClick={() => task && onSelectTask(task)} title={`${block.item.title} · ${range}`}><span>{block.item.title}</span><small>{formatTime(block.item.start)}<b> – {formatTime(block.item.end)}</b></small></button>;
-                  }}
-                />
-                <DeadlineLayer deadlines={deadlines} tasksById={tasksById} startHour={6} endHour={23} onSelectTask={onSelectTask} />
-              </section>
-            );
-          })}
-        </div>
-      </div>
+    <div className="mindoist-calendar-grid min-h-0 flex-1" data-calendar-engine="kit-time-grid">
+      <TimeGrid
+        aria-label={t('sidebar.calendar')}
+        start={toCalendarDate(days[0])}
+        days={days.length}
+        today={toCalendarDate(now)}
+        startHour={START_HOUR}
+        endHour={24}
+        hourHeight={HOUR_HEIGHT}
+        step={15}
+        scrollTo={scrollTo}
+        height="fill"
+        events={mapped.map(entry => entry.event)}
+        isEventEditable={event => {
+          const item = byId.get(event.id);
+          return item?.kind === 'block' || (item?.kind === 'deadline' && Boolean(event.time));
+        }}
+        isEventResizable={event => byId.get(event.id)?.kind === 'block'}
+        eventAttributes={event => {
+          const item = byId.get(event.id);
+          return {
+            'data-calendar-kind': item?.kind,
+            className: cn(
+              'mindoist-calendar-event',
+              item && item.kind !== 'external' && item.kind !== 'range' && item.completed && 'calendar-task-event-completed',
+              item?.kind === 'block' && item.conflict && 'calendar-conflict-event',
+              item?.kind === 'deadline' && 'is-deadline',
+              item?.kind === 'external' && 'is-external',
+            ),
+          };
+        }}
+        onEventPress={event => {
+          const task = taskOf(byId.get(event.id));
+          if (task) onSelectTask(task);
+        }}
+        onEventChange={(id, slot) => {
+          const item = byId.get(id);
+          if (!item) return;
+          if (item.kind === 'deadline') {
+            onMoveDeadline?.(item.taskId, slot.date, slot.time);
+            return;
+          }
+          if (item.kind !== 'block') return;
+          const startChanged = slot.date !== dayKey(item.start) || slot.time !== hhmm(item.start);
+          if (startChanged) onBlockMove?.(item.block.id, dateFromKey(slot.date), toMinutes(slot.time));
+          else onBlockResize?.(item.block.id, toMinutes(slot.end));
+        }}
+        onCreate={slot => { void onCreateTask(slotTimes(slot)); }}
+        onDropItem={(dropped, slot) => {
+          if (dropped.kind === 'task') onTaskDrop?.(dropped.id, dateFromKey(slot.date), toMinutes(slot.time), false);
+        }}
+      />
     </div>
   );
 }
