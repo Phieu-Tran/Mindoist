@@ -55,7 +55,7 @@ export function TagsField({ taskId, value, tags, save, onChange, onCreateTag, on
   const ref = useDismissiblePopover(open, close, panelRef);
   const { commit, error } = usePropertyMutation(taskId, save);
   const selectedTags = useMemo(() => value.map((id) => tags.find((tag) => tag.id === id)).filter((tag): tag is TagType => Boolean(tag)), [tags, value]);
-  const summary = selectedTags.length ? `${selectedTags[0].name}${selectedTags.length > 1 ? ` +${selectedTags.length - 1}` : ''}` : t('detail.noTags');
+  const summary = selectedTags.length ? `${selectedTags[0].name}${selectedTags.length > 1 ? ` +${selectedTags.length - 1}` : ''}` : t('detail.none');
   const toggle = (tagId: string) => {
     const active = value.filter(id => tags.some(tag => tag.id === id));
     const next = active.includes(tagId) ? active.filter((id) => id !== tagId) : [...active, tagId];
@@ -112,7 +112,7 @@ export function TagsField({ taskId, value, tags, save, onChange, onCreateTag, on
   };
   return (
     <div ref={ref} className="relative shrink-0" title={error ?? undefined}>
-      <button ref={triggerRef} type="button" data-testid="detail-tags" onClick={() => setOpen((current) => !current)} aria-haspopup="dialog" aria-expanded={open} title={selectedTags.map((tag) => tag.name).join(', ') || t('detail.noTags')} className={cn('flex min-h-11 max-w-[11rem] items-center gap-1.5 rounded-md border-0 bg-background/75 px-1.5 text-[12px] font-medium transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus xl:min-h-8', value.length === 0 && 'font-normal text-muted')}>
+      <button ref={triggerRef} type="button" data-testid="detail-tags" onClick={() => setOpen((current) => !current)} aria-haspopup="dialog" aria-expanded={open} title={selectedTags.map((tag) => tag.name).join(', ') || t('detail.noTags')} className={cn('flex min-h-11 max-w-[11rem] items-center gap-1.5 rounded-md border-0 px-1.5 text-[12px] font-medium transition-colors hover:bg-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus xl:min-h-8', value.length === 0 && 'font-normal text-muted')}>
         <Tag className="h-3 w-3 shrink-0" aria-hidden="true" /><span className="truncate text-left">{summary}</span><ChevronDown className="h-3 w-3 shrink-0 text-muted" aria-hidden="true" />
       </button>
       <PopoverPanel open={open} onClose={close} anchorRef={triggerRef} containerRef={ref} panelRef={panelRef} role="dialog" aria-label={t('tags.manageTags')} className="absolute left-0 z-50 mt-1 w-[17rem] overflow-hidden rounded-xl border-0 bg-overlay p-2 shadow-xl" heroClassName="w-[17rem] p-2">

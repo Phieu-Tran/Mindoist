@@ -327,6 +327,8 @@
     "recurring": "Lặp lại",
     "noProject": "Không có dự án",
     "noTags": "Thẻ",
+    "tags": "Thẻ",
+    "none": "Không có",
     "noRecurrence": "Không lặp",
     "discardChanges": "Bỏ thay đổi?",
     "discardMessage": "Bạn có thay đổi chưa lưu. Bỏ chúng?",

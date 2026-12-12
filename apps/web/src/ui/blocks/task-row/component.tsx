@@ -1,6 +1,6 @@
 'use client'
 
-import type { MouseEvent, ReactNode } from 'react'
+import type { DragEvent, HTMLAttributes, MouseEvent, ReactNode } from 'react'
 import { Avatar, Button, Checkbox, Chip, Label, toast } from '@heroui/react'
 import { ListCheck } from '@gravity-ui/icons'
 import type { DomProps } from '../../composites/_dom/dom'
@@ -26,7 +26,7 @@ export interface TaskRowTask {
   duration?: number
 }
 
-export interface TaskRowProps extends DomProps {
+export interface TaskRowProps extends DomProps, Pick<HTMLAttributes<HTMLElement>, 'onDragStart' | 'onDragOver' | 'onDragLeave' | 'onDrop' | 'onDragEnd'> {
   task: TaskRowTask
   /** Shows the checkbox. */
   onToggle?: (id: string, done: boolean) => void
@@ -46,6 +46,20 @@ export interface TaskRowProps extends DomProps {
   /** `li` inside a list (default), `div` on its own. */
   as?: 'li' | 'div'
   className?: string
+  /** Mindoist: replaces the checkbox (an app checkbox, a bulk-select box, a restore button). */
+  leading?: ReactNode
+  /** Mindoist: a line under the title (app chips), in place of the built-in project / subtask / duration meta. */
+  details?: ReactNode
+  /** Mindoist: attributes on the title text, such as `data-testid`. */
+  titleProps?: Record<`data-${string}`, string>
+  /** Mindoist: the row is draggable and the app's `onDragStart` writes the drag data (kit type included). */
+  nativeDraggable?: boolean
+  /** Mindoist: the bottom hairline (default on). Off when the list draws its own separators. */
+  divided?: boolean
+  /** Mindoist: makes the row inert while it is being saved. */
+  inert?: boolean
+  /** Mindoist: `null` names the open button by the title alone ("Pay rent"), not "Open Pay rent". */
+  openLabel?: string | null
 }
 
 const TONE = { low: 'default', medium: 'accent', high: 'warning', urgent: 'danger' } as const
@@ -54,7 +68,7 @@ const TONE = { low: 'default', medium: 'accent', high: 'warning', urgent: 'dange
  * One task in a list (Todoist / Things / Linear row): check it off, open it, drag it onto a calendar. Title and project
  * on the first lines; priority, due date (overdue said in words), tags and assignee at the end.
  */
-export function TaskRow({ task: t, onToggle: onToggleIn, onOpen, selected, draggable, actions, undoable, as: Tag = 'li', className, ...rest }: TaskRowProps) {
+export function TaskRow({ task: t, onToggle: onToggleIn, onOpen, selected, draggable, actions, undoable, as: Tag = 'li', className, leading, details, titleProps, nativeDraggable, divided = true, inert, openLabel, onDragStart, ...rest }: TaskRowProps) {
   const { t: say, number } = useKitI18n()
   const titleCls = t.done ? 'text-muted line-through' : undefined
   const onToggle =
@@ -96,8 +110,16 @@ export function TaskRow({ task: t, onToggle: onToggleIn, onOpen, selected, dragg
   return (
     <Tag
       {...rest}
-      draggable={draggable || undefined}
-      onDragStart={draggable ? (e) => setKitDrag(e, { id: t.id, kind: 'task', title: t.title, duration: t.duration }) : undefined}
+      inert={inert || undefined}
+      draggable={draggable ? true : nativeDraggable}
+      onDragStart={
+        draggable || onDragStart
+          ? (e: DragEvent<HTMLElement>) => {
+              if (draggable) setKitDrag(e, { id: t.id, kind: 'task', title: t.title, duration: t.duration })
+              onDragStart?.(e)
+            }
+          : undefined
+      }
       aria-current={selected || undefined}
       onClick={
         onOpen
@@ -108,13 +130,14 @@ export function TaskRow({ task: t, onToggle: onToggleIn, onOpen, selected, dragg
           : undefined
       }
       title={draggable ? say('task.dragHint') : undefined}
-      className={['flex flex-wrap items-start gap-x-3 gap-y-1 border-b border-separator px-2 py-2.5 last:border-b-0', selected ? 'rounded-lg bg-accent-soft' : '', draggable ? 'cursor-grab' : onOpen ? 'cursor-pointer' : '',
+      // Mindoist: vertical padding follows --task-row-py (row density), 0.625rem by default.
+      className={['flex flex-wrap items-start gap-x-3 gap-y-1 px-2 py-[var(--task-row-py,0.625rem)]', divided ? 'border-b border-separator last:border-b-0' : '', selected ? 'rounded-lg bg-accent-soft' : '', draggable ? 'cursor-grab' : onOpen ? 'cursor-pointer' : '',
         onOpen && !selected ? 'rounded-lg hover:bg-default/40' : '', className]
         .filter(Boolean)
         .join(' ')}
     >
       <div className="flex min-w-0 flex-1 basis-52 items-start gap-3">
-        {onToggle && !onOpen ? (
+        {leading === undefined && onToggle && !onOpen ? (
           <Checkbox isSelected={Boolean(t.done)} onChange={(v) => onToggle(t.id, v)} className="mt-0.5 min-w-0">
             <Checkbox.Content>
               <Checkbox.Control>
@@ -125,7 +148,7 @@ export function TaskRow({ task: t, onToggle: onToggleIn, onOpen, selected, dragg
           </Checkbox>
         ) : (
           <>
-            {onToggle && (
+            {leading !== undefined ? leading : onToggle && (
               <Checkbox isSelected={Boolean(t.done)} onChange={(v) => onToggle(t.id, v)} aria-label={t.title} className="-m-1 mt-px">
                 {/* Padding brings the target to 24 × 24 px (WCAG 2.5.8) without moving the box. */}
                 <Checkbox.Content className="p-1">
@@ -135,20 +158,21 @@ export function TaskRow({ task: t, onToggle: onToggleIn, onOpen, selected, dragg
                 </Checkbox.Content>
               </Checkbox>
             )}
-            <div className="flex min-w-0 flex-col gap-0.5">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               {onOpen ? (
                 <Button
                   variant="ghost"
                   size="sm"
                   onPress={() => onOpen(t.id)}
-                  aria-label={say('task.open', { title: t.title })}
+                  aria-label={openLabel === null ? undefined : (openLabel ?? say('task.open', { title: t.title }))}
                   className={`h-auto min-h-0 justify-start rounded p-0 text-start text-sm font-normal whitespace-normal hover:bg-transparent hover:underline ${titleCls ?? ''}`}
                 >
-                  {t.title}
+                  <span {...titleProps} className={`min-w-0 ${titleCls ?? ''}`}>{t.title}</span>
                 </Button>
               ) : (
-                <span className={`text-sm ${titleCls ?? ''}`}>{t.title}</span>
+                <span {...titleProps} className={`text-sm ${titleCls ?? ''}`}>{t.title}</span>
               )}
+              {details}
             </div>
           </>
         )}

@@ -53,7 +53,7 @@
 [data-density="cozy"] { --density-task-row: 36px; --density-panel-gap: 12px; --density-task-padding: 0.625rem; }
 [data-density="comfortable"] { --density-task-row: 44px; --density-panel-gap: 16px; --density-task-padding: 0.875rem; }
 
-.task-row-density { min-height: var(--density-task-row); }
+.task-row-density { min-height: var(--density-task-row); --task-row-py: var(--density-task-padding); }
 .task-row-density-has-meta { min-height: calc(var(--density-task-row) + 20px); }
 
 /* Task color accents: controlled palette for calendar/task identity.

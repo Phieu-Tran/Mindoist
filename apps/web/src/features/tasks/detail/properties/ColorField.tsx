@@ -27,10 +27,10 @@ export function ColorField({ taskId, value, save, onChange, onPreview }: Props) 
   const label = value ? t(TASK_COLOR_OPTIONS.find((option) => option.value === value)?.labelKey ?? 'detail.noColor') : t('detail.noColor');
   return (
     <div ref={ref} className="relative shrink-0" title={error ?? undefined}>
-      <button ref={triggerRef} type="button" data-testid="detail-color" aria-label={label} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((current) => !current)} className="flex h-11 items-center gap-1.5 rounded-md border-0 bg-background/75 px-1.5 text-[12px] text-muted transition-colors hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus xl:h-8">
+      <button ref={triggerRef} type="button" data-testid="detail-color" aria-label={label} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen((current) => !current)} className="flex h-11 items-center gap-1.5 rounded-md border-0 px-1.5 text-[12px] text-muted transition-colors hover:bg-default hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus xl:h-8">
         <span data-testid="detail-color-dot" className={cn('h-3 w-3 rounded-full', value ? ['task-color-swatch', taskColorClass(value)] : 'bg-muted/35')} aria-hidden="true" />
         {/* The dot already shows a chosen colour; the words stay for screen readers. */}
-        <span className={value ? 'sr-only' : undefined}>{t('detail.color')}</span>
+        <span className={value ? 'sr-only' : undefined}>{value ? t('detail.color') : t('detail.none')}</span>
       </button>
       <PopoverPanel open={open} onClose={close} anchorRef={triggerRef} containerRef={ref} panelRef={panelRef} role="dialog" aria-label={t('detail.color')} placement="bottom end" className="absolute right-0 top-full z-50 mt-1 rounded-xl border-0 bg-overlay p-2.5 shadow-xl" heroClassName="p-2.5">
           <p className="mb-2 px-0.5 text-[0.68rem] font-semibold text-foreground">{t('detail.color')}</p>

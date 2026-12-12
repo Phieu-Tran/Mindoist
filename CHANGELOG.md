@@ -2,12 +2,15 @@
 
 Notable changes to Mindoist, grouped by date. This project doesn't cut versioned releases yet — entries are dated instead.
 
-## 2026-12-12 (Calendar on kit 0.1.2)
+## 2026-12-12 (Kit 0.1.2: calendar, task rows, task panel)
 
 ### Changed
 - Day, 3-day, work-week and week views are the kit's time grid: drag a planned block to move it (also to another day), drag its bottom edge to change its length, drag a timed deadline to move it, or use the arrow keys (Shift + Up/Down changes the length). Drag across empty time, double-click it, or press Enter on a day column to plan a new task: Quick Capture opens with the chosen day and time shown, so the task is typed in the same box as everywhere else.
 - Month view: drag a deadline or an all-day block to another day; double-click a day or use its "+" to add an all-day task.
 - The planning panel is the kit's planner: search, Today / Overdue / Backlog groups by project, and a Schedule button that books the task into the next free slot today (its estimate, or 30 minutes). Tasks can still be dragged from the panel or a task list onto the calendar.
+
+- Task lists use the kit's task row: click anywhere on a row to open the task, the title underlines on hover; chips, bulk select, restore, dragging and the row density setting work as before.
+- The task panel lists its properties as label | value rows (Project, Priority, Tags, Colour, Deadline, Planned time, Duration, Repeat); repeat shows its current rule instead of an icon alone, and empty tags and colour read "None".
 
 ### Removed
 - The calendar's own inline "new scheduled task" form (with project and colour pickers); Quick Capture takes its place.

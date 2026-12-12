@@ -1,4 +1,3 @@
-import { Calendar as CalendarClock } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import { DateRangePicker, TimePicker } from '@/components/ui/date-picker';
 
@@ -30,19 +29,12 @@ export function TaskScheduleEditor({
     <section
       aria-label={t('detail.completionTime')}
       data-property-registry="deadline"
-      className="rounded-lg bg-background/75 px-2.5 py-2"
     >
       {/* flex-wrap, not a fixed-column grid: a start->deadline span reads as
           "dd/mm/yyyy -> dd/mm/yyyy", wider than a single date, and a rigid
           grid column let it overflow into (and get visually covered by) the
           time field next to it instead of just taking a second line. */}
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-        <div className="flex shrink-0 items-center gap-1.5">
-          <CalendarClock className="h-3.5 w-3.5 text-muted" aria-hidden="true" />
-          <span className="text-[11px] font-medium text-muted">
-            {startDate ? t('detail.timeline') : t('detail.dueDay')}
-          </span>
-        </div>
         <DateRangePicker
           startValue={startDate}
           dueValue={deadlineDate}

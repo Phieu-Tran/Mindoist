@@ -329,6 +329,8 @@
     "recurring": "Recurring",
     "noProject": "No project",
     "noTags": "Tags",
+    "tags": "Tags",
+    "none": "None",
     "noRecurrence": "None",
     "discardChanges": "Discard changes?",
     "discardMessage": "You have unsaved changes. Discard them?",

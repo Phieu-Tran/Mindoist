@@ -13,6 +13,7 @@ import { useCountdownLabel } from './DueCountdown';
 import { cn } from '@/lib/utils';
 import type { Project, Tag as TagType, Task } from '@mindoist/shared/types';
 import type { SidebarView } from '../hooks/useApi';
+import { TaskRow as KitTaskRow } from '@/ui/blocks/task-row/component';
 
 interface Props {
   tasks: Task[];
@@ -192,7 +193,7 @@ function TaskMeta({
   if (!taskHasMetadata(task, subtaskStat)) return null;
 
   return (
-    <div className="mt-1.5 flex min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden">
+    <div className="mt-1 flex min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden">
       {due && (
         // One chip carries both the due label and the live countdown
         // (e.g. "Today 14:00 · Due in 3h") instead of two separate badges —
@@ -331,6 +332,36 @@ const TaskRow = memo(function TaskRow({
   // was active, which read as two unrelated checkboxes on two ends.
   const showBulkOnLeft = isBulkEnabled && isBulkActive && !onRestore;
 
+  const leading = onRestore ? (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      data-testid={`task-restore-${task.id}`}
+      onClick={(e) => { e.stopPropagation(); onRestore(task.id); }}
+      aria-label={t('list.restoreTask')}
+      className="mt-0.5 h-5 w-5 shrink-0 text-muted hover:text-accent"
+    >
+      <RotateCcw className="h-3.5 w-3.5" />
+    </Button>
+  ) : showBulkOnLeft ? (
+    <Checkbox
+      data-testid={`task-select-${task.id}`}
+      checked={isBulkSelected}
+      onCheckedChange={() => onSelectForBulk?.(task)}
+      aria-label={t('list.selectTask', { title: task.title })}
+      className="mt-0.5 shrink-0"
+    />
+  ) : (
+    <Checkbox
+      data-testid={`task-toggle-${task.id}`}
+      checked={!!task.completedAt}
+      onCheckedChange={() => onToggle(task)}
+      aria-label={t('list.toggleComplete', { title: task.title })}
+      className="mt-0.5 shrink-0"
+    />
+  );
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 4 }}
@@ -338,90 +369,45 @@ const TaskRow = memo(function TaskRow({
       transition={{ duration: 0.2, delay: Math.min(index * 0.015, 0.12) }}
       style={deferOffscreen ? { contentVisibility: 'auto', containIntrinsicSize: 'auto 3.5rem' } : undefined}
     >
-    <div
-      data-testid={`task-${task.id}`}
-      inert={isPending}
-      aria-busy={isPending}
-      draggable={!isPending && Boolean(onMakeSubtask)}
-      onDragStart={event => onRowDragStart(task, event)}
-      onDragOver={event => onRowDragOver(task, event)}
-      onDragLeave={onRowDragLeave}
-      onDrop={event => onRowDrop(task, event)}
-      onDragEnd={onRowDragEnd}
-      className={cn(
-        "task-row-density group relative grid grid-cols-[2.75rem_minmax(0,1fr)] px-2 transition-colors",
-        hasMeta && "task-row-density-has-meta",
-        "hover:bg-surface-hover focus-within:bg-surface-hover",
-        // The row's colour (its own, else its project's) is a slim bar at the
-        // left edge, not a wash across the row: a list of late tasks already
-        // has red in every line, and seven tinted rows on top read as alarms.
-        identityColor && "task-row-identity",
-        taskColorClass(identityColor),
-        isSelected && "bg-accent-soft hover:bg-accent-soft",
-        isAnimating && "task-completing",
-        isDragOver && "ring-2 ring-inset ring-accent bg-accent/5"
-      )}
-    >
-      {isBulkEnabled && !isBulkActive && !onRestore && (
-        <Checkbox
-          data-testid={`task-select-${task.id}`}
-          checked={isBulkSelected}
-          onCheckedChange={() => onSelectForBulk?.(task)}
-          aria-label={t('list.selectTask', { title: task.title })}
-          className="absolute right-2 top-2.5 z-10 h-4 w-4 rounded-chip border-muted/45 bg-background/80 shadow-none opacity-0 transition-opacity hover:bg-default group-hover:opacity-100 group-focus-within:opacity-100"
-        />
-      )}
-      <div className="flex items-start justify-center pt-[var(--density-task-padding)]">
-        {onRestore ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            data-testid={`task-restore-${task.id}`}
-            onClick={(e) => { e.stopPropagation(); onRestore(task.id); }}
-            aria-label={t('list.restoreTask')}
-            className="mt-0.5 h-5 w-5 shrink-0 text-muted hover:text-accent"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-          </Button>
-        ) : showBulkOnLeft ? (
+      <KitTaskRow
+        as="div"
+        task={{ id: task.id, title: task.title, done: Boolean(task.completedAt) }}
+        onOpen={() => onSelect(task)}
+        openLabel={null}
+        selected={isSelected}
+        divided={false}
+        leading={leading}
+        titleProps={{ 'data-testid': `task-title-${task.id}` }}
+        details={hasMeta ? <TaskMeta task={task} projectMap={projectMap} tagMap={tagMap} subtaskStat={subtaskStat} t={t} /> : undefined}
+        actions={isBulkEnabled && !isBulkActive && !onRestore ? (
           <Checkbox
             data-testid={`task-select-${task.id}`}
             checked={isBulkSelected}
             onCheckedChange={() => onSelectForBulk?.(task)}
             aria-label={t('list.selectTask', { title: task.title })}
-            className="mt-0.5 shrink-0"
+            className="h-4 w-4 rounded-chip border-muted/45 bg-background/80 shadow-none opacity-0 transition-opacity hover:bg-default group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
           />
-        ) : (
-          <Checkbox
-            data-testid={`task-toggle-${task.id}`}
-            checked={!!task.completedAt}
-            onCheckedChange={() => onToggle(task)}
-            aria-label={t('list.toggleComplete', { title: task.title })}
-            className="mt-0.5 shrink-0"
-          />
-        )}
-      </div>
-      <button
-        type="button"
-        onClick={() => onSelect(task)}
+        ) : undefined}
+        data-testid={`task-${task.id}`}
+        inert={isPending}
+        aria-busy={isPending || undefined}
+        nativeDraggable={!isPending && Boolean(onMakeSubtask)}
+        onDragStart={event => onRowDragStart(task, event)}
+        onDragOver={event => onRowDragOver(task, event)}
+        onDragLeave={onRowDragLeave}
+        onDrop={event => onRowDrop(task, event)}
+        onDragEnd={onRowDragEnd}
         className={cn(
-          "min-w-0 rounded-md py-[var(--density-task-padding)] pr-3 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2",
-          isBulkEnabled && "pr-9"
+          'task-row-density group relative transition-colors',
+          hasMeta && 'task-row-density-has-meta',
+          // The row's colour (its own, else its project's) is a slim bar at the
+          // left edge, not a wash across the row.
+          identityColor && 'task-row-identity',
+          taskColorClass(identityColor),
+          isAnimating && 'task-completing',
+          isDragOver && 'ring-2 ring-inset ring-accent bg-accent/5',
         )}
-      >
-        <span
-          data-testid={`task-title-${task.id}`}
-          className={cn(
-            "block truncate text-sm font-medium leading-5 transition-colors",
-            task.completedAt ? "line-through text-muted" : "text-foreground group-hover:text-accent"
-          )}
-        >
-          {task.title}
-        </span>
-        <TaskMeta task={task} projectMap={projectMap} tagMap={tagMap} subtaskStat={subtaskStat} t={t} />
-      </button>
-    </div>
+      />
     </motion.div>
   );
 });

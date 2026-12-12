@@ -43,5 +43,10 @@ Folders:
   change length; Shift + arrows is gated too) and `eventAttributes(event)` (adds `data-calendar-kind`, state classes and
   `data-event-id` on each event). `height="fill"` makes the grid fill its parent and scroll inside it.
 - `composites/_i18n/messages.ts`: keeps `sidenav.expandItem` / `sidenav.collapseItem` (en, vi) used by the sidebar.
-- `blocks/task-row` and `blocks/task-properties` are copied for later use; the task list and task panel do not use them yet
-  (they lack bulk select, restore, subtask drag, countdowns, colour, repeat and reminders).
+- `blocks/task-row`: extra props `leading` (replaces the checkbox: Mindoist's own checkbox, bulk-select box or restore
+  button), `details` (a line under the title for Mindoist's chips: due + countdown, project, tags, priority, repeat,
+  subtasks), `titleProps` (`data-testid` on the title), `nativeDraggable` + drag handlers (subtask nesting and calendar
+  drop, the app writes the kit drag type itself), `divided` (off inside `.task-list-card`, which draws its own hairlines),
+  `inert`, `openLabel` (`null`: the title alone names the open button); vertical padding reads `--task-row-py` so the row density setting still applies.
+- `blocks/task-properties`: exports `TaskPropertyRow` (one label | value row in the same grid) so Mindoist's own pickers
+  (project, priority, tags, colour, deadline, planned time, duration, repeat) sit in the kit property list.

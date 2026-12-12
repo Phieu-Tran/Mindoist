@@ -49,6 +49,32 @@ export interface TaskPropertiesProps extends DomProps {
 }
 
 const ROW = 'grid grid-cols-[7rem_minmax(0,1fr)] items-center gap-3'
+
+export interface TaskPropertyRowProps extends DomProps {
+  label: ReactNode
+  /** Icon before the label. */
+  icon?: ReactNode
+  /** Top-aligns the label when the value wraps onto several lines. */
+  alignTop?: boolean
+  children: ReactNode
+  className?: string
+}
+
+/**
+ * One custom row in the same label | value grid as the built-in rows, for a property TaskProperties has no picker for
+ * (colour, repeat, planned time). Mindoist addition.
+ */
+export function TaskPropertyRow({ label, icon, alignTop, children, className, ...rest }: TaskPropertyRowProps) {
+  return (
+    <div {...rest} className={[ROW, alignTop ? 'items-start' : '', className].filter(Boolean).join(' ')}>
+      <span className={`flex min-w-0 items-center gap-1.5 text-sm text-muted ${alignTop ? 'pt-1.5' : ''}`}>
+        {icon}
+        <span className="truncate">{label}</span>
+      </span>
+      <div className="flex min-w-0 flex-wrap items-center gap-1.5">{children}</div>
+    </div>
+  )
+}
 const NONE = '__none'
 
 function Dot({ o }: { o: TaskPropertyOption }) {
