@@ -370,4 +370,30 @@ describe('TaskList', () => {
       vi.useRealTimers();
     }
   });
+
+  // My Day's Overdue heading already says it; each row only says how late.
+  it('says only how late a task is under My Day’s Overdue heading', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      vi.setSystemTime(new Date(2026, 10, 16, 15, 0, 0));
+      renderList([makeTask('old', 'Renew domain', null, { dueDate: '2026-11-10' })], false, null, 'today');
+      expect(screen.getByTestId('completed-group-overdue')).toBeInTheDocument();
+      expect(screen.getByTestId('task-countdown-old')).toHaveTextContent('5d late');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('drops the project dot when the project name starts with an emoji', () => {
+    const projects = [
+      { id: 'p1', name: '💼VIHAT', color: 'indigo' },
+      { id: 'p2', name: 'Upwork', color: 'indigo' },
+    ] as Project[];
+    renderList([
+      makeTask('a', 'A', null, { projectId: 'p1' }),
+      makeTask('b', 'B', null, { projectId: 'p2' }),
+    ], false, null, undefined, { projects });
+    expect(screen.getByTestId('task-project-a').querySelector('.rounded-full')).toBeNull();
+    expect(screen.getByTestId('task-project-b').querySelector('.rounded-full')).not.toBeNull();
+  });
 });

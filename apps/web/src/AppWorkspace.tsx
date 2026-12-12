@@ -19,6 +19,7 @@ import { matchesTaskSearch } from './features/command-bar/model';
 import { InboxProcess } from './components/InboxProcess';
 import { ReviewTabs } from './components/ReviewTabs';
 import { TodayCountdownWidget } from './components/TodayCountdownWidget';
+import { MyDayCalendar } from './components/MyDayCalendar';
 import { ShortcutHelpDialog } from './components/ShortcutHelpDialog';
 import { NotificationPermissionPrompt } from './components/NotificationPermissionPrompt';
 import { UndoToast, type UndoToastState } from './components/UndoToast';
@@ -214,6 +215,8 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
   const { colorPreview, setColorPreview, calendarDraft, setCalendarDraft, undoToast, setUndoToast } = useWorkspaceUiState();
   useEffect(() => { setColorPreview(null); }, [selectedTask?.id]);
   const isXl = useXlBreakpoint();
+  // My Day's side widgets (countdowns, inbox notice) — a right-hand column on a wide list area.
+  const myDayRail = sidebarView === 'today' && !inboxProcessOpen;
   // Sub-tasks are hidden from the main list — they're managed in the detail panel.
   const [completedProjectId, setCompletedProjectId] = useState('all');
   const [completedRange, setCompletedRange] = useState<'all' | 'week' | 'month'>('all');
@@ -751,6 +754,14 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
     if (`${routerLocation.pathname}${routerLocation.searchStr}` !== target) void navigate({ to: target as never });
   }, [navigate, routerLocation.pathname, routerLocation.searchStr]);
 
+  // My Day's month view: a day click opens that day in Calendar.
+  const handleOpenCalendarDay = useCallback((date: string) => {
+    setSidebarView('calendar');
+    setSelectedTask(null);
+    setRouteTaskId(undefined);
+    void navigate({ to: viewToRoute('calendar', undefined, { view: 'day', date, plan: false }) as never });
+  }, [navigate]);
+
   const handleSaveObsidianSettings = useCallback((settings: ObsidianSettings) => {
     setObsidianSettings(saveObsidianSettings(user.id, settings));
   }, [user.id]);
@@ -1213,12 +1224,15 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
         </div>
       ) : (
         <div className="flex min-w-0 gap-4">
-          <div className="min-w-0 flex-1">
+          <div className="@container min-w-0 flex-1">
             {/* Rows used to stretch across the whole window: on a wide screen a
                 title and its chips sat at the far left of a 1,300 px line. The
                 column is centred: pinned to the left it left half of a wide
-                monitor empty, which read as a broken layout. */}
-            <div className="mx-auto max-w-[66rem]">
+                monitor empty, which read as a broken layout. Centred alone it
+                still left wide empty margins, so on a wide list area My Day
+                moves its countdowns and inbox notice into a right-hand column
+                and the task list keeps a readable width beside it. */}
+            <div className={cn('mx-auto max-w-[66rem]', myDayRail && 'my-day-layout @6xl:grid @6xl:max-w-[92rem] @6xl:grid-cols-[minmax(0,1fr)_24rem] @6xl:items-start @6xl:gap-x-8')}>
             {sidebarView === 'completed' && <ReviewTabs active={sidebarView} onSelect={view => handleSidebarSelect(view)} />}
             {sidebarView === 'today' && inboxProcessOpen ? (
               <InboxProcess
@@ -1236,21 +1250,32 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
             ) : (
               <>
             <PageHeader
+              className={myDayRail ? '@6xl:col-span-2' : undefined}
               title={viewTitle}
               description={searchQuery ? t('tasks:list.searchResults', { count: filteredTasks.length, query: searchQuery }) : filteredTaskCount === 1 ? t('tasks:list.taskCountOne') : t('tasks:list.taskCount', { count: filteredTaskCount })}
             />
-            {sidebarView === 'today' && <TodayCountdownWidget countdowns={countdowns} loading={countdownsLoading} />}
-            {sidebarView === 'today' && inboxTasks.length > 0 && (
-              <Alert status="accent" className="inbox-banner mb-4 items-center">
+            {myDayRail && (
+              <aside data-testid="my-day-rail" className="@6xl:col-start-2 @6xl:row-start-2">
+            <TodayCountdownWidget countdowns={countdowns} loading={countdownsLoading} />
+            {inboxTasks.length > 0 && (
+              <Alert status="accent" className="inbox-banner mb-4 items-center @6xl:flex-wrap @6xl:items-start">
                 <Alert.Indicator />
-                <Alert.Content>
+                {/* In the narrow right-hand column the text sits beside the icon and the button wraps under it. */}
+                <Alert.Content className="@6xl:basis-[calc(100%-3rem)]">
                   <Alert.Description>{inboxTasks.length === 1 ? t('tasks:list.inboxPendingOne') : t('tasks:list.inboxPending', { count: inboxTasks.length })}</Alert.Description>
                 </Alert.Content>
                 {/* A quiet button: processing the inbox is a side errand, not the page's main action. */}
-                <HeroButton size="sm" variant="secondary" className="shrink-0" onPress={() => setInboxProcessOpen(true)}>
+                <HeroButton size="sm" variant="secondary" className="shrink-0 @6xl:ms-8" onPress={() => setInboxProcessOpen(true)}>
                   {t('tasks:list.processInbox')}
                 </HeroButton>
               </Alert>
+            )}
+            {/* Only beside the list: stacked above it on a narrow area, a month
+                view would push today's tasks below the fold. */}
+            <div className="hidden @6xl:block">
+              <MyDayCalendar tasks={tasks} countdowns={countdowns} onOpenDay={handleOpenCalendarDay} />
+            </div>
+              </aside>
             )}
             {sidebarView === 'completed' && (
               <div className="mb-3 flex flex-wrap items-center gap-2">

@@ -394,6 +394,7 @@
   "dueCountdown": {
     "remaining": "Due in {{duration}}",
     "overdue": "{{duration}} overdue",
+    "late": "{{duration}} late",
     "minutes": "{{minutes}}m",
     "hoursMinutes": "{{hours}}h {{minutes}}m",
     "days": "{{days}}d",
