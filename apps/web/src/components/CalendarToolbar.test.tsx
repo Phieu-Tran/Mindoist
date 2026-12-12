@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { I18nextProvider } from 'react-i18next';
 import i18n from 'i18next';
@@ -7,59 +7,49 @@ import { CalendarToolbar } from './CalendarToolbar';
 
 describe('CalendarToolbar', () => {
   const renderToolbar = (overrides: Partial<React.ComponentProps<typeof CalendarToolbar>> = {}) => {
-    const onPrev = vi.fn();
-    const onNext = vi.fn();
-    const onToday = vi.fn();
-    const onChangeView = vi.fn();
+    const handlers = {
+      onPrev: vi.fn(),
+      onNext: vi.fn(),
+      onToday: vi.fn(),
+      onChangeView: vi.fn(),
+      onTogglePanel: vi.fn(),
+      onNewTask: vi.fn(),
+    };
     render(
       <I18nextProvider i18n={i18n}>
-        <CalendarToolbar
-          title="Jul 26 – Aug 1, 2026"
-          view="timeGridWeek"
-          todayDisabled={false}
-          onPrev={onPrev}
-          onNext={onNext}
-          onToday={onToday}
-          onChangeView={onChangeView}
-          {...overrides}
-        />
-      </I18nextProvider>
+        <CalendarToolbar view="timeGridWeek" todayDisabled={false} panelOpen={false} {...handlers} {...overrides} />
+      </I18nextProvider>,
     );
-    return { onPrev, onNext, onToday, onChangeView };
+    return handlers;
   };
 
-  it('renders the title centered between nav and view switch', () => {
-    renderToolbar();
-    expect(screen.getByText('Jul 26 – Aug 1, 2026')).toBeInTheDocument();
-  });
-
-  it('shows the active view as the switcher value', () => {
+  it('lists the views as one segmented control with the active one selected', () => {
     renderToolbar({ view: 'timeGridWeek' });
-    expect(screen.getByTestId('calendar-view-switch')).toHaveTextContent('7 days');
+    const views = within(screen.getByTestId('calendar-view-switch'));
+    expect(views.getAllByRole('radio').map(option => option.textContent)).toEqual(['Month', 'Week', '5 days', '3 days', 'Day']);
+    expect(views.getByRole('radio', { name: 'Week' })).toHaveAttribute('aria-checked', 'true');
   });
 
-  it('offers the day counts and month, and reports the picked view', async () => {
+  it('reports the picked view', async () => {
     const user = userEvent.setup();
     const { onChangeView } = renderToolbar();
-    await user.click(screen.getByTestId('calendar-view-switch'));
-
-    expect(screen.getAllByRole('option').map(o => o.textContent)).toEqual([
-      '1 day', '3 days', '5 days', '7 days', 'Month',
-    ]);
-
-    await user.click(screen.getByRole('option', { name: '5 days' }));
+    await user.click(screen.getByRole('radio', { name: '5 days' }));
     expect(onChangeView).toHaveBeenCalledWith('timeGrid5Day');
   });
 
-  it('calls onPrev, onNext, and onToday', async () => {
+  it('calls onPrev, onNext, onToday, the Plan toggle and New task', async () => {
     const user = userEvent.setup();
-    const { onPrev, onNext, onToday } = renderToolbar();
+    const handlers = renderToolbar();
     await user.click(screen.getByLabelText('Previous'));
     await user.click(screen.getByLabelText('Next'));
     await user.click(screen.getByRole('button', { name: 'Today' }));
-    expect(onPrev).toHaveBeenCalledTimes(1);
-    expect(onNext).toHaveBeenCalledTimes(1);
-    expect(onToday).toHaveBeenCalledTimes(1);
+    await user.click(screen.getByRole('button', { name: 'Plan' }));
+    await user.click(screen.getByRole('button', { name: 'New task' }));
+    expect(handlers.onPrev).toHaveBeenCalledTimes(1);
+    expect(handlers.onNext).toHaveBeenCalledTimes(1);
+    expect(handlers.onToday).toHaveBeenCalledTimes(1);
+    expect(handlers.onTogglePanel).toHaveBeenCalledTimes(1);
+    expect(handlers.onNewTask).toHaveBeenCalledTimes(1);
   });
 
   it('disables the today button when todayDisabled is true', () => {

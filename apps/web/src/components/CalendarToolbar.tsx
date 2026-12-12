@@ -1,8 +1,6 @@
-import { ChevronLeft, ChevronRight } from '@gravity-ui/icons';
-import { useMemo } from 'react';
+import { ChevronLeft, ChevronRight, LayoutSideContentRight, Plus } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@heroui/react';
-import { Select } from './ui/select';
+import { Button, ToggleButton, ToggleButtonGroup } from '@heroui/react';
 
 export type CalendarViewType =
   | 'dayGridMonth'
@@ -12,62 +10,74 @@ export type CalendarViewType =
   | 'timeGrid5Day';
 
 interface Props {
-  title: string;
   view: CalendarViewType;
   todayDisabled: boolean;
+  panelOpen: boolean;
   onPrev: () => void;
   onNext: () => void;
   onToday: () => void;
   onChangeView: (view: CalendarViewType) => void;
+  onTogglePanel: () => void;
+  onNewTask: () => void;
 }
 
-// The time-grid views are a day-count spectrum rather than named periods, so
-// the switcher labels them by how many days are on screen ("5 days") the way
-// Akiflow does. Month stays named because it isn't a fixed day count.
-const DAY_COUNTS: { type: CalendarViewType; days: number }[] = [
-  { type: 'timeGridDay', days: 1 },
-  { type: 'timeGrid3Day', days: 3 },
-  { type: 'timeGrid5Day', days: 5 },
-  { type: 'timeGridWeek', days: 7 },
-];
-
-// Custom replacement for FullCalendar's own headerToolbar - driven
-// imperatively via the calendar API (see CalendarView) so the exact
-// left-nav / centered-title / right-view-switch layout and spacing
-// can be controlled directly instead of fighting FullCalendar's generated
-// toolbar markup with CSS overrides.
-export function CalendarToolbar({ title, view, todayDisabled, onPrev, onNext, onToday, onChangeView }: Props) {
+/** The calendar page's actions, laid out like the kit's calendar page: views, period navigation, Plan, New task. */
+export function CalendarToolbar({ view, todayDisabled, panelOpen, onPrev, onNext, onToday, onChangeView, onTogglePanel, onNewTask }: Props) {
   const { t } = useTranslation('tasks');
-
-  const options = useMemo(() => [
-    ...DAY_COUNTS.map(({ type, days }) => ({ value: type, label: t('calendar.dayCount', { count: days }) })),
-    { value: 'dayGridMonth', label: t('calendar.month') },
-  ], [t]);
+  const views: { id: CalendarViewType; label: string }[] = [
+    { id: 'dayGridMonth', label: t('calendar.month') },
+    { id: 'timeGridWeek', label: t('calendar.week') },
+    { id: 'timeGrid5Day', label: t('calendar.dayCount', { count: 5 }) },
+    { id: 'timeGrid3Day', label: t('calendar.dayCount', { count: 3 }) },
+    { id: 'timeGridDay', label: t('calendar.day') },
+  ];
 
   return (
-    <div className="calendar-toolbar">
-      <div className="calendar-toolbar-nav">
-        <Button isIconOnly size="sm" variant="secondary" className="calendar-toolbar-nav-btn" onPress={onPrev} aria-label={t('calendar.previousPeriod')}>
+    <>
+      <ToggleButtonGroup
+        data-testid="calendar-view-switch"
+        aria-label={t('calendar.viewSwitcher')}
+        size="sm"
+        selectionMode="single"
+        disallowEmptySelection
+        selectedKeys={[view]}
+        onSelectionChange={keys => {
+          const [next] = [...keys];
+          if (next && next !== view) onChangeView(next as CalendarViewType);
+        }}
+        className="max-w-full overflow-x-auto"
+      >
+        {views.map((option, index) => (
+          <ToggleButton key={option.id} id={option.id}>
+            {index > 0 && <ToggleButtonGroup.Separator />}
+            {option.label}
+          </ToggleButton>
+        ))}
+      </ToggleButtonGroup>
+      <div className="flex gap-1">
+        <Button isIconOnly size="sm" variant="secondary" onPress={onPrev} aria-label={t('calendar.previousPeriod')}>
           <ChevronLeft aria-hidden="true" />
         </Button>
-        <Button isIconOnly size="sm" variant="secondary" className="calendar-toolbar-nav-btn" onPress={onNext} aria-label={t('calendar.nextPeriod')}>
-          <ChevronRight aria-hidden="true" />
-        </Button>
-        <Button size="sm" variant="secondary" className="calendar-toolbar-today" onPress={onToday} isDisabled={todayDisabled}>
+        <Button size="sm" variant="secondary" onPress={onToday} isDisabled={todayDisabled}>
           {t('calendar.today')}
         </Button>
+        <Button isIconOnly size="sm" variant="secondary" onPress={onNext} aria-label={t('calendar.nextPeriod')}>
+          <ChevronRight aria-hidden="true" />
+        </Button>
       </div>
-      <h3 className="calendar-toolbar-title">{title}</h3>
-      <Select
-        className="calendar-toolbar-views"
-        value={view}
-        options={options}
-        onChange={value => onChangeView(value as CalendarViewType)}
+      <ToggleButton
         size="sm"
-        align="right"
-        aria-label={t('calendar.viewSwitcher')}
-        data-testid="calendar-view-switch"
-      />
-    </div>
+        isSelected={panelOpen}
+        onChange={onTogglePanel}
+        className="calendar-panel-toggle"
+      >
+        <LayoutSideContentRight aria-hidden="true" />
+        {t('calendar.plan')}
+      </ToggleButton>
+      <Button size="sm" onPress={onNewTask}>
+        <Plus aria-hidden="true" />
+        {t('calendar.newTask')}
+      </Button>
+    </>
   );
 }

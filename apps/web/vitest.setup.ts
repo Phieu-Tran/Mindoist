@@ -218,6 +218,7 @@ i18n.use(initReactI18next).init({
           quickCreateLabel: 'Task name', quickCreatePlaceholder: 'What will you work on?…', quickCreateSave: 'Create scheduled task', quickCreateCancel: 'Cancel scheduled task', quickCreateProject: 'Project', quickCreateNoProject: 'No project', quickCreateColor: 'Task color', quickCreateInheritColor: 'Follow project color', quickCreateError: 'Could not create this scheduled task. Check your connection and try again.',
           timelineHint: 'Switch to Week or Day for a time-blocked view. Drag to reschedule; select a slot to add.',
           previousPeriod: 'Previous', nextPeriod: 'Next', viewSwitcher: 'Calendar view', hasNote: 'Has a note',
+          plan: 'Plan', newTask: 'New task', gridHint: 'Drag across empty time to add a task, drag a block to move it, its bottom edge to resize it.', monthHint: 'Double-click a day to add a task, drag tasks and deadlines between days.', dueOn: 'due {{date}}', minutes: '{{count}} min',
           planningPanel: 'Daily planner', planningPanelHint: 'Drag tasks onto the calendar, focus one block, then close the day.',
           panelToday: 'Today', panelOverdue: 'Overdue', panelBacklog: 'Backlog',
           panelEmptyToday: 'No tasks due today', panelEmptyOverdue: 'No overdue tasks',

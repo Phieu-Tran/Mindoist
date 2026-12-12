@@ -43,7 +43,7 @@ interface Props {
 
 /** The grid starts at 06:00, as it always has: the small hours are rarely planned. */
 const START_HOUR = 6;
-const HOUR_HEIGHT = 56;
+const HOUR_HEIGHT = 48;
 const DEADLINE_MINUTES = 30;
 
 const pad = (value: number) => String(value).padStart(2, '0');
@@ -201,7 +201,8 @@ export function CalendarGridView({
   }
 
   const now = new Date();
-  const scrollTo = fromMinutes(Math.max(START_HOUR * 60, now.getHours() * 60 + now.getMinutes() - 90));
+  // Open on the hour before now, on a whole hour, so the first label is not cut off.
+  const scrollTo = fromMinutes(Math.max(START_HOUR, now.getHours() - 1) * 60);
   const taskOf = (item: CalendarItem | undefined) => (item && item.kind !== 'external' ? tasksById.get(item.taskId) : undefined);
 
   return (
@@ -214,6 +215,7 @@ export function CalendarGridView({
         startHour={START_HOUR}
         endHour={24}
         hourHeight={HOUR_HEIGHT}
+        maxAllDay={2}
         step={15}
         scrollTo={scrollTo}
         height="fill"

@@ -17,20 +17,28 @@ interface Props {
   onBlockMove?: (blockId: string, day: Date, startMinutes: number) => void;
 }
 
-const MAX_PER_DAY = 4;
+const MAX_PER_DAY = 3;
 
 function itemAppearsOn(item: CalendarItem, key: string): boolean {
   if (item.kind === 'deadline') return item.date === key;
   if (item.kind === 'range') return item.startDate <= key && item.endDate >= key;
-  if (item.kind === 'block') return item.allDay && dayKey(item.start) === key;
-  return item.allDay && dayKey(item.start) === key;
+  return dayKey(item.start) === key;
+}
+
+const hhmm = (date: Date) => `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+
+/** The start time a month pill shows in front of its title, as the kit's EventPill does; none for all-day items. */
+function itemTime(item: CalendarItem): string | undefined {
+  if (item.kind === 'deadline') return item.time ?? undefined;
+  if (item.kind === 'range') return undefined;
+  return item.allDay ? undefined : hhmm(item.start);
 }
 
 const toCalendarDate = (date: Date) => new CalendarDate(date.getFullYear(), date.getMonth() + 1, date.getDate());
 const toDate = (day: CalendarDate) => new Date(day.year, day.month - 1, day.day);
 
 /** One item on one day, in the kit's EventPill look (identity bar on a secondary surface). */
-function MonthChip({ item, task, onSelectTask }: { item: CalendarItem; task?: Task; onSelectTask: (task: Task) => void }) {
+function MonthChip({ item, time, task, onSelectTask }: { item: CalendarItem; time?: string; task?: Task; onSelectTask: (task: Task) => void }) {
   const kind = item.kind;
   const identity = item.kind === 'external' ? 'var(--calendar-external-accent)' : item.identityColor;
   const completed = item.kind !== 'external' && item.completed;
@@ -48,6 +56,7 @@ function MonthChip({ item, task, onSelectTask }: { item: CalendarItem; task?: Ta
       title={item.title}
     >
       {kind === 'deadline' && <span className="mindoist-month-deadline-shape shrink-0" aria-hidden="true" />}
+      {time && <span className="shrink-0 font-normal text-muted tabular-nums">{time}</span>}
       <span className={cn('truncate', completed && 'line-through')}>{item.title}</span>
     </button>
   );
@@ -68,11 +77,17 @@ export function MonthGrid({ anchorDate, items, tasksById, onSelectTask, onCreate
     const lookup = new Map<string, CalendarItem>();
     for (const date of dates) {
       const key = dayKey(date);
-      for (const item of items) {
-        if (!itemAppearsOn(item, key)) continue;
+      const today = items.filter(item => itemAppearsOn(item, key));
+      // A task already planned that day shows once, as its block, not again as its deadline.
+      const blocked = new Set(today.flatMap(item => (item.kind === 'block' ? [item.taskId] : [])));
+      const shown = today
+        .filter(item => !(item.kind === 'deadline' && blocked.has(item.taskId)))
+        .map(item => ({ item, time: itemTime(item) }))
+        .sort((left, right) => (left.time ?? '').localeCompare(right.time ?? ''));
+      for (const { item, time } of shown) {
         const id = `${item.id}@${key}`;
         lookup.set(id, item);
-        list.push({ id, title: item.title, date: key });
+        list.push({ id, title: item.title, date: key, time });
       }
     }
     return { events: list, itemsByEventId: lookup };
@@ -91,12 +106,12 @@ export function MonthGrid({ anchorDate, items, tasksById, onSelectTask, onCreate
           const item = itemsByEventId.get(event.id);
           if (!item) return null;
           const task = item.kind === 'external' ? undefined : tasksById.get(item.taskId);
-          return <MonthChip item={item} task={task} onSelectTask={onSelectTask} />;
+          return <MonthChip item={item} time={event.time} task={task} onSelectTask={onSelectTask} />;
         }}
         onCreate={day => onCreateAllDay(day.toString())}
         onEventMove={(id, day) => {
           const item = itemsByEventId.get(id);
-          if (item?.kind === 'deadline') onMoveDeadline?.(item.taskId, day.toString(), null);
+          if (item?.kind === 'deadline') onMoveDeadline?.(item.taskId, day.toString(), item.time);
           else if (item?.kind === 'block') onBlockMove?.(item.block.id, toDate(day), item.start.getHours() * 60 + item.start.getMinutes());
         }}
         onDropItem={(dropped, day) => {

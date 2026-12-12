@@ -7,15 +7,13 @@ function uniqueEmail() {
   return `e2e-timeline-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.test`;
 }
 
-// The view switcher is a dropdown (Akiflow-style day counts), so picking a
-// view means opening the combobox and choosing an option.
+// The view switcher is a segmented control (Month, Week, 5 days, 3 days, Day).
 async function selectView(page: Page, label: string) {
-  await page.getByTestId('calendar-view-switch').click();
-  await page.getByRole('option', { name: label, exact: true }).click();
+  await page.getByTestId('calendar-view-switch').getByRole('radio', { name: label, exact: true }).click();
 }
 
 async function expectView(page: Page, label: string) {
-  await expect(page.getByTestId('calendar-view-switch')).toHaveText(label);
+  await expect(page.getByTestId('calendar-view-switch').getByRole('radio', { name: label, exact: true })).toHaveAttribute('aria-checked', 'true');
 }
 
 async function register(page: Page) {
@@ -37,7 +35,7 @@ async function addTask(page: Page, value: string, title: string) {
   await expect(page.locator('[data-testid^="task-title-"]').filter({ hasText: title }).first()).toBeVisible();
 }
 
-const HOUR_PX = 56;
+const HOUR_PX = 48;
 const FIRST_HOUR = 6;
 
 /** The kit TimeGrid scrolls inside itself and opens at the current time: start every pointer test from 06:00. */
@@ -94,23 +92,23 @@ test('[CALENDAR-01] week/day timeline deep link is time-based, persistent, and r
   await register(page);
   await addTask(page, 'Design review today 10am p1', 'Design review');
   await addTask(page, 'Write notes today 2pm p3', 'Write notes');
-  await page.goto('/calendar?view=week&plan=0');
+  await page.goto('/calendar?view=5day&plan=0');
 
-  await selectView(page, '7 days');
+  await selectView(page, 'Week');
   await expect(page.locator('.mindoist-calendar-grid')).toBeVisible();
   await expect(page.locator('[data-calendar-kind="deadline"]').filter({ hasText: 'Design review' }).first()).toBeVisible();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('mindoist:calendar:view'))).toBe('timeGridWeek');
 
-  await selectView(page, '1 day');
+  await selectView(page, 'Day');
   await expect.poll(() => page.evaluate(() => localStorage.getItem('mindoist:calendar:view'))).toBe('timeGridDay');
   await page.reload();
-  await expectView(page, '1 day');
+  await expectView(page, 'Day');
 
   const viewports = [
-    { width: 375, height: 812, view: '1 day' },
-    { width: 768, height: 1024, view: '7 days' },
-    { width: 1024, height: 768, view: '7 days' },
-    { width: 1440, height: 900, view: '7 days' },
+    { width: 375, height: 812, view: 'Day' },
+    { width: 768, height: 1024, view: 'Week' },
+    { width: 1024, height: 768, view: 'Week' },
+    { width: 1440, height: 900, view: 'Week' },
   ] as const;
 
   for (const viewport of viewports) {
@@ -185,7 +183,7 @@ test('[CALENDAR-02] dragging a calendar task updates and persists its scheduled 
   const draggedLabel = await calendarBlock(page, 'Drag schedule').getAttribute('aria-label');
 
   await page.reload();
-  await expectView(page, '7 days');
+  await expectView(page, 'Week');
   await expect(calendarBlock(page, 'Drag schedule')).toHaveAttribute('aria-label', draggedLabel!);
   expect(pageErrors).toEqual([]);
 });
@@ -241,7 +239,7 @@ test('[CALENDAR-03] a task date range stays continuous across week rows and view
     page.locator('.mindoist-month-event.is-deadline').filter({ hasText: 'Continuous launch range' }),
   ).toHaveCount(1);
 
-  await selectView(page, '7 days');
+  await selectView(page, 'Week');
   await expect(
     page.getByRole('button', { name: /^Continuous launch range, .*All day$/ }).first(),
   ).toBeVisible();
@@ -265,7 +263,7 @@ test('[CALENDAR-04] selecting a time range creates a task with persisted planned
   await page.mouse.move(box.x + box.width / 2, yAt(9));
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2, yAt(9, 30), { steps: 4 });
-  await page.mouse.move(box.x + box.width / 2, yAt(10, 5), { steps: 4 });
+  await page.mouse.move(box.x + box.width / 2, yAt(10), { steps: 4 });
   await page.mouse.up();
 
   await expect(page.getByTestId('global-quick-capture')).toBeVisible();

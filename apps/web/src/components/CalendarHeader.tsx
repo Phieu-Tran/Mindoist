@@ -1,58 +1,34 @@
-import { LayoutSideContentLeft as PanelLeftOpen, LayoutSideContentLeft as PanelLeftClose, Calendar as CalendarIcon } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
-import { Button, ToggleButton, ToggleButtonGroup } from '@heroui/react';
-
-interface Props {
-  panelOpen: boolean;
-  togglePanel: () => void;
-  hasGcalEvents: boolean;
-}
+import { ToggleButton, ToggleButtonGroup } from '@heroui/react';
 
 const PRIORITIES = [1, 2, 3, 4] as const;
 
-export function CalendarHeader({ panelOpen, togglePanel, hasGcalEvents }: Props) {
+/** The colour key under the calendar, in the kit calendar's legend style (a short bar and a word). */
+export function CalendarLegend({ hasGcalEvents }: { hasGcalEvents: boolean }) {
   const { t } = useTranslation('tasks');
-
   return (
-    <div className="calendar-header-row">
-      <CalendarIcon className="h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
-      <h2 className="calendar-header-title">{t('sidebar.calendar')}</h2>
-      <div className="calendar-legend" role="list" aria-label={t('calendar.priorityLegend')}>
-        {PRIORITIES.map(priority => (
-          <span key={priority} role="listitem" data-testid={`calendar-legend-p${priority}`} className="calendar-legend-item">
-            <span className={`calendar-priority-dot calendar-priority-p${priority}`} aria-hidden="true" />
-            {t(`calendar.priority${priority}`)}
-          </span>
-        ))}
-        {hasGcalEvents && (
-          <span role="listitem" className="calendar-legend-item">
-            <span className="calendar-priority-dot calendar-priority-google" aria-hidden="true" />
-            {t('calendar.google')}
-          </span>
-        )}
-      </div>
-      <Button
-        isIconOnly
-        size="sm"
-        variant={panelOpen ? 'secondary' : 'ghost'}
-        onPress={togglePanel}
-        className="calendar-panel-toggle"
-        aria-label={panelOpen ? t('calendar.closePanel') : t('calendar.openPanel')}
-        aria-pressed={panelOpen}
-      >
-        {panelOpen ? <PanelLeftClose aria-hidden="true" /> : <PanelLeftOpen aria-hidden="true" />}
-      </Button>
-    </div>
+    <ul className="calendar-legend flex flex-wrap gap-3 px-1 text-xs text-muted" aria-label={t('calendar.priorityLegend')}>
+      {PRIORITIES.map(priority => (
+        <li key={priority} data-testid={`calendar-legend-p${priority}`} className="flex items-center gap-1.5">
+          <span className={`calendar-priority-dot calendar-priority-p${priority}`} aria-hidden="true" />
+          {t(`calendar.priority${priority}`)}
+        </li>
+      ))}
+      {hasGcalEvents && (
+        <li className="flex items-center gap-1.5">
+          <span className="calendar-priority-dot calendar-priority-google" aria-hidden="true" />
+          {t('calendar.google')}
+        </li>
+      )}
+    </ul>
   );
 }
 
 /**
- * Phone-only Plan / Calendar switch. It lives outside the calendar canvas
- * because the canvas is hidden while the planning panel is open on a phone —
- * inside it, the switch disappeared together with the calendar and there was
- * no way back to the grid.
+ * Phone-only Plan / Calendar switch. It lives outside the calendar card because
+ * the card is hidden while the planning panel is open on a phone.
  */
-export function CalendarMobileModeSwitch({ panelOpen, togglePanel }: Pick<Props, 'panelOpen' | 'togglePanel'>) {
+export function CalendarMobileModeSwitch({ panelOpen, togglePanel }: { panelOpen: boolean; togglePanel: () => void }) {
   const { t } = useTranslation('tasks');
   return (
     <ToggleButtonGroup
