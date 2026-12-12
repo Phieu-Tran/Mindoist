@@ -740,7 +740,12 @@
       "moveTomorrow": "Dời sang mai · {{title}}",
       "cleanShutdown": "Đã khép ngày gọn gàng. Không có task bị trượt."
     },
-    "noFreeSlotToday": "Hôm nay không còn khoảng trống cho task này."
+    "noFreeSlotToday": "Hôm nay không còn khoảng trống cho task này.",
+    "newTask": "Việc mới",
+    "gridHint": "Kéo qua khoảng trống để thêm việc, kéo một khối để dời, kéo mép dưới để đổi độ dài.",
+    "monthHint": "Nhấp đúp vào một ngày để thêm việc, kéo việc và hạn chót sang ngày khác.",
+    "dueOn": "hạn {{date}}",
+    "minutes": "{{count}} phút"
   },
   "summary": {
     "eyebrow": "Nhịp tiến độ",

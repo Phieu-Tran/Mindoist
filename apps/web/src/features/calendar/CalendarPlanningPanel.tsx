@@ -4,7 +4,6 @@ import type { Task, TimeBlock, UpdateTaskRequest, UpdateTimeBlockRequest } from 
 import { effectiveTaskColor } from '@/lib/task-colors';
 import { PlannerPanel, type PlannerItem } from '@/ui/blocks/planner-panel/component';
 import { PlanningCeremony } from '@/components/PlanningCeremony';
-import { PersistentResizablePanel } from '@/components/PersistentResizablePanel';
 import { dayKey } from './grid/time-grid';
 
 interface Props {
@@ -19,21 +18,19 @@ interface Props {
   onUpdateTimeBlock: (id: string, request: UpdateTimeBlockRequest) => Promise<void> | void;
   /** Puts the task in the next free slot today (the Schedule button). */
   onScheduleTask?: (task: Task) => void;
+  /** Closes the panel (the × in its header). */
+  onClose?: () => void;
 }
 
-function duration(minutes: number): string {
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return hours ? `${hours}:${String(rest).padStart(2, '0')}` : `${rest}m`;
-}
 
 /**
- * The calendar's Plan panel: the day's numbers (PlanningCeremony) above the kit's
- * PlannerPanel — today, overdue and the backlog by project, searchable, dragged
- * onto a day or a time, or placed with Schedule in the next free slot today.
+ * The calendar's Plan column, on the right as in the kit's calendar page: the kit's
+ * PlannerPanel (today, overdue and the backlog by project, searchable, dragged onto
+ * a day or a time, or placed with Schedule in the next free slot today), then the
+ * day's numbers (PlanningCeremony).
  */
-export function CalendarPlanningPanel({ tasks, todayTasks, backlogTasks, projects, timeBlocks, workHoursPerDay, onSelectTask, onUpdateTask, onUpdateTimeBlock, onScheduleTask }: Props) {
-  const { t } = useTranslation('tasks');
+export function CalendarPlanningPanel({ tasks, todayTasks, backlogTasks, projects, timeBlocks, workHoursPerDay, onSelectTask, onUpdateTask, onUpdateTimeBlock, onScheduleTask, onClose }: Props) {
+  const { t, i18n } = useTranslation('tasks');
   const today = dayKey(new Date());
   const overdue = useMemo(() => tasks
     .filter(task => !task.completedAt && Boolean(task.deadline?.date && task.deadline.date < today))
@@ -50,6 +47,10 @@ export function CalendarPlanningPanel({ tasks, todayTasks, backlogTasks, project
     return [...result.entries()].sort(([left], [right]) => left === '__inbox__' ? -1 : right === '__inbox__' ? 1 : 0);
   }, [backlogTasks, projectMap, t]);
   const tasksById = useMemo(() => new Map(tasks.concat(todayTasks, backlogTasks).map(task => [task.id, task])), [backlogTasks, tasks, todayTasks]);
+  const shortDate = useMemo(() => {
+    const format = new Intl.DateTimeFormat(i18n.language, { month: 'short', day: 'numeric', year: 'numeric' });
+    return (key: string) => format.format(new Date(`${key}T12:00:00`));
+  }, [i18n.language]);
   const items = useMemo<PlannerItem[]>(() => {
     const toItem = (task: Task, group: string, overdueItem = false): PlannerItem => {
       const projectColor = task.projectId ? projectMap.get(task.projectId)?.color : null;
@@ -60,7 +61,10 @@ export function CalendarPlanningPanel({ tasks, todayTasks, backlogTasks, project
         group,
         duration: task.estimateMin && task.estimateMin > 0 ? task.estimateMin : undefined,
         color: identity ? `var(--color-project-${identity}, var(--accent))` : undefined,
-        meta: [overdueItem && task.deadline?.date ? task.deadline.date : null, task.estimateMin ? duration(task.estimateMin) : null].filter(Boolean).join(' · ') || undefined,
+        meta: [
+          task.deadline?.date ? t('calendar.dueOn', { date: shortDate(task.deadline.date) }) : null,
+          task.estimateMin ? t('calendar.minutes', { count: task.estimateMin }) : null,
+        ].filter(Boolean).join(' · ') || undefined,
         overdue: overdueItem,
       };
     };
@@ -69,11 +73,22 @@ export function CalendarPlanningPanel({ tasks, todayTasks, backlogTasks, project
       ...overdue.map(task => toItem(task, t('calendar.panelOverdue'), true)),
       ...groups.flatMap(([, group]) => group.tasks.map(task => toItem(task, `${t('calendar.panelBacklog')} · ${group.label}`))),
     ];
-  }, [groups, overdue, projectMap, t, todayTasks]);
+  }, [groups, overdue, projectMap, shortDate, t, todayTasks]);
 
   return (
-    <PersistentResizablePanel className="calendar-panel flex shrink-0 flex-col gap-3 overflow-hidden" label={t('calendar.planningPanel')} storageKey="mindoist:panel:calendar-plan-width" defaultWidth={300} minWidth={240} maxWidth={480}>
-      <div className="shrink-0 rounded-3xl bg-surface p-3 shadow-surface">
+    <aside className="calendar-panel flex w-80 shrink-0 flex-col gap-4 overflow-y-auto" aria-label={t('calendar.planningPanel')}>
+      <PlannerPanel
+        data-testid="calendar-planner"
+        className="shrink-0"
+        title={t('calendar.planningPanel')}
+        description={t('calendar.planningPanelHint')}
+        items={items}
+        emptyText={t('calendar.panelEmptyBacklog')}
+        onClose={onClose}
+        onOpen={id => { const task = tasksById.get(id); if (task) onSelectTask(task); }}
+        onSchedule={onScheduleTask ? id => { const task = tasksById.get(id); if (task) onScheduleTask(task); } : undefined}
+      />
+      <div className="shrink-0 rounded-3xl bg-surface p-4 shadow-surface">
         <PlanningCeremony
           tasks={tasks}
           timeBlocks={timeBlocks}
@@ -91,16 +106,6 @@ export function CalendarPlanningPanel({ tasks, todayTasks, backlogTasks, project
           }}
         />
       </div>
-      <PlannerPanel
-        data-testid="calendar-planner"
-        className="min-h-0 flex-1 overflow-y-auto"
-        title={t('calendar.planningPanel')}
-        description={t('calendar.planningPanelHint')}
-        items={items}
-        emptyText={t('calendar.panelEmptyBacklog')}
-        onOpen={id => { const task = tasksById.get(id); if (task) onSelectTask(task); }}
-        onSchedule={onScheduleTask ? id => { const task = tasksById.get(id); if (task) onScheduleTask(task); } : undefined}
-      />
-    </PersistentResizablePanel>
+    </aside>
   );
 }

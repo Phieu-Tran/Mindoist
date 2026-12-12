@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Button } from '@heroui/react';
+import { Alert, Button, Card } from '@heroui/react';
+import { PageHeader } from '@/ui/blocks/page-header/component';
 import type { Countdown, Task, UpdateTaskRequest } from '@mindoist/shared/types';
 import type { GCalEvent } from '../hooks/useApi';
 import { cn } from '@/lib/utils';
-import { CalendarHeader, CalendarMobileModeSwitch } from './CalendarHeader';
+import { CalendarLegend, CalendarMobileModeSwitch } from './CalendarHeader';
 import { CalendarToolbar, type CalendarViewType } from './CalendarToolbar';
 import { CalendarGridView } from '@/features/calendar/grid';
 import { dayKey, monthDates, threeDayDates, weekDates, workWeekDates } from '@/features/calendar/grid/time-grid';
@@ -75,12 +76,12 @@ function viewDates(view: CalendarViewType, anchor: Date): Date[] {
   return [new Date(anchor)];
 }
 
-function viewTitle(view: CalendarViewType, anchor: Date, dates: Date[]): string {
-  if (view === 'dayGridMonth') return anchor.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-  if (dates.length === 1) return dates[0].toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+function viewTitle(view: CalendarViewType, anchor: Date, dates: Date[], locale?: string): string {
+  if (view === 'dayGridMonth') return anchor.toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+  if (dates.length === 1) return dates[0].toLocaleDateString(locale, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   const first = dates[0];
   const last = dates.at(-1)!;
-  return `${first.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – ${last.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
+  return `${first.toLocaleDateString(locale, { month: 'short', day: 'numeric' })} – ${last.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' })}`;
 }
 
 function moveAnchor(anchor: Date, view: CalendarViewType, direction: -1 | 1): Date {
@@ -103,7 +104,7 @@ export function CalendarView({
   workHoursPerDay = 8,
   onNavigateSearch,
 }: Props) {
-  const { t } = useTranslation('tasks');
+  const { t, i18n } = useTranslation('tasks');
   const initialSearch = useMemo(() => new URLSearchParams(window.location.search), []);
   const [view, setView] = useState<CalendarViewType>(() => VIEW_BY_URL_PARAM[initialSearch.get('view') ?? ''] ?? 'timeGridWeek');
   const [anchorDate, setAnchorDate] = useState(() => dateFromSearch(initialSearch.get('date')));
@@ -300,51 +301,70 @@ export function CalendarView({
     });
   }, [anchorDate, view, writeSearch]);
 
+  const newTask = useCallback(() => {
+    const today = new Date();
+    const visibleToday = dates.some(date => dayKey(date) === dayKey(today));
+    const date = dayKey(visibleToday ? today : dates[0]);
+    if (view === 'dayGridMonth') {
+      void onCreateTask({ date, allDay: true });
+      return;
+    }
+    const pad = (value: number) => String(value).padStart(2, '0');
+    const startHour = visibleToday ? Math.min(22, today.getHours() + 1) : 9;
+    void onCreateTask({ date, startTime: `${pad(startHour)}:00`, endTime: `${pad(startHour + 1)}:00`, allDay: false });
+  }, [dates, onCreateTask, view]);
+
   return (
-    <div className={cn('calendar-layout flex h-full min-h-0 gap-3', panelOpen && 'calendar-layout-plan-open')}>
-      <CalendarMobileModeSwitch panelOpen={panelOpen} togglePanel={togglePanel} />
-      {panelOpen && <CalendarPlanningPanel tasks={tasks} todayTasks={todayTasks} backlogTasks={backlogTasks} projects={projects} timeBlocks={projection?.timeBlocks ?? []} workHoursPerDay={workHoursPerDay} onSelectTask={onSelectTask} onUpdateTask={onUpdateTask} onUpdateTimeBlock={handleBlockProgress} onScheduleTask={handleScheduleTask} />}
-      <div className="calendar-canvas flex min-w-0 flex-1 flex-col">
-        <div className="calendar-view">
-          {/* One bar: panel toggle, period navigation, the period itself, the
-              legend and the view switch. The header and toolbar rows used to
-              stack and spend ~115px before the first hour line. */}
-          <div className="calendar-topbar">
-          <CalendarHeader panelOpen={panelOpen} togglePanel={togglePanel} hasGcalEvents={gcalEvents.length > 0} />
-          <span className="sr-only">{t('calendar.timelineHint')}</span>
+    <div className={cn('calendar-layout flex h-full min-h-0 flex-col', panelOpen && 'calendar-layout-plan-open')}>
+      <PageHeader
+        className="mb-4"
+        pretitle={t('sidebar.calendar')}
+        title={viewTitle(view, anchorDate, dates, i18n.language)}
+        description={view === 'dayGridMonth' ? t('calendar.monthHint') : t('calendar.gridHint')}
+        actions={(
           <CalendarToolbar
-            title={viewTitle(view, anchorDate, dates)}
             view={view}
             todayDisabled={dates.some(date => dayKey(date) === dayKey(new Date()))}
+            panelOpen={panelOpen}
             onPrev={() => navigate(-1)}
             onNext={() => navigate(1)}
             onToday={goToday}
             onChangeView={changeView}
+            onTogglePanel={togglePanel}
+            onNewTask={newTask}
           />
-          </div>
-          {(projectionError || projectionLoadError) && (
-            <Alert status="danger" role="alert" className="mb-2">
-              <Alert.Indicator />
-              <Alert.Content><Alert.Description>{projectionError || (projectionLoadError instanceof Error ? projectionLoadError.message : t('calendar.projectionLoadFailed'))}</Alert.Description></Alert.Content>
-              <Button size="sm" variant="secondary" onPress={() => { setProjectionError(null); void loadProjection(); }}>{t('calendar.retry')}</Button>
-            </Alert>
-          )}
-          <CalendarGridView
-            anchorDate={anchorDate}
-            projection={projection}
-            tasks={tasks}
-            projects={projects}
-            gcalEvents={gcalEvents}
-            countdowns={countdowns}
-            view={view}
-            onSelectTask={onSelectTask}
-            onCreateTask={onCreateTask}
-            onTaskDrop={handleTaskDrop}
-            onBlockMove={handleBlockMove}
-            onBlockResize={handleBlockResize}
-            onMoveDeadline={handleMoveDeadline}
-          />
+        )}
+      />
+      <CalendarMobileModeSwitch panelOpen={panelOpen} togglePanel={togglePanel} />
+      {(projectionError || projectionLoadError) && (
+        <Alert status="danger" role="alert" className="mb-3">
+          <Alert.Indicator />
+          <Alert.Content><Alert.Description>{projectionError || (projectionLoadError instanceof Error ? projectionLoadError.message : t('calendar.projectionLoadFailed'))}</Alert.Description></Alert.Content>
+          <Button size="sm" variant="secondary" onPress={() => { setProjectionError(null); void loadProjection(); }}>{t('calendar.retry')}</Button>
+        </Alert>
+      )}
+      <div className="calendar-body flex min-h-0 flex-1 gap-4">
+        <div className="calendar-canvas flex min-w-0 flex-1 flex-col gap-3">
+          <Card className="calendar-view min-h-0 flex-1 overflow-hidden p-0">
+            <CalendarGridView
+              anchorDate={anchorDate}
+              projection={projection}
+              tasks={tasks}
+              projects={projects}
+              gcalEvents={gcalEvents}
+              countdowns={countdowns}
+              view={view}
+              onSelectTask={onSelectTask}
+              onCreateTask={onCreateTask}
+              onTaskDrop={handleTaskDrop}
+              onBlockMove={handleBlockMove}
+              onBlockResize={handleBlockResize}
+              onMoveDeadline={handleMoveDeadline}
+            />
+          </Card>
+          <CalendarLegend hasGcalEvents={gcalEvents.length > 0} />
         </div>
+        {panelOpen && <CalendarPlanningPanel tasks={tasks} todayTasks={todayTasks} backlogTasks={backlogTasks} projects={projects} timeBlocks={projection?.timeBlocks ?? []} workHoursPerDay={workHoursPerDay} onSelectTask={onSelectTask} onUpdateTask={onUpdateTask} onUpdateTimeBlock={handleBlockProgress} onScheduleTask={handleScheduleTask} onClose={togglePanel} />}
       </div>
     </div>
   );

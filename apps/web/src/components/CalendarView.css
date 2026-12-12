@@ -1,54 +1,7 @@
-.calendar-view {
-  display: flex;
-  height: 100%;
-  min-height: 0;
-  flex-direction: column;
-  overflow: hidden;
-  border-radius: calc(var(--radius) * 3);
-  background: var(--surface);
-  box-shadow: var(--surface-shadow);
-  padding: 1rem 1.1rem 0.75rem;
-}
+/* Calendar page: PageHeader with the actions, then the calendar card and, when
+   Plan is on, the planning column on the right (the kit calendar page layout). */
 
-/* Single top bar. The two row components stay (tests and the HeroUI skin
-   address their parts) but lay out as one flex line through `display:
-   contents`; `order` gives the reading order: panel toggle, navigation,
-   period title, legend, view switch. */
-.calendar-topbar {
-  display: flex;
-  min-height: 2.5rem;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  padding: 0 0.1rem 0.7rem;
-}
-
-.calendar-header-row,
-.calendar-toolbar { display: contents; }
-
-/* The view is already named in the sidebar and the page title; the heading
-   stays for assistive tech only. */
-.calendar-header-row > svg { display: none; }
-.calendar-header-title {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.calendar-panel-toggle { order: 0; }
-
-.calendar-toolbar-nav { order: 1; display: flex; align-items: center; gap: 0.3rem; }
-.calendar-toolbar-title { order: 2; min-width: 0; flex: 1; margin: 0 0 0 0.35rem; overflow: hidden; color: var(--foreground); font-size: 1.15rem; font-weight: 650; letter-spacing: -0.02em; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
-.calendar-toolbar-views { order: 4; min-width: 7.5rem; }
-
-/* Legend: a quiet key, not a row of buttons. */
-.calendar-legend { order: 3; display: flex; align-items: center; gap: 0.75rem; }
-.calendar-legend-item { display: inline-flex; align-items: center; gap: 0.3rem; color: var(--muted); font-size: 0.7rem; font-weight: 500; white-space: nowrap; }
-.calendar-priority-dot { width: 7px; height: 7px; flex-shrink: 0; border-radius: 50%; }
+.calendar-priority-dot { width: 4px; height: 12px; flex-shrink: 0; border-radius: 999px; }
 .calendar-priority-p1 { background: var(--color-p1); }
 .calendar-priority-p2 { background: var(--color-p2); }
 .calendar-priority-p3,
@@ -70,21 +23,17 @@
 
 .calendar-mobile-mode { display: none; }
 
-/* When the bar gets tight the legend drops to its own line under it and
-   scrolls sideways if it has to; it never pushes the controls around. */
-@media (max-width: 1180px) {
-  .calendar-legend { order: 5; width: 100%; overflow-x: auto; }
+/* Below xl the planning column would squeeze the grid: it drops under it. */
+@media (max-width: 1279px) {
+  .calendar-layout-plan-open .calendar-body { flex-direction: column; }
+  .calendar-layout-plan-open .calendar-body .calendar-panel { width: 100%; overflow: visible; }
+  .calendar-layout-plan-open .calendar-canvas { min-height: 36rem; }
 }
 
 @media (max-width: 767px) {
-  .calendar-layout { display: block; height: calc(100dvh - 8.5rem); min-height: 36rem; }
-  .calendar-layout .calendar-canvas { height: calc(100% - 3.25rem); }
-  .calendar-layout .calendar-panel { width: 100% !important; min-height: calc(100dvh - 13.5rem); }
+  .calendar-layout { height: auto; min-height: calc(100dvh - 8.5rem); }
+  .calendar-layout .calendar-canvas { min-height: calc(100dvh - 16rem); }
   .calendar-layout-plan-open .calendar-canvas { display: none; }
-  .calendar-view { padding: 0.75rem; }
   .calendar-panel-toggle { display: none; }
-  .calendar-mobile-mode { display: flex; margin-bottom: 0.5rem; }
-  .calendar-toolbar-title { min-width: 100%; order: -1; margin-left: 0; }
-  .calendar-toolbar-views { margin-left: auto; }
+  .calendar-mobile-mode { display: flex; margin-bottom: 0.75rem; }
 }
-

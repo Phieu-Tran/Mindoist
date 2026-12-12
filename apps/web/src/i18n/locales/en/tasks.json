@@ -742,7 +742,12 @@
       "moveTomorrow": "Move tomorrow · {{title}}",
       "cleanShutdown": "Day closed cleanly. Nothing slipped."
     },
-    "noFreeSlotToday": "No free time left today for this task."
+    "noFreeSlotToday": "No free time left today for this task.",
+    "newTask": "New task",
+    "gridHint": "Drag across empty time to add a task, drag a block to move it, its bottom edge to resize it.",
+    "monthHint": "Double-click a day to add a task, drag tasks and deadlines between days.",
+    "dueOn": "due {{date}}",
+    "minutes": "{{count}} min"
   },
   "summary": {
     "eyebrow": "Your momentum",

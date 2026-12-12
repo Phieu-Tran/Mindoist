@@ -80,7 +80,7 @@ describe('CalendarView custom engine', () => {
     const overdue = makeTask({ id: 'overdue', title: 'Renew certificate', deadline: { date: '2000-07-29' } });
     renderCalendar({ tasks: [overdue], todayTasks: [todayTask], workHoursPerDay: 6 });
     expect(screen.getByText('Time blocked').parentElement).toHaveTextContent('0h / 6h');
-    expect(screen.getByText('3:00')).toBeInTheDocument();
+    expect(screen.getByText('180 min')).toBeInTheDocument();
     const planner = screen.getByTestId('calendar-planner');
     expect(within(planner).getByText('Renew certificate')).toBeInTheDocument();
     expect(within(planner).getByText('Today work')).toBeInTheDocument();
@@ -88,8 +88,7 @@ describe('CalendarView custom engine', () => {
 
   it('deep-links view, date and panel state through validated search values', async () => {
     renderCalendar();
-    fireEvent.click(screen.getByTestId('calendar-view-switch'));
-    fireEvent.click(within(screen.getByRole('listbox')).getByText('Month'));
+    fireEvent.click(within(screen.getByTestId('calendar-view-switch')).getByRole('radio', { name: 'Month' }));
     await waitFor(() => expect(window.location.search).toContain('view=month'));
     expect(window.location.search).toContain('date=2026-08-12');
     expect(window.location.search).toContain('plan=false');

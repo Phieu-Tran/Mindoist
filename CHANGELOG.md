@@ -2,6 +2,16 @@
 
 Notable changes to Mindoist, grouped by date. This project doesn't cut versioned releases yet — entries are dated instead.
 
+## 2026-12-12 (Calendar page like the kit)
+
+### Changed
+- The calendar page follows the kit's calendar page: the period is the page title (with a one-line hint), and one row holds the views (Month, Week, 5 days, 3 days, Day), previous / Today / next, Plan and "New task". The calendar is one flat card; the colour key sits under it.
+- The planning column moved to the right of the calendar (fixed width, with a close button); the day's capacity card sits under the planner. Planner items read "due Dec 8, 2026 · 30 min".
+- Month view shows timed blocks and deadlines too, with their start time in front of the title; a task planned that day shows once.
+
+### Fixed
+- Dragging a deadline with a time to another day in month view kept the date but dropped the time.
+
 ## 2026-12-12 (Kit 0.1.2: calendar, task rows, task panel)
 
 ### Changed
