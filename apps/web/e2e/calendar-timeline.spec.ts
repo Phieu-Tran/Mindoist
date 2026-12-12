@@ -35,7 +35,7 @@ async function addTask(page: Page, value: string, title: string) {
   await expect(page.locator('[data-testid^="task-title-"]').filter({ hasText: title }).first()).toBeVisible();
 }
 
-const HOUR_PX = 56;
+const HOUR_PX = 48;
 const FIRST_HOUR = 6;
 
 /** The kit TimeGrid scrolls inside itself and opens at the current time: start every pointer test from 06:00. */
@@ -263,7 +263,7 @@ test('[CALENDAR-04] selecting a time range creates a task with persisted planned
   await page.mouse.move(box.x + box.width / 2, yAt(9));
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2, yAt(9, 30), { steps: 4 });
-  await page.mouse.move(box.x + box.width / 2, yAt(10, 5), { steps: 4 });
+  await page.mouse.move(box.x + box.width / 2, yAt(10), { steps: 4 });
   await page.mouse.up();
 
   await expect(page.getByTestId('global-quick-capture')).toBeVisible();

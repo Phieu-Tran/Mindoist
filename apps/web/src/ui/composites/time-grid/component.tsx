@@ -52,6 +52,11 @@ export interface TimeGridProps extends DomProps {
   isEventEditable?: (e: CalendarEvent) => boolean
   /** With onEventChange: whether this event's end can be dragged (default: when it is editable). */
   isEventResizable?: (e: CalendarEvent) => boolean
+  /**
+   * Mindoist: all-day events shown per day before a "+N more" button that opens the whole row; all of them when not
+   * set.
+   */
+  maxAllDay?: number
   /** Extra class and attributes for an event's box, e.g. a state class or a test id. */
   eventAttributes?: (e: CalendarEvent) => { className?: string } & Record<`data-${string}`, string | undefined>
   locale?: string
@@ -132,6 +137,7 @@ export function TimeGrid({
   renderEvent,
   isEventEditable,
   isEventResizable,
+  maxAllDay,
   eventAttributes,
   locale: localeProp,
   className,
@@ -160,6 +166,7 @@ export function TimeGrid({
     e: number
   } | null>(null)
   const [said, setSaid] = useState('')
+  const [allDayOpen, setAllDayOpen] = useState(false)
   const suppressClick = useRef(false)
   const hintId = useId()
   const dragRef = useRef<Drag | null>(null)
@@ -404,10 +411,14 @@ export function TimeGrid({
         <div className="flex border-b border-separator">
           <div className="flex w-14 shrink-0 items-center justify-end pe-2 text-[11px] text-muted">{t('timegrid.allDay')}</div>
           <div className="grid flex-1" style={gridCols}>
-            {dayList.map((d) => (
+            {dayList.map((d) => {
+              const dayAllDay = allDay.filter((e) => e.date === d.toString())
+              const cap = maxAllDay != null && !allDayOpen ? maxAllDay : dayAllDay.length
+              const hidden = dayAllDay.length - cap
+              return (
               <div key={d.toString()} className="flex min-w-0 flex-col gap-1 border-s border-separator p-1">
-                {allDay
-                  .filter((e) => e.date === d.toString())
+                {dayAllDay
+                  .slice(0, cap)
                   .map((e) => (
                     <div
                       key={e.id}
@@ -424,8 +435,27 @@ export function TimeGrid({
                       {e.title}
                     </div>
                   ))}
+                {hidden > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setAllDayOpen(true)}
+                    className="rounded-md px-1.5 py-0.5 text-start text-[11px] font-medium text-muted outline-none hover:bg-default focus-visible:ring-2 focus-visible:ring-focus"
+                  >
+                    {t('calendar.more', { count: hidden })}
+                  </button>
+                )}
+                {allDayOpen && maxAllDay != null && dayAllDay.length > maxAllDay && (
+                  <button
+                    type="button"
+                    onClick={() => setAllDayOpen(false)}
+                    className="rounded-md px-1.5 py-0.5 text-start text-[11px] font-medium text-muted outline-none hover:bg-default focus-visible:ring-2 focus-visible:ring-focus"
+                  >
+                    {t('timegrid.showLess')}
+                  </button>
+                )}
               </div>
-            ))}
+              )
+            })}
           </div>
         </div>
       )}

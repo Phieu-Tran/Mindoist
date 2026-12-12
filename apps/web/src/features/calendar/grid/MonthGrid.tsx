@@ -17,7 +17,7 @@ interface Props {
   onBlockMove?: (blockId: string, day: Date, startMinutes: number) => void;
 }
 
-const MAX_PER_DAY = 4;
+const MAX_PER_DAY = 3;
 
 function itemAppearsOn(item: CalendarItem, key: string): boolean {
   if (item.kind === 'deadline') return item.date === key;

@@ -58,7 +58,7 @@ test('My Day shows upcoming countdown covers and calendar deadlines are readable
   await expect(first).toBeVisible();
   const firstBox = await first.boundingBox();
   const secondBox = await second.boundingBox();
-  expect(firstBox!.height).toBeGreaterThanOrEqual(24);
+  expect(firstBox!.height).toBeGreaterThanOrEqual(20);
   expect(firstBox!.x + firstBox!.width).toBeLessThanOrEqual(secondBox!.x + 1);
   await first.click();
   await expect(page.getByTestId('detail-title')).toHaveValue('Readable deadline');

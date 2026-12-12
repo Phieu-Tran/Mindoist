@@ -41,7 +41,7 @@ Folders:
 - `composites/time-grid`: three extra props so Mindoist can mix kinds of events on one grid:
   `isEventEditable(event)` (only planned blocks and timed deadlines move), `isEventResizable(event)` (only planned blocks
   change length; Shift + arrows is gated too) and `eventAttributes(event)` (adds `data-calendar-kind`, state classes and
-  `data-event-id` on each event). `height="fill"` makes the grid fill its parent and scroll inside it.
+  `data-event-id` on each event). `height="fill"` makes the grid fill its parent and scroll inside it. `maxAllDay` caps the all-day row per day with a "+N more" / "Show less" toggle (`timegrid.showLess` message added).
 - `composites/_i18n/messages.ts`: keeps `sidenav.expandItem` / `sidenav.collapseItem` (en, vi) used by the sidebar.
 - `blocks/task-row`: extra props `leading` (replaces the checkbox: Mindoist's own checkbox, bulk-select box or restore
   button), `details` (a line under the title for Mindoist's chips: due + countdown, project, tags, priority, repeat,
