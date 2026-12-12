@@ -2,6 +2,11 @@
 
 Notable changes to Mindoist, grouped by date. This project doesn't cut versioned releases yet — entries are dated instead.
 
+## 2026-12-12 (Open tabs pick up new deploys)
+
+### Fixed
+- A tab left open kept running the old build after a deploy until it was hard-reloaded. The app now checks for a new version every 30 minutes and whenever the tab comes back into view, and switches to it on the next screen change or when the tab is in the background, so nothing being typed is lost.
+
 ## 2026-12-12 (Calendar page like the kit)
 
 ### Changed

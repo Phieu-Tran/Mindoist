@@ -1,5 +1,8 @@
 /// <reference types="vite/client" />
 
+/** False in E2E builds, which must not register the service worker. */
+declare const __MINDOIST_PWA__: boolean;
+
 interface ImportMetaEnv {
   readonly VITE_API_URL?: string;
   readonly VITE_API_REGION?: string;
