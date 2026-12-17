@@ -1,6 +1,6 @@
 'use client'
 
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { Button, ListBox, SearchField, Select, ToggleButton, ToggleButtonGroup } from '@heroui/react'
 import { Xmark } from '@gravity-ui/icons'
 import type { DomProps } from '../../composites/_dom/dom'
@@ -26,10 +26,24 @@ export interface FilterSelect {
   width?: string
 }
 
+export interface FilterSegments {
+  'aria-label': string
+  options: FilterOption[]
+  value: string
+  onChange: (id: string) => void
+  /** Visible name before the group ("Status"), useful when there are several groups. Also names the group. */
+  label?: string
+  /** Stable key when there are several groups; default the aria-label. */
+  id?: string
+}
+
 export interface FilterBarProps extends DomProps {
   search?: { value: string; onChange: (value: string) => void; placeholder?: string; 'aria-label': string }
-  /** One status at a time, with counts: All · Active · Invited. */
-  segments?: { 'aria-label': string; options: FilterOption[]; value: string; onChange: (id: string) => void }
+  /**
+   * One choice at a time, with counts: All · Active · Invited. Pass an array for several independent groups on one
+   * line (Status · Probe type); each keeps its own value.
+   */
+  segments?: FilterSegments | FilterSegments[]
   filters?: FilterSelect[]
   /** Shows "Clear filters" while `isFiltered`. */
   onClear?: () => void
@@ -41,32 +55,52 @@ export interface FilterBarProps extends DomProps {
 
 const ANY = '__any'
 
+function SegmentGroup({ group }: { group: FilterSegments }) {
+  const labelId = useId()
+  return (
+    <div className="flex max-w-full items-center gap-2">
+      {group.label && (
+        <span id={labelId} className="shrink-0 text-xs font-medium text-muted">
+          {group.label}
+        </span>
+      )}
+      <ToggleButtonGroup
+        aria-label={group.label ? undefined : group['aria-label']}
+        aria-labelledby={group.label ? labelId : undefined}
+        size="sm"
+        selectionMode="single"
+        disallowEmptySelection
+        selectedKeys={[group.value]}
+        onSelectionChange={(k) => {
+          const next = [...k][0]
+          if (next !== undefined) group.onChange(String(next))
+        }}
+        className="max-w-full justify-start overflow-x-auto"
+      >
+        {group.options.map((o, i) => (
+          <ToggleButton key={o.id} id={o.id}>
+            {i > 0 && <ToggleButtonGroup.Separator />}
+            {o.label}
+            {o.count !== undefined && <span className="ms-1 text-muted tabular-nums">{o.count}</span>}
+          </ToggleButton>
+        ))}
+      </ToggleButtonGroup>
+    </div>
+  )
+}
+
 /** Search, a status switch with counts and dropdown filters above a list or table, with one "Clear filters" (Tailwind Plus filters, Tabler table toolbar). */
 export function FilterBar({ search, segments, filters, onClear, isFiltered, end, className, ...rest }: FilterBarProps) {
   const { t } = useKitI18n()
+  const groups = segments ? (Array.isArray(segments) ? segments : [segments]) : []
   return (
     <div {...rest} className={['flex w-full flex-col gap-3', className].filter(Boolean).join(' ')}>
-      {segments && (
-        <ToggleButtonGroup
-          aria-label={segments['aria-label']}
-          size="sm"
-          selectionMode="single"
-          disallowEmptySelection
-          selectedKeys={[segments.value]}
-          onSelectionChange={(k) => {
-            const next = [...k][0]
-            if (next !== undefined) segments.onChange(String(next))
-          }}
-          className="max-w-full justify-start self-start overflow-x-auto"
-        >
-          {segments.options.map((o, i) => (
-            <ToggleButton key={o.id} id={o.id}>
-              {i > 0 && <ToggleButtonGroup.Separator />}
-              {o.label}
-              {o.count !== undefined && <span className="ms-1 text-muted tabular-nums">{o.count}</span>}
-            </ToggleButton>
+      {groups.length > 0 && (
+        <div className="flex max-w-full flex-wrap items-center gap-x-4 gap-y-2">
+          {groups.map((g) => (
+            <SegmentGroup key={g.id ?? g['aria-label']} group={g} />
           ))}
-        </ToggleButtonGroup>
+        </div>
       )}
       {(search || filters?.length || end || (onClear && isFiltered)) && (
         <div className="flex flex-wrap items-center gap-2">

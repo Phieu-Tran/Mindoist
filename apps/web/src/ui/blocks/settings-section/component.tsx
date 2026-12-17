@@ -13,14 +13,16 @@ export interface SettingsSectionProps extends DomProps {
   footer?: ReactNode
   /** Danger zone: red heading and a red outline around the fields. */
   tone?: 'default' | 'danger'
+  /** Heading above the fields instead of beside them, for wide content (permission matrices, tables, logs). */
+  stacked?: boolean
   className?: string
 }
 
 /** One group of settings: explanation on the left, fields on the right, actions under them; stacks on phones (Tabler settings, Tailwind Plus settings screens). */
-export function SettingsSection({ title, description, children, footer, tone = 'default', className, ...rest }: SettingsSectionProps) {
+export function SettingsSection({ title, description, children, footer, tone = 'default', stacked, className, ...rest }: SettingsSectionProps) {
   const danger = tone === 'danger'
   return (
-    <section {...rest} aria-label={title} className={['grid grid-cols-[minmax(0,1fr)] gap-4 py-6 first:pt-0 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]', className].filter(Boolean).join(' ')}>
+    <section {...rest} aria-label={title} className={['grid grid-cols-[minmax(0,1fr)] gap-4 py-6 first:pt-0', stacked ? '' : 'md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]', className].filter(Boolean).join(' ')}>
       <div className="flex flex-col gap-1">
         <h2 className={`font-semibold ${danger ? 'text-danger' : ''}`}>{title}</h2>
         {description && <p className="text-sm text-muted">{description}</p>}

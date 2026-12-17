@@ -1,8 +1,8 @@
 # Kit files in this project
 
-Copied from the Observability UI Kit (`E:\Observability UI Kit`), commit `f007be2`, on 2026-12-11; calendar and task pieces updated to kit 0.1.2 (commit `1bf7590`) on 2026-12-12.
-These are your files now: change them freely. To take kit fixes later, diff the kit folders between `1bf7590` and a newer commit
-(`git diff 1bf7590..HEAD -- src/<folder>` in the kit) and apply what you want. Its CHANGELOG.md says what changed.
+Copied from the Observability UI Kit (`E:\Observability UI Kit`), commit `f007be2`, on 2026-12-11; calendar and task pieces updated to kit 0.1.2 (commit `1bf7590`) on 2026-12-12; every copied folder brought up to kit 0.1.9 (commit `fc3836c`) on 2026-12-17.
+These are your files now: change them freely. To take kit fixes later, diff the kit folders between `fc3836c` and a newer commit
+(`git diff fc3836c..HEAD -- src/<folder>` in the kit) and apply what you want. Its CHANGELOG.md says what changed.
 
 Folders:
 - `blocks/auth-layout`
@@ -33,6 +33,7 @@ Folders:
 - `composites/shape`
 - `composites/side-nav`
 - `composites/sparkline`
+- `composites/statistic` (0.1.9: the landing page's marketing sections use it)
 - `composites/time-grid`
 - `composites/trending`
 
@@ -50,3 +51,8 @@ Folders:
   `inert`, `openLabel` (`null`: the title alone names the open button); vertical padding reads `--task-row-py` so the row density setting still applies.
 - `blocks/task-properties`: exports `TaskPropertyRow` (one label | value row in the same grid) so Mindoist's own pickers
   (project, priority, tags, colour, deadline, planned time, duration, repeat) sit in the kit property list.
+- `blocks/task-row` (0.1.9 merge): the kit's own bulk select, delete / restore, subtask drag, countdown and colour bar are
+  in the file but Mindoist does not turn them on (it passes its own via `leading` / `details`). `leading` wins over the
+  kit's start control. The app's `onDragOver` / `onDragLeave` / `onDrop` are chained after the kit's subtask-drop
+  handling instead of being replaced by it; `nativeDraggable={false}` still writes `draggable="false"`.
+- `blocks/stats-row`, `composites/side-nav`: an `attributes` prop (`data-*` on the card / the row's link) for test ids.
