@@ -2,6 +2,15 @@
 
 Notable changes to Mindoist, grouped by date. This project doesn't cut versioned releases yet — entries are dated instead.
 
+## 2026-12-17 (Kit 0.1.10: floating bulk bar, Settings cards, Summary numbers)
+
+### Changed
+- When tasks are picked, their actions (Select visible, Complete, Delete) float at the bottom of the screen, so they stay in reach on a long list; Escape or × clears the selection.
+- Settings › Appearance: theme, language and row density are picked from cards; the density cards show how far apart the rows sit.
+- Settings › Productivity: Pomodoro lengths and work hours per day have round − and + buttons.
+- Settings › Data: import and export are two cards, each with its own button.
+- Summary: the five numbers sit on one strip and roll to their new value when the range or project changes; completed reads "x / total", overdue turns red when there is any, and the period has a small trend line. The charts and "Planned vs actual" are dashboard tiles; "Planned vs actual" shows a loading placeholder and a Retry button when it cannot load.
+
 ## 2026-12-12 (Open tabs pick up new deploys)
 
 ### Fixed
