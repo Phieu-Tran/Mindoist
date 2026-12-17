@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
-import { Clock as Clock3, ArrowRotateLeft as RotateCcw } from '@gravity-ui/icons';
+import { Clock as Clock3 } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import type { TimeBlock } from '@mindoist/shared/types';
 import { useCalendarProjection } from '@/features/calendar/use-calendar-projection';
-import { Button } from './ui/button';
+import { KpiGroup } from '@/ui/composites/kpi-group/component';
+import { Widget } from '@/ui/composites/widget/component';
 
 interface Props {
   from: string;
@@ -62,35 +63,39 @@ export function SummaryPlannedActual({ from, to, taskIds, timeBlocks }: Props) {
   const progress = stats.plannedMin > 0 ? Math.min(100, Math.round((stats.actualMin / stats.plannedMin) * 100)) : 0;
   const variancePrefix = stats.varianceMin > 0 ? '+' : stats.varianceMin < 0 ? '−' : '';
 
+  // Kit Widget + KpiGroup: the tile owns the loading skeleton and the failed-with-Retry state.
+  const status = error ? 'error' : loading && stats.totalBlocks === 0 ? 'loading' : 'ready';
   return (
-    <article data-testid="summary-planned-actual" className="summary-panel col-span-full" aria-busy={loading}>
-      <div className="summary-panel-heading">
-        <div>
-          <h3 className="flex items-center gap-2"><Clock3 className="size-4 text-accent" aria-hidden="true" />{t('summary.plannedActual')}</h3>
-          <p>{t('summary.plannedActualDescription')}</p>
-        </div>
+    <Widget
+      data-testid="summary-planned-actual"
+      className="col-span-full"
+      title={<span className="flex items-center gap-2"><Clock3 className="size-4 text-accent" aria-hidden="true" />{t('summary.plannedActual')}</span>}
+      description={t('summary.plannedActualDescription')}
+      actions={(
         <span className="text-xs tabular-nums text-muted">
           {t('summary.blocksCompleted', { completed: stats.completedBlocks, total: stats.totalBlocks })}
         </span>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-4">
-        <div className="rounded-lg bg-default/55 p-3"><span className="text-xs text-muted">{t('summary.plannedTime')}</span><strong data-testid="summary-planned-minutes" className="mt-1 block text-xl tabular-nums">{formatMinutes(stats.plannedMin)}</strong></div>
-        <div className="rounded-lg bg-accent/8 p-3"><span className="text-xs text-muted">{t('summary.actualTime')}</span><strong data-testid="summary-actual-minutes" className="mt-1 block text-xl tabular-nums text-accent">{formatMinutes(stats.actualMin)}</strong></div>
-        <div className="rounded-lg bg-default/55 p-3"><span className="text-xs text-muted">{t('summary.variance')}</span><strong data-testid="summary-variance-minutes" className="mt-1 block text-xl tabular-nums">{variancePrefix}{formatMinutes(stats.varianceMin)}</strong></div>
-        <div className="rounded-lg bg-warning/10 p-3"><span className="text-xs text-muted">{t('summary.slippedBlocks')}</span><strong data-testid="summary-slipped-blocks" className="mt-1 block text-xl tabular-nums text-warning-foreground">{stats.slippedBlocks}</strong></div>
-      </div>
+      )}
+      status={status}
+      errorText={error}
+      onRetry={() => { void load(); }}
+      minHeight={120}
+    >
+      <KpiGroup
+        variant="secondary"
+        size="sm"
+        aria-label={t('summary.plannedActual')}
+        items={[
+          { id: 'planned', label: t('summary.plannedTime'), value: formatMinutes(stats.plannedMin), attributes: { 'data-testid': 'summary-planned-minutes' } },
+          { id: 'actual', label: t('summary.actualTime'), value: formatMinutes(stats.actualMin), attributes: { 'data-testid': 'summary-actual-minutes' } },
+          { id: 'variance', label: t('summary.variance'), value: `${variancePrefix}${formatMinutes(stats.varianceMin)}`, attributes: { 'data-testid': 'summary-variance-minutes' } },
+          { id: 'slipped', label: t('summary.slippedBlocks'), value: stats.slippedBlocks, tone: stats.slippedBlocks > 0 ? 'warning' : 'default', attributes: { 'data-testid': 'summary-slipped-blocks' } },
+        ]}
+      />
 
       <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-default" aria-label={t('summary.actualProgress', { progress })} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}>
         <div className="h-full rounded-full bg-accent transition-[width] motion-reduce:transition-none" style={{ width: `${progress}%` }} />
       </div>
-
-      {error && (
-        <div role="alert" className="mt-3 flex items-center justify-between gap-3 text-xs text-danger">
-          <span>{error}</span>
-          <Button type="button" variant="ghost" size="sm" onClick={() => { void load(); }}><RotateCcw className="mr-1 size-3" aria-hidden="true" />{t('calendar.retry')}</Button>
-        </div>
-      )}
-    </article>
+    </Widget>
   );
 }

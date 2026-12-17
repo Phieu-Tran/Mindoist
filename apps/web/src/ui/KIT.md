@@ -28,8 +28,13 @@ Folders:
 - `composites/app-shell`
 - `composites/bar-chart`
 - `composites/carousel`
+- `composites/cell` (0.1.10)
+- `composites/choice-cards` (0.1.10: Settings › Appearance)
 - `composites/chart-legend`
 - `composites/event-calendar`
+- `composites/item-card` (0.1.10: Settings › Data)
+- `composites/kpi-group` (0.1.10: Summary)
+- `composites/number-stepper` (0.1.10: Settings › Productivity)
 - `composites/number-value` (0.1.10: Statistic shows its value with it)
 - `composites/scroll-spy`
 - `composites/shape`
@@ -38,6 +43,7 @@ Folders:
 - `composites/statistic` (0.1.9: the landing page's marketing sections use it)
 - `composites/time-grid`
 - `composites/trending`
+- `composites/widget` (0.1.10: Summary tiles)
 
 ## Local changes
 
@@ -58,3 +64,6 @@ Folders:
   kit's start control. The app's `onDragOver` / `onDragLeave` / `onDrop` are chained after the kit's subtask-drop
   handling instead of being replaced by it; `nativeDraggable={false}` still writes `draggable="false"`.
 - `blocks/stats-row`, `composites/side-nav`: an `attributes` prop (`data-*` on the card / the row's link) for test ids.
+- `composites/kpi-group`: a KPI's `attributes` (`data-*` on its cell) for test ids.
+- `composites/number-stepper`: `inputProps` (`data-*` on the input) for test ids.
+- `composites/choice-cards`: `layout="tile"` keeps its columns on phones (up to 3 per row) instead of one card per row.

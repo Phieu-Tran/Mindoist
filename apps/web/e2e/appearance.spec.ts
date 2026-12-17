@@ -41,9 +41,9 @@ test('[appearance] dark mode persists across reload; the phone drawer and Settin
   await page.getByTestId('user-menu').click();
   await page.getByRole('menuitem', { name: 'Settings' }).click();
   await page.getByTestId('settings-tab-appearance').click();
-  await page.getByTestId('theme-light').click();
+  await page.getByTestId('theme-switcher').getByText('Light', { exact: true }).click();
   await expect(html).not.toHaveClass(/dark/);
-  await page.getByTestId('density-toggle').getByRole('radio', { name: 'Compact' }).click();
+  await page.getByTestId('density-toggle').getByText('Compact', { exact: true }).click();
   await expect(html).toHaveAttribute('data-density', 'compact');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 

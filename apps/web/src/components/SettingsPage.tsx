@@ -10,14 +10,15 @@ import {
   Form,
   Input,
   Label,
-  NumberField,
   Separator,
   Tabs,
   TextField,
-  ToggleButton,
-  ToggleButtonGroup,
 } from '@heroui/react';
+import { ArrowDownToLine, ArrowUpFromLine } from '@gravity-ui/icons';
 import { SettingRow, SettingsSection } from '@/ui/blocks/settings-section/component';
+import { RadioCardGroup } from '@/ui/composites/choice-cards/component';
+import { ItemCard, ItemCardGroup } from '@/ui/composites/item-card/component';
+import { NumberStepper } from '@/ui/composites/number-stepper/component';
 import { ThemeToggle } from './ThemeToggle';
 import { applyDensity, storedDensity, type Density } from './DensityToggle';
 import { GoogleConnectButton } from './GoogleConnectButton';
@@ -131,6 +132,16 @@ function AccountPanel({ user, onSetPassword }: Pick<Props, 'user' | 'onSetPasswo
   );
 }
 
+/** Three task rows drawn at the spacing of a density setting: the picture on its choice card. */
+function DensityGlyph({ density }: { density: Density }) {
+  const gap = density === 'compact' ? 'gap-[2px]' : density === 'cozy' ? 'gap-[4px]' : 'gap-[6px]';
+  return (
+    <span className={`flex w-5 flex-col ${gap}`} aria-hidden>
+      {[0, 1, 2].map(i => <span key={i} className="h-[2px] rounded-full bg-current" />)}
+    </span>
+  );
+}
+
 function AppearancePanel() {
   const { t, i18n } = useTranslation('tasks');
   const [density, setDensity] = useState<Density>(storedDensity);
@@ -143,43 +154,41 @@ function AppearancePanel() {
       </SettingsSection>
       <Separator />
       <SettingsSection title={t('settingsPage.language')} description={t('settingsPage.languageHint')}>
-        <ToggleButtonGroup
+        <RadioCardGroup
           aria-label={t('settingsPage.language')}
-          size="sm"
-          selectionMode="single"
-          disallowEmptySelection
-          selectedKeys={[language]}
-          onSelectionChange={keys => {
-            const [next] = [...keys];
+          columns={2}
+          value={language}
+          onChange={next => {
             if (next === 'en' || next === 'vi') void i18n.changeLanguage(next);
           }}
+          options={[
+            { id: 'vi', title: t('language.vi', { ns: 'common' }) },
+            { id: 'en', title: t('language.en', { ns: 'common' }) },
+          ]}
           data-testid="language-switcher"
-        >
-          <ToggleButton id="vi">{t('language.vi', { ns: 'common' })}</ToggleButton>
-          <ToggleButton id="en">{t('language.en', { ns: 'common' })}</ToggleButton>
-        </ToggleButtonGroup>
+        />
       </SettingsSection>
       <Separator />
       <SettingsSection title={t('settingsPage.density')} description={t('settingsPage.densityHint')}>
-        <ToggleButtonGroup
+        <RadioCardGroup
           aria-label={t('settingsPage.density')}
-          size="sm"
-          selectionMode="single"
-          disallowEmptySelection
-          selectedKeys={[density]}
-          onSelectionChange={keys => {
-            const [next] = [...keys];
+          columns={3}
+          layout="tile"
+          value={density}
+          onChange={next => {
             if (next === 'compact' || next === 'cozy' || next === 'comfortable') {
               setDensity(next);
               applyDensity(next);
             }
           }}
+          options={(['compact', 'cozy', 'comfortable'] as const).map(id => ({
+            id,
+            title: t(`settingsPage.density${id[0].toUpperCase()}${id.slice(1)}`),
+            description: t(`settingsPage.density${id[0].toUpperCase()}${id.slice(1)}Hint`),
+            icon: <DensityGlyph density={id} />,
+          }))}
           data-testid="density-toggle"
-        >
-          <ToggleButton id="compact">{t('settingsPage.densityCompact')}</ToggleButton>
-          <ToggleButton id="cozy">{t('settingsPage.densityCozy')}</ToggleButton>
-          <ToggleButton id="comfortable">{t('settingsPage.densityComfortable')}</ToggleButton>
-        </ToggleButtonGroup>
+        />
       </SettingsSection>
     </div>
   );
@@ -269,25 +278,29 @@ function ProductivityPanel({
           </Button>
         ) : undefined}
       >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <NumberField value={work} onChange={setWork} minValue={1} maxValue={120}>
-            <Label>{t('settingsPage.pomodoroWorkMinutes')}</Label>
-            <NumberField.Group>
-              <NumberField.DecrementButton />
-              <NumberField.Input data-testid="pomodoro-work-input" />
-              <NumberField.IncrementButton />
-            </NumberField.Group>
-            <Description>{t('settingsPage.pomodoroWorkMinutesHint')}</Description>
-          </NumberField>
-          <NumberField value={brk} onChange={setBrk} minValue={1} maxValue={60}>
-            <Label>{t('settingsPage.pomodoroBreakMinutes')}</Label>
-            <NumberField.Group>
-              <NumberField.DecrementButton />
-              <NumberField.Input data-testid="pomodoro-break-input" />
-              <NumberField.IncrementButton />
-            </NumberField.Group>
-            <Description>{t('settingsPage.pomodoroBreakMinutesHint')}</Description>
-          </NumberField>
+        <div className="grid gap-6 sm:grid-cols-2">
+          <NumberStepper
+            label={t('settingsPage.pomodoroWorkMinutes')}
+            description={t('settingsPage.pomodoroWorkMinutesHint')}
+            unit={t('settingsPage.minutesUnit')}
+            value={work}
+            onChange={setWork}
+            minValue={1}
+            maxValue={120}
+            size="sm"
+            inputProps={{ 'data-testid': 'pomodoro-work-input' }}
+          />
+          <NumberStepper
+            label={t('settingsPage.pomodoroBreakMinutes')}
+            description={t('settingsPage.pomodoroBreakMinutesHint')}
+            unit={t('settingsPage.minutesUnit')}
+            value={brk}
+            onChange={setBrk}
+            minValue={1}
+            maxValue={60}
+            size="sm"
+            inputProps={{ 'data-testid': 'pomodoro-break-input' }}
+          />
         </div>
       </SettingsSection>
       <Separator />
@@ -313,16 +326,17 @@ function ProductivityPanel({
           </Button>
         ) : undefined}
       >
-        <NumberField value={hours} onChange={setHours} minValue={1} maxValue={24} className="max-w-48">
-          <Label>{t('settingsPage.workHoursPerDay')}</Label>
-          <NumberField.Group>
-            <NumberField.DecrementButton />
-            <NumberField.Input data-testid="work-hours-input" />
-            <NumberField.IncrementButton />
-          </NumberField.Group>
-          <Description>{t('settingsPage.workHoursPerDayHint')}</Description>
-          <FieldError />
-        </NumberField>
+        <NumberStepper
+          label={t('settingsPage.workHoursPerDay')}
+          description={t('settingsPage.workHoursPerDayHint')}
+          unit={t('settingsPage.hoursUnit')}
+          value={hours}
+          onChange={setHours}
+          minValue={1}
+          maxValue={24}
+          size="sm"
+          inputProps={{ 'data-testid': 'work-hours-input' }}
+        />
       </SettingsSection>
     </div>
   );
@@ -404,18 +418,25 @@ export function SettingsPage({
           </Tabs.Panel>
 
           <Tabs.Panel id="data" className="min-w-0 flex-1">
-            <div data-testid="settings-panel-data">
-              <SettingsSection title={t('settingsPage.importTitle')} description={t('settingsPage.importHint')}>
-                <div>
-                  <Button variant="secondary" onPress={onGoToImport} data-testid="settings-go-to-import">{t('sidebar.import')}</Button>
-                </div>
-              </SettingsSection>
-              <Separator />
-              <SettingsSection title={t('settingsPage.exportTitle')} description={t('settingsPage.exportHint')}>
-                <div>
-                  <Button variant="secondary" onPress={onGoToExport} data-testid="settings-go-to-export">{t('sidebar.export')}</Button>
-                </div>
-              </SettingsSection>
+            <div data-testid="settings-panel-data" className="flex flex-col gap-4">
+              <div>
+                <h2 className="font-semibold">{labels.data}</h2>
+                <p className="text-sm text-muted">{t('settingsPage.dataHint')}</p>
+              </div>
+              <ItemCardGroup aria-label={labels.data}>
+                <ItemCard
+                  icon={<ArrowDownToLine />}
+                  title={t('settingsPage.importTitle')}
+                  description={t('settingsPage.importHint')}
+                  action={<Button size="sm" variant="secondary" onPress={onGoToImport} data-testid="settings-go-to-import">{t('sidebar.import')}</Button>}
+                />
+                <ItemCard
+                  icon={<ArrowUpFromLine />}
+                  title={t('settingsPage.exportTitle')}
+                  description={t('settingsPage.exportHint')}
+                  action={<Button size="sm" variant="secondary" onPress={onGoToExport} data-testid="settings-go-to-export">{t('sidebar.export')}</Button>}
+                />
+              </ItemCardGroup>
             </div>
           </Tabs.Panel>
 
