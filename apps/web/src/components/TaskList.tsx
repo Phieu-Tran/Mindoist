@@ -7,6 +7,8 @@ import { ArrowsRotateRight as Repeat, TriangleExclamation as AlertTriangle, Cale
 import { Checkbox } from './ui/checkbox';
 import { Skeleton } from './ui/skeleton';
 import { Button } from './ui/button';
+import { Button as HeroButton } from '@heroui/react';
+import { ActionBar } from '@/ui/composites/action-bar/component';
 import { EmptyBlock } from '@/ui/blocks/empty-block/component';
 import { KIT_DRAG_TYPE } from '@/ui/composites/_dom/drag';
 import { useCountdownLabel } from './DueCountdown';
@@ -445,65 +447,35 @@ function BulkActionBar({
   onClear: () => void;
   t: (k: string, opts?: any) => string;
 }) {
-  if (selectedCount === 0) return null;
-
+  // Kit ActionBar: floats at the bottom while tasks are picked, so the actions stay in reach on a long list;
+  // Escape or × clears the selection. Button text hides on phones (data-label).
   return (
-    <div data-testid="bulk-action-bar" className="mb-2 flex min-h-10 flex-wrap items-center gap-2 rounded-md border border-border/70 bg-default/35 px-2 py-1.5 text-xs text-muted">
-      <span data-testid="bulk-selected-count" className="mr-auto font-medium text-foreground">
-        {t('list.selectedCount', { count: selectedCount })}
-      </span>
+    <ActionBar
+      data-testid="bulk-action-bar"
+      isOpen={selectedCount > 0}
+      label={<span data-testid="bulk-selected-count">{t('list.selectedCount', { count: selectedCount })}</span>}
+      onClear={onClear}
+      aria-label={t('list.bulkActions')}
+    >
       {canSelectVisible && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          data-testid="bulk-select-visible"
-          onClick={onSelectVisible}
-          className="h-8 gap-1.5 px-2 text-xs"
-        >
-          <ListChecks className="h-3.5 w-3.5" />
-          {t('list.selectVisible')}
-        </Button>
+        <HeroButton size="sm" variant="ghost" data-testid="bulk-select-visible" onPress={onSelectVisible} aria-label={t('list.selectVisible')}>
+          <ListChecks />
+          <span data-label>{t('list.selectVisible')}</span>
+        </HeroButton>
       )}
       {onComplete && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          data-testid="bulk-complete"
-          disabled={!canComplete}
-          onClick={onComplete}
-          className="h-8 gap-1.5 px-2 text-xs"
-        >
-          <CheckCircle2 className="h-3.5 w-3.5" />
-          {t('list.bulkComplete')}
-        </Button>
+        <HeroButton size="sm" variant="ghost" data-testid="bulk-complete" isDisabled={!canComplete} onPress={onComplete} aria-label={t('list.bulkComplete')}>
+          <CheckCircle2 />
+          <span data-label>{t('list.bulkComplete')}</span>
+        </HeroButton>
       )}
       {onDelete && (
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          data-testid="bulk-delete"
-          onClick={onDelete}
-          className="h-8 gap-1.5 px-2 text-xs text-danger hover:text-danger"
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-          {t('list.bulkDelete')}
-        </Button>
+        <HeroButton size="sm" variant="danger-soft" data-testid="bulk-delete" onPress={onDelete} aria-label={t('list.bulkDelete')}>
+          <Trash2 />
+          <span data-label>{t('list.bulkDelete')}</span>
+        </HeroButton>
       )}
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon"
-        data-testid="bulk-clear"
-        aria-label={t('list.clearSelection')}
-        onClick={onClear}
-        className="h-8 w-8"
-      >
-        <X className="h-3.5 w-3.5" />
-      </Button>
-    </div>
+    </ActionBar>
   );
 }
 
@@ -787,7 +759,7 @@ export function TaskList({ tasks, loading, error, onToggle, onSelect, onBulkComp
 
       {displayTasks.length === 0 && !error && <EmptyState view={view || 'inbox'} t={t} />}
 
-      {bulkEnabled && selectedBulkTasks.length > 0 && !error && (
+      {bulkEnabled && !error && (
         <BulkActionBar
           selectedCount={selectedBulkTasks.length}
           canComplete={incompleteBulkTasks.length > 0}

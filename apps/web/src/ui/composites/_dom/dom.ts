@@ -23,3 +23,12 @@ export function mergeRefs<T>(...refs: (Ref<T> | undefined)[]): RefCallback<T> {
     }
   }
 }
+
+/**
+ * True while an input method (Vietnamese Telex / VNI, Japanese, Chinese, Korean…) is still composing a word. The Enter
+ * that confirms the word must not send, submit or pick a suggestion. Safari reports that Enter after `compositionend`
+ * with `isComposing` false, so keyCode 229 ("IME is processing") counts too.
+ */
+export function isComposing(e: { nativeEvent?: { isComposing?: boolean }; isComposing?: boolean; keyCode?: number }) {
+  return Boolean(e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229)
+}

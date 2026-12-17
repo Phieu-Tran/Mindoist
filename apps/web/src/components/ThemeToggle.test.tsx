@@ -43,7 +43,7 @@ describe('ThemeToggle', () => {
 
     await user.click(screen.getByTestId('theme-toggle'));
 
-    await waitFor(() => expect(screen.getByTestId('theme-dark')).toHaveAttribute('aria-checked', 'true'));
+    await waitFor(() => expect(screen.getByRole('radio', { name: /dark/i })).toBeChecked());
   });
 
   it('offers light, dark and system in Settings', async () => {
@@ -51,7 +51,7 @@ describe('ThemeToggle', () => {
     localStorage.setItem('theme', 'light');
     render(<ThemeToggle variant="segmented" />);
 
-    await user.click(screen.getByTestId('theme-system'));
+    await user.click(screen.getByRole('radio', { name: /system/i }));
 
     await waitFor(() => expect(localStorage.getItem('theme')).toBe('system'));
   });

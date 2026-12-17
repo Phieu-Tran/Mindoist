@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react';
-import { TriangleExclamation as AlertTriangle, ChartColumn as BarChart3, CircleCheck as CheckCircle2, Circle, Target } from '@gravity-ui/icons';
+import { ChartColumn as BarChart3, CircleCheck as CheckCircle2 } from '@gravity-ui/icons';
 import { useTranslation } from 'react-i18next';
 import type { Project, Tag, Task, TimeBlock } from '@mindoist/shared/types';
 import { Alert, Button, ListBox, Select, Skeleton, ToggleButton, ToggleButtonGroup } from '@heroui/react';
 import { PageHeader } from '@/ui/blocks/page-header/component';
-import { StatsRow } from '@/ui/blocks/stats-row/component';
-import { ChartCard } from '@/ui/blocks/chart-card/component';
+import { KpiGroup } from '@/ui/composites/kpi-group/component';
+import { Widget } from '@/ui/composites/widget/component';
 import { EmptyBlock } from '@/ui/blocks/empty-block/component';
 import { BarChart } from '@/ui/composites/bar-chart/component';
 import { cn } from '@/lib/utils';
@@ -284,14 +284,15 @@ export function SummaryDashboard({
         />
       ) : (
         <>
-          <StatsRow
-            columns={5}
+          {/* Kit KpiGroup: the five numbers on one surface, split by hairlines; values roll when the range or project changes. */}
+          <KpiGroup
+            aria-label={t('summary.title')}
             items={[
-              { id: 'total', label: t('summary.total'), value: stats.total, icon: <Target />, slot: 0, attributes: { 'data-testid': 'summary-total' } },
-              { id: 'open', label: t('summary.open'), value: stats.open, icon: <Circle />, slot: 3, attributes: { 'data-testid': 'summary-open' } },
-              { id: 'completed', label: t('summary.completed'), value: stats.completed, caption: `${stats.completionRate}%`, icon: <CheckCircle2 />, highlight: true, attributes: { 'data-testid': 'summary-completed' } },
-              { id: 'period', label: t(`summary.${range}`), value: stats.completedInPeriod, icon: <BarChart3 />, slot: 2, attributes: { 'data-testid': 'summary-completed-period' } },
-              { id: 'overdue', label: t('summary.overdue'), value: stats.overdue, icon: <AlertTriangle />, slot: 7, attributes: { 'data-testid': 'summary-overdue' } },
+              { id: 'total', label: t('summary.total'), value: stats.total, attributes: { 'data-testid': 'summary-total' } },
+              { id: 'open', label: t('summary.open'), value: stats.open, attributes: { 'data-testid': 'summary-open' } },
+              { id: 'completed', label: t('summary.completed'), value: stats.completed, of: stats.total, caption: `${stats.completionRate}%`, tone: stats.completed > 0 ? 'success' : 'default', attributes: { 'data-testid': 'summary-completed' } },
+              { id: 'period', label: t(`summary.${range}`), value: stats.completedInPeriod, data: trend.map(bucket => bucket.count), slot: 0, attributes: { 'data-testid': 'summary-completed-period' } },
+              { id: 'overdue', label: t('summary.overdue'), value: stats.overdue, tone: stats.overdue > 0 ? 'danger' : 'default', attributes: { 'data-testid': 'summary-overdue' } },
             ]}
           />
 
@@ -302,9 +303,10 @@ export function SummaryDashboard({
               taskIds={filteredTasks.map(task => task.id)}
               timeBlocks={timeBlocks}
             />
-            <ChartCard
+            <Widget
               title={t('summary.trend')}
               description={t('summary.trendDescription')}
+              legend={[{ label: t('summary.completed'), color: 0 }]}
               footer={<span className="sr-only">{t('summary.trendAria', { range: t(`summary.${range}`) })}</span>}
             >
               <BarChart
@@ -312,18 +314,18 @@ export function SummaryDashboard({
                 series={[{ id: 'completed', name: t('summary.completed'), data: trend.map(bucket => bucket.count), slot: 0 }]}
                 height={220}
               />
-            </ChartCard>
+            </Widget>
 
-            <ChartCard title={t('summary.byPriority')}>
+            <Widget title={t('summary.byPriority')}>
               <BarChart
                 orientation="horizontal"
                 showValues
                 categories={priorityData.map(item => priorityLabel(item.priority))}
                 series={[{ id: 'tasks', name: t('summary.total'), data: priorityData.map(item => item.count), slot: 3 }]}
               />
-            </ChartCard>
+            </Widget>
 
-            <ChartCard title={projectId === 'all' ? t('summary.byProject') : t('summary.projectTasks')}>
+            <Widget title={projectId === 'all' ? t('summary.byProject') : t('summary.projectTasks')}>
               {projectId === 'all' ? (
                 <BarChart
                   orientation="horizontal"
@@ -353,7 +355,7 @@ export function SummaryDashboard({
                   ))}
                 </ul>
               )}
-            </ChartCard>
+            </Widget>
           </div>
 
           <SummaryCalendar

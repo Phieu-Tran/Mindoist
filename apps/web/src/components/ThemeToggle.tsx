@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, ToggleButton, ToggleButtonGroup, Tooltip } from '@heroui/react';
+import { Button, Tooltip } from '@heroui/react';
+import { RadioCardGroup } from '@/ui/composites/choice-cards/component';
 import { Display, Moon, Sun } from '@gravity-ui/icons';
 import { applyTheme, getStoredTheme, resolveTheme, THEME_CHANGE_EVENT, type Theme } from '@/lib/appearance';
 
@@ -48,26 +49,23 @@ export function ThemeToggle({ variant = 'toggle' }: Props) {
   }, []);
 
   if (variant === 'segmented') {
+    // Settings: the kit's choice cards, one tile per theme.
     return (
-      <ToggleButtonGroup
+      <RadioCardGroup
         aria-label={t('appearance.label', { ns: 'common' })}
-        size="sm"
-        selectionMode="single"
-        disallowEmptySelection
-        selectedKeys={[theme]}
-        onSelectionChange={keys => {
-          const [next] = [...keys];
+        columns={3}
+        layout="tile"
+        value={theme}
+        onChange={next => {
           if (next === 'light' || next === 'dark' || next === 'system') setTheme(next);
         }}
+        options={OPTIONS.map(({ id, Icon }) => ({
+          id,
+          icon: <Icon />,
+          title: t(`appearance.${id}`, { ns: 'common', defaultValue: id }),
+        }))}
         data-testid="theme-switcher"
-      >
-        {OPTIONS.map(({ id, Icon }) => (
-          <ToggleButton key={id} id={id} data-testid={`theme-${id}`}>
-            <Icon />
-            {t(`appearance.${id}`, { ns: 'common', defaultValue: id })}
-          </ToggleButton>
-        ))}
-      </ToggleButtonGroup>
+      />
     );
   }
 
