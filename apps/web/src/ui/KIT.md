@@ -1,8 +1,8 @@
 # Kit files in this project
 
-Copied from the Observability UI Kit (`E:\Observability UI Kit`), commit `f007be2`, on 2026-12-11; calendar and task pieces updated to kit 0.1.2 (commit `1bf7590`) on 2026-12-12; every copied folder brought up to kit 0.1.9 (commit `fc3836c`) on 2026-12-17.
-These are your files now: change them freely. To take kit fixes later, diff the kit folders between `fc3836c` and a newer commit
-(`git diff fc3836c..HEAD -- src/<folder>` in the kit) and apply what you want. Its CHANGELOG.md says what changed.
+Copied from the Observability UI Kit (`E:\Observability UI Kit`), commit `f007be2`, on 2026-12-11; calendar and task pieces updated to kit 0.1.2 (commit `1bf7590`) on 2026-12-12; every copied folder brought up to kit 0.1.9 (commit `fc3836c`) and then 0.1.10 (commit `f9aea33`) on 2026-12-17.
+These are your files now: change them freely. To take kit fixes later, diff the kit folders between `f9aea33` and a newer commit
+(`git diff f9aea33..HEAD -- src/<folder>` in the kit) and apply what you want. Its CHANGELOG.md says what changed.
 
 Folders:
 - `blocks/auth-layout`
@@ -24,11 +24,13 @@ Folders:
 - `composites/_chart`
 - `composites/_dom`
 - `composites/_i18n`
+- `composites/action-bar` (0.1.10: DataTable's floating bulk bar uses it)
 - `composites/app-shell`
 - `composites/bar-chart`
 - `composites/carousel`
 - `composites/chart-legend`
 - `composites/event-calendar`
+- `composites/number-value` (0.1.10: Statistic shows its value with it)
 - `composites/scroll-spy`
 - `composites/shape`
 - `composites/side-nav`

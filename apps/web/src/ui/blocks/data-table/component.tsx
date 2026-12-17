@@ -4,6 +4,7 @@ import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'r
 import type { Key, Selection, SortDescriptor } from '@heroui/react'
 import { Button, Checkbox, Dropdown, Header, Input, Label, ListBox, Pagination, Select, Spinner, Table, TableLayout, Virtualizer } from '@heroui/react'
 import { ArrowDownToLine, ChevronRight, PencilToLine, Sliders } from '@gravity-ui/icons'
+import { ActionBar } from '../../composites/action-bar/component'
 import type { DomProps } from '../../composites/_dom/dom'
 import { useKitI18n } from '../../composites/_i18n/i18n'
 
@@ -71,6 +72,11 @@ export interface DataTableProps<T> extends DomProps {
   selectable?: boolean
   /** Shown above the table while rows are selected: buttons that act on the ids. */
   bulkActions?: (ids: string[], clear: () => void) => ReactNode
+  /**
+   * Where the bulk actions go: `toolbar` above the table (default), or `floating`, an ActionBar at the bottom of the
+   * window that stays in reach on long, scrolled tables.
+   */
+  bulkBar?: 'toolbar' | 'floating'
   /** Rows per page; 0 shows all. */
   pageSize?: number
   /** Controlled page (1-based); reset it to 1 when filters change. */
@@ -347,6 +353,7 @@ export function DataTable<T>({
   loading = false,
   selectable,
   bulkActions,
+  bulkBar = 'toolbar',
   pageSize: pageSizeIn = 10,
   page: pageProp,
   onPageChange,
@@ -482,6 +489,7 @@ export function DataTable<T>({
   }
 
   const showTools = Boolean(columnMenu || exportCsv)
+  const inlineBulk = Boolean(bulkActions) && bulkBar === 'toolbar'
   const renderRow = (r: T, depth: number): ReactNode => {
     const id = getRowId(r)
     const sub = getSubRows?.(r)
@@ -630,17 +638,17 @@ export function DataTable<T>({
 
   return (
     <div {...rest} className="flex w-full flex-col gap-4" aria-busy={loading || undefined}>
-      {(toolbar || showTools || (bulkActions && selectedIds.length > 0)) && (
+      {(toolbar || showTools || (inlineBulk && selectedIds.length > 0)) && (
         <div className="flex flex-wrap items-center gap-2">
           {toolbar}
-          {bulkActions && selectedIds.length > 0 && (
+          {inlineBulk && selectedIds.length > 0 && (
             <div className="ms-auto flex flex-wrap items-center gap-2" role="toolbar" aria-label={t('table.bulkActions')}>
               <span className="text-sm text-muted">{t('table.selected', { count: number(selectedIds.length) })}</span>
-              {bulkActions(selectedIds, clear)}
+              {bulkActions?.(selectedIds, clear)}
             </div>
           )}
           {showTools && (
-            <div className={`flex items-center gap-2 ${bulkActions && selectedIds.length > 0 ? '' : 'ms-auto'}`}>
+            <div className={`flex items-center gap-2 ${inlineBulk && selectedIds.length > 0 ? '' : 'ms-auto'}`}>
               {exportCsv && (
                 <Button size="sm" variant="secondary" onPress={doExport} isDisabled={total === 0}>
                   <ArrowDownToLine />
@@ -745,6 +753,11 @@ export function DataTable<T>({
             </Pagination>
           )}
         </div>
+      )}
+      {bulkActions && bulkBar === 'floating' && (
+        <ActionBar isOpen={selectedIds.length > 0} count={selectedIds.length} onClear={clear} aria-label={t('table.bulkActions')}>
+          {bulkActions(selectedIds, clear)}
+        </ActionBar>
       )}
     </div>
   )
