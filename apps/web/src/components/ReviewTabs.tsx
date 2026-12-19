@@ -25,10 +25,12 @@ export function ReviewTabs({ active, onSelect }: ReviewTabsProps) {
       className="mb-6 w-full"
       data-testid="review-tabs"
     >
-      <Tabs.ListContainer>
-        <Tabs.List aria-label={t('sidebar.review')}>
+      {/* From md up the row is as wide as its four tabs and starts at the page edge; stretched across a
+          wide page each tab became a 280 px slab. On phones it still fills the width. */}
+      <Tabs.ListContainer className="md:w-fit md:max-w-full">
+        <Tabs.List aria-label={t('sidebar.review')} className="md:min-w-0!">
           {TABS.map(({ view, key, Icon }) => (
-            <Tabs.Tab key={view} id={view} className="gap-2 whitespace-nowrap" data-testid={`review-tab-${view}`}>
+            <Tabs.Tab key={view} id={view} className="gap-2 whitespace-nowrap md:px-5" data-testid={`review-tab-${view}`}>
               <Icon aria-hidden="true" />
               {t(key)}
               <Tabs.Indicator />

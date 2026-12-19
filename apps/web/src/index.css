@@ -172,6 +172,12 @@
    only some rows had one, so the left side read as jagged. There the colour
    rings the round checkbox instead, and every row's checkbox is visible: the
    kit's control is a white box with a 4% ring, which vanishes on a white card. */
+/* The same white-on-white box sat in the task panel (title, sub-tasks, checklist):
+   every unchecked Mindoist checkbox gets the visible ring, list rows refine it below. */
+.mindoist-checkbox .checkbox__control {
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklch, var(--muted) 50%, transparent);
+}
+.mindoist-checkbox[data-selected="true"] .checkbox__control { box-shadow: none; }
 .task-list-card .task-row-density { padding-inline: 0.875rem; }
 .task-list-card .task-row-identity::before { display: none; }
 .task-list-card [data-testid^="task-toggle-"] .checkbox__control {

@@ -12,8 +12,8 @@ import { TaskList } from './components/TaskList';
 import { TaskInspectorBoundary as TaskInspector } from './components/TaskInspectorBoundary';
 import { TaskSideRail } from './components/TaskSideRail';
 import { CreateProjectDialog } from './components/CreateProjectDialog';
-import { SyncCenter } from './components/SyncCenter';
-import { Magnifier as Search } from '@gravity-ui/icons';
+import { FileText, Magnifier as Search, Plus } from '@gravity-ui/icons';
+import { EmptyBlock } from './ui/blocks/empty-block/component';
 import { GlobalQuickCapture } from './components/GlobalQuickCapture';
 import { matchesTaskSearch } from './features/command-bar/model';
 import { InboxProcess } from './components/InboxProcess';
@@ -263,6 +263,10 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
   const summary = useSummaryTasks(Boolean(user) && isSummaryView);
   const { notes, loading: notesLoading, error: notesError, addNote, updateNote, deleteNote, refetch: refetchNotes } = useNotes(Boolean(user) && isNotesView);
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
+  const createNote = async () => {
+    const note = await addNote({ title: '', content: '' });
+    setSelectedNote(note);
+  };
 
   const showToast = useCallback((toast: Omit<UndoToastState, 'id'>) => {
     setUndoToast({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, ...toast });
@@ -883,7 +887,6 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
 
   return (
     <>
-    <SyncCenter />
     <NotificationPermissionPrompt userId={user.id} />
     <ShortcutHelpDialog />
     <GlobalQuickCapture
@@ -1127,8 +1130,8 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
         </div>
       ) : isCountdownView ? (
         <div>
-          <PageHeader title={viewTitle} />
           <CountdownList
+            pageTitle={viewTitle}
             countdowns={countdowns}
             loading={countdownsLoading}
             error={countdownsError}
@@ -1142,27 +1145,38 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
         <ReviewTabs active={sidebarView} onSelect={view => handleSidebarSelect(view)} />
         <div className="flex h-full min-h-0">
           <section className="w-full min-w-0 overflow-y-auto md:max-w-md md:border-r md:border-border md:pr-4" aria-labelledby="notes-view-title">
-            <PageHeader id="notes-view-title" title={viewTitle} />
+            <PageHeader
+              id="notes-view-title"
+              title={viewTitle}
+              actions={notes.length > 0 && (
+                <HeroButton size="sm" variant="secondary" onPress={() => { void createNote(); }}>
+                  <Plus />
+                  {t('tasks:notes.create')}
+                </HeroButton>
+              )}
+            />
             <NoteList
               notes={notes}
               loading={notesLoading}
               error={notesError}
               selectedNoteId={selectedNote?.id}
               onSelect={(note) => setSelectedNote(note)}
-              onCreate={async () => {
-                const note = await addNote({ title: '', content: '' });
-                setSelectedNote(note);
-              }}
+              onCreate={() => { void createNote(); }}
               onDelete={(id) => { deleteNote(id); if (selectedNote?.id === id) setSelectedNote(null); }}
             />
           </section>
-          {selectedNote && (
+          {selectedNote ? (
             <NoteEditor
               note={selectedNote}
               onSave={updateNote}
               onClose={() => setSelectedNote(null)}
               onDelete={(id) => { deleteNote(id); setSelectedNote(null); }}
             />
+          ) : notes.length > 0 && (
+            // Desktop only: the pane beside the list says what it is for instead of sitting blank.
+            <div className="hidden min-w-0 flex-1 items-center justify-center ps-4 md:flex" data-testid="notes-empty-pane">
+              <EmptyBlock icon={<FileText />} title={t('tasks:notes.selectHint')} />
+            </div>
           )}
         </div>
         </div>
@@ -1225,6 +1239,8 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
       ) : (
         <div className="flex min-w-0 gap-4">
           <div className="@container min-w-0 flex-1">
+            {/* Outside the centred column, so the Review tabs start at the same edge on all four screens. */}
+            {sidebarView === 'completed' && <ReviewTabs active={sidebarView} onSelect={view => handleSidebarSelect(view)} />}
             {/* Rows used to stretch across the whole window: on a wide screen a
                 title and its chips sat at the far left of a 1,300 px line. The
                 column is centred: pinned to the left it left half of a wide
@@ -1233,7 +1249,6 @@ function AuthenticatedWorkspace({ user, setPassword, logout }: AuthenticatedWork
                 moves its countdowns and inbox notice into a right-hand column
                 and the task list keeps a readable width beside it. */}
             <div className={cn('mx-auto max-w-[66rem]', myDayRail && 'my-day-layout @6xl:grid @6xl:max-w-[92rem] @6xl:grid-cols-[minmax(0,1fr)_24rem] @6xl:items-start @6xl:gap-x-8')}>
-            {sidebarView === 'completed' && <ReviewTabs active={sidebarView} onSelect={view => handleSidebarSelect(view)} />}
             {sidebarView === 'today' && inboxProcessOpen ? (
               <InboxProcess
                 tasks={inboxTasks}

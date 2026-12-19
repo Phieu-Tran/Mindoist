@@ -849,7 +849,8 @@ export function TaskList({ tasks, loading, error, onToggle, onSelect, onBulkComp
             </div>
           </div>
         ))
-      ) : (
+      ) : displayTasks.length > 0 && (
+        // Not drawn when empty: a card with no rows is a stray hairline under the empty state.
         <div className="task-list-card flex flex-col overflow-hidden rounded-3xl bg-surface shadow-surface">
           {displayTasks.map((task, index) => (
             <TaskRow

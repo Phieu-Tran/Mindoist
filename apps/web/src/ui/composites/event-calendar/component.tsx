@@ -46,6 +46,12 @@ export interface EventCalendarProps extends DomProps {
   onEventMove?: (id: string, day: CalendarDate) => void
   /** A kit item (`setKitDrag`, e.g. a task from PlannerPanel or TaskRow) was dropped on a day. */
   onDropItem?: (item: KitDragItem, day: CalendarDate) => void
+  /** Leaves out the weeks at the end that hold no day of the month (a month then takes 4, 5 or 6 rows). */
+  trimWeeks?: boolean
+  /** Height of a week row in px, e.g. to fit the month in its container; the default is a fixed 7rem. */
+  rowHeight?: number
+  /** Smaller day numbers, padding and gaps, for a month that has to fit a short space. */
+  compact?: boolean
 }
 
 const iso = (d: CalendarDate) => d.toString()
@@ -94,6 +100,9 @@ export function EventCalendar({
   onCreate,
   onEventMove,
   onDropItem,
+  trimWeeks = false,
+  rowHeight,
+  compact = false,
   ref,
   ...rest
 }: EventCalendarProps) {
@@ -106,8 +115,10 @@ export function EventCalendar({
     const dow = first.toDate(tz).getDay()
     const offset = weekStartsOn === 'mon' ? (dow + 6) % 7 : dow
     const start = first.subtract({ days: offset })
-    return Array.from({ length: 6 }, (_, w) => Array.from({ length: 7 }, (_, d) => start.add({ days: w * 7 + d })))
-  }, [month, weekStartsOn, tz])
+    const all = Array.from({ length: 6 }, (_, w) => Array.from({ length: 7 }, (_, d) => start.add({ days: w * 7 + d })))
+    // After the first row, a week that starts outside the month lies wholly in the next one.
+    return trimWeeks ? all.filter((week, w) => w === 0 || week[0].month === month.month) : all
+  }, [month, weekStartsOn, tz, trimWeeks])
   const weekdays = weeks[0].map((d) => d.toDate(tz).toLocaleDateString(locale, { weekday: 'short' }))
   const byDay = useMemo(() => {
     const m = new Map<string, CalendarEvent[]>()
@@ -168,7 +179,7 @@ export function EventCalendar({
         <thead>
           <tr>
             {weekdays.map((d) => (
-              <th key={d} scope="col" className="border-b border-separator px-3 py-2.5 text-start text-xs font-medium text-muted">
+              <th key={d} scope="col" className={`border-b border-separator px-3 text-start text-xs font-medium text-muted ${compact ? 'py-1.5' : 'py-2.5'}`}>
                 {d}
               </th>
             ))}
@@ -203,7 +214,8 @@ export function EventCalendar({
                       if (ev) moveTo(ev, d)
                       else onDropItem?.(item, d)
                     }}
-                    className={`group h-28 border-e border-b border-separator p-1.5 align-top last:border-e-0 ${inSel(d) ? 'bg-accent-soft/60' : ''} ${outside ? 'text-muted' : ''} ${over === iso(d) ? 'bg-accent-soft outline-2 -outline-offset-2 outline-accent outline-dashed' : ''}`}
+                    style={rowHeight ? { height: rowHeight } : undefined}
+                    className={`group border-e border-b border-separator align-top last:border-e-0 ${rowHeight ? '' : 'h-28'} ${compact ? 'p-1' : 'p-1.5'} ${inSel(d) ? 'bg-accent-soft/60' : ''} ${outside ? 'bg-surface-secondary/40 text-muted' : ''} ${over === iso(d) ? 'bg-accent-soft outline-2 -outline-offset-2 outline-accent outline-dashed' : ''}`}
                   >
                     <div className="flex items-center justify-between gap-1">
                       {press ? (
@@ -214,14 +226,14 @@ export function EventCalendar({
                           onPress={() => press(d)}
                           aria-label={`${long}${items.length ? `, ${items.length} event${items.length === 1 ? '' : 's'}` : ''}`}
                           aria-current={isToday ? 'date' : undefined}
-                          className="size-7 min-w-0 rounded-full text-xs tabular-nums"
+                          className={`min-w-0 rounded-full text-xs tabular-nums ${compact ? 'size-6' : 'size-7'} ${outside && !isToday ? 'text-muted' : ''}`}
                         >
                           {d.day}
                         </Button>
                       ) : (
                         <span
                           aria-current={isToday ? 'date' : undefined}
-                          className={`inline-flex size-7 items-center justify-center rounded-full text-xs tabular-nums ${isToday ? 'bg-accent text-accent-foreground' : ''}`}
+                          className={`inline-flex items-center justify-center rounded-full text-xs tabular-nums ${compact ? 'size-6' : 'size-7'} ${isToday ? 'bg-accent text-accent-foreground' : ''}`}
                         >
                           {d.day}
                         </span>
@@ -233,13 +245,13 @@ export function EventCalendar({
                           variant="ghost"
                           onPress={() => onCreate(d)}
                           aria-label={t('calendar.newEvent', { day: long })}
-                          className="size-6 min-w-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+                          className={`min-w-0 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 ${compact ? 'size-5' : 'size-6'}`}
                         >
                           <Plus className="size-3.5" />
                         </Button>
                       )}
                     </div>
-                    <div className="mt-1 flex flex-col gap-1">
+                    <div className={`mt-1 flex flex-col ${compact ? 'gap-0.5' : 'gap-1'}`}>
                       {items.slice(0, extra > 0 ? maxPerDay - 1 : maxPerDay).map((e) => (
                         <div key={e.id}>{draw(e)}</div>
                       ))}

@@ -73,12 +73,6 @@ export function NoteList({ notes, loading, error, selectedNoteId, onSelect, onCr
 
   return (
     <div className="space-y-1" role="list" aria-label={t('sidebar.notes')}>
-      <div className="flex justify-end mb-2">
-        <Button size="sm" variant="outline" onClick={onCreate}>
-          <Plus className="w-4 h-4 mr-1" />
-          {t('notes.create')}
-        </Button>
-      </div>
       {notes.map(note => (
         <div
           key={note.id}

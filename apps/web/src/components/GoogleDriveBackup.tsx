@@ -88,10 +88,10 @@ export function GoogleDriveBackup({ gcalConnected, onConnectGoogle }: Props) {
 
   if (!gcalConnected) {
     return (
-      <div className="flex flex-col items-center gap-4 py-12 text-center">
-        <Cloud className="h-12 w-12 text-muted" />
+      <div className="flex flex-col items-center gap-3 rounded-2xl bg-surface-secondary px-4 py-8 text-center">
+        <Cloud className="h-8 w-8 text-muted" />
         <div>
-          <h3 className="text-lg font-semibold m-0">{t('drive.connectRequired')}</h3>
+          <h3 className="m-0 text-base font-semibold">{t('drive.connectRequired')}</h3>
           <p className="text-sm text-muted mt-1">{t('drive.connectDescription')}</p>
         </div>
         <Button onClick={onConnectGoogle} className="gap-2" data-testid="drive-connect-button">

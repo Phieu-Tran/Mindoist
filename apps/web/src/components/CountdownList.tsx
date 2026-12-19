@@ -4,6 +4,7 @@ import { Plus, Gift, TrashBin as Trash2, Pencil, Check } from '@gravity-ui/icons
 import { Button } from './ui/button';
 import { Alert } from '@heroui/react';
 import { EmptyBlock } from '@/ui/blocks/empty-block/component';
+import { PageHeader } from '@/ui/blocks/page-header/component';
 import { Input } from './ui/input';
 import { DatePicker, TimePicker } from './ui/date-picker';
 import { Switch } from './ui/switch';
@@ -12,6 +13,8 @@ import { TASK_COLOR_OPTIONS, taskColorClass } from '@/lib/task-colors';
 import type { Countdown, CreateCountdownRequest, UpdateCountdownRequest } from '@mindoist/shared/types';
 
 interface Props {
+  /** The page title; the sidebar's own name for this view when left out. */
+  pageTitle?: string;
   countdowns: Countdown[];
   loading: boolean;
   error: string | null;
@@ -47,7 +50,7 @@ function daysUntil(targetDate: string): number {
   return Math.round((targetKey.getTime() - todayKey.getTime()) / 86_400_000);
 }
 
-export function CountdownList({ countdowns, loading, error, onCreate, onUpdate, onDelete }: Props) {
+export function CountdownList({ pageTitle, countdowns, loading, error, onCreate, onUpdate, onDelete }: Props) {
   const { t, i18n } = useTranslation('tasks');
 
   // Sorting purely by targetDate puts an already-past countdown ahead of
@@ -150,13 +153,16 @@ export function CountdownList({ countdowns, loading, error, onCreate, onUpdate, 
         </Alert>
       )}
 
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <p className="m-0 text-sm text-muted">{countdowns.length ? t('countdown.compactHint') : t('countdown.compactEmptyHint')}</p>
-        <Button size="sm" onClick={startCreate} data-testid="countdown-add-toggle">
-          <Plus className="mr-1 h-4 w-4" />
-          {t('countdown.add')}
-        </Button>
-      </div>
+      <PageHeader
+        title={pageTitle ?? t('sidebar.countdown')}
+        description={countdowns.length ? t('countdown.compactHint') : t('countdown.compactEmptyHint')}
+        actions={(
+          <Button size="sm" onClick={startCreate} data-testid="countdown-add-toggle">
+            <Plus className="mr-1 h-4 w-4" />
+            {t('countdown.add')}
+          </Button>
+        )}
+      />
 
       {formOpen && (
         <form
@@ -281,9 +287,10 @@ export function CountdownList({ countdowns, loading, error, onCreate, onUpdate, 
                 key={countdown.id}
                 data-testid={`countdown-card-${countdown.id}`}
                 className={cn(
-                  'group relative flex min-h-44 flex-col justify-between overflow-hidden rounded-xl border',
+                  'group relative flex min-h-44 flex-col justify-between overflow-hidden rounded-3xl border',
                   taskColorClass(countdown.color),
-                  hasImage ? 'countdown-card-image' : 'countdown-card-flat',
+                  // No colour and no picture: a plain card like every other one, not a grey slab.
+                  hasImage ? 'countdown-card-image' : countdown.color ? 'countdown-card-flat' : 'border-transparent bg-surface text-foreground shadow-surface',
                 )}
               >
                 {hasImage && (

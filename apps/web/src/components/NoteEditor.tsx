@@ -67,7 +67,7 @@ export function NoteEditor({ note, onSave, onClose, onDelete }: Props) {
   }, [dirty, handleSave, onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-surface md:relative md:inset-auto md:ml-4 md:w-[32rem] md:overflow-hidden md:rounded-3xl md:shadow-surface">
+    <div className="fixed inset-0 z-50 flex flex-col bg-surface md:relative md:inset-auto md:ml-4 md:min-w-0 md:max-w-3xl md:flex-1 md:overflow-hidden md:rounded-3xl md:shadow-surface">
       {/* Header */}
       <div className="flex items-center gap-2 px-4 py-3 border-b border-separator shrink-0" aria-label={t('notes.editor')}>
         <HeroButton isIconOnly variant="ghost" className="md:hidden" onPress={handleClose} aria-label={t('notes.back')}>

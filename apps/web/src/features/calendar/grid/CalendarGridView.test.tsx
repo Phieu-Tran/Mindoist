@@ -139,4 +139,18 @@ describe('CalendarGridView (kit TimeGrid)', () => {
       onSelectTask={vi.fn()} onCreateTask={vi.fn()} />);
     expect(screen.getByRole('button', { name: /Pay rent, .*All day/ })).toBeInTheDocument();
   });
+
+  // The month has to fit one screen: it draws only the weeks that hold one of its days.
+  it.each([
+    ['2026-08-12', 6, '2026-07-27', '2026-09-06'], // starts on a Saturday, 31 days
+    ['2026-12-18', 5, '2026-11-30', '2027-01-03'],
+    ['2027-02-10', 4, '2027-02-01', '2027-02-28'], // Monday the 1st, 28 days
+  ])('shows %s as a month of %i weeks', (date, weeks, first, last) => {
+    const { container } = render(<CalendarGridView anchorDate={new Date(`${date}T12:00:00`)} view="dayGridMonth" projection={null} tasks={[]} onSelectTask={vi.fn()} onCreateTask={vi.fn()} />);
+    const rows = container.querySelectorAll('.mindoist-month-view tbody tr');
+    expect(rows).toHaveLength(weeks);
+    const label = (key: string) => new Date(`${key}T12:00:00`).toLocaleDateString('en', { weekday: 'long', month: 'long', day: 'numeric' });
+    expect(rows[0].querySelector('td button')).toHaveAccessibleName(label(first));
+    expect(rows[weeks - 1].querySelector('td:last-child button')).toHaveAccessibleName(label(last));
+  });
 });

@@ -146,10 +146,14 @@ export function SummaryCalendar({
     return grouped;
   }, [tasks]);
 
+  // Monday first, like the Calendar page and this card's own weekly review, and only
+  // the weeks that hold a day of the month (4, 5 or 6 rows, never a row of next month).
   const calendarDays = useMemo(() => {
+    const offset = (visibleMonth.getDay() + 6) % 7;
+    const daysInMonth = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 0).getDate();
     const start = new Date(visibleMonth);
-    start.setDate(1 - visibleMonth.getDay());
-    return Array.from({ length: 42 }, (_, index) => {
+    start.setDate(1 - offset);
+    return Array.from({ length: Math.ceil((offset + daysInMonth) / 7) * 7 }, (_, index) => {
       const date = new Date(start);
       date.setDate(start.getDate() + index);
       return date;
@@ -157,7 +161,8 @@ export function SummaryCalendar({
   }, [visibleMonth]);
 
   const weekdays = useMemo(() => Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(2026, 6, 19 + index, 12);
+    // 20 July 2026 is a Monday.
+    const date = new Date(2026, 6, 20 + index, 12);
     return date.toLocaleDateString(i18n.language, { weekday: 'short' });
   }), [i18n.language]);
 

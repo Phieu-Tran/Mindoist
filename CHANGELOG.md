@@ -2,6 +2,24 @@
 
 Notable changes to Mindoist, grouped by date. This project doesn't cut versioned releases yet — entries are dated instead.
 
+## 2026-12-19 (Month view fits the screen; a pass over the whole web app)
+
+### Changed
+- Calendar month view fits its card: the weeks share the height, so the whole month shows without scrolling on a laptop and fills the card on a large screen. Only the weeks that hold a day of the month are drawn (4, 5 or 6 rows), day numbers and chips are smaller, days of the neighbouring months are greyed, and a day shows as many lines as its row has room for before "+N more".
+- The calendar header is one row: the period on the left, the views and buttons on the right. The how-to line moved next to the colour key under the calendar.
+- Sync status moved into the top bar: a small icon while everything is saved, a labelled pill when offline, syncing, waiting or failing. Its panel closes on Escape or a click outside.
+- Summary's month grid starts on Monday, like the Calendar page and the weekly review, and no longer ends with a row of next month's days.
+- The Review tabs (Summary, Completed, Notes, Trash) are as wide as their labels and start at the same edge on all four screens.
+- Countdown has a normal page header with its button, and a countdown without a colour or picture is a white card like the others.
+- Notes: "New note" sits in the header, the pane beside the list says "Select a note to read or edit it", and the editor uses the free width.
+- Settings: the section list is left-aligned and only as tall as its items; the Google Calendar connect button is a real button; Google Drive has its own description and a smaller connect block.
+
+### Fixed
+- The floating "Synced" pill covered the Save button at the bottom of the task panel.
+- Checkboxes in the task panel (title, sub-tasks, checklist) were white on white; they have a visible ring now.
+- The password fields in Settings › Account touched the divider above them.
+- An empty list (for example an empty Trash) drew a stray line under its empty message.
+
 ## 2026-12-17 (Kit 0.1.10: floating bulk bar, Settings cards, Summary numbers)
 
 ### Changed

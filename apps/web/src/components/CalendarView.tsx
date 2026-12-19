@@ -317,10 +317,8 @@ export function CalendarView({
   return (
     <div className={cn('calendar-layout flex h-full min-h-0 flex-col', panelOpen && 'calendar-layout-plan-open')}>
       <PageHeader
-        className="mb-4"
-        pretitle={t('sidebar.calendar')}
+        className="mb-3"
         title={viewTitle(view, anchorDate, dates, i18n.language)}
-        description={view === 'dayGridMonth' ? t('calendar.monthHint') : t('calendar.gridHint')}
         actions={(
           <CalendarToolbar
             view={view}
@@ -362,7 +360,11 @@ export function CalendarView({
               onMoveDeadline={handleMoveDeadline}
             />
           </Card>
-          <CalendarLegend hasGcalEvents={gcalEvents.length > 0} />
+          {/* The how-to line sits with the legend, so the header stays one row and the grid gets the height. */}
+          <div className="flex items-center justify-between gap-4">
+            <CalendarLegend hasGcalEvents={gcalEvents.length > 0} />
+            <p className="calendar-hint hidden min-w-0 truncate pe-1 text-xs text-muted lg:block">{view === 'dayGridMonth' ? t('calendar.monthHint') : t('calendar.gridHint')}</p>
+          </div>
         </div>
         {panelOpen && <CalendarPlanningPanel tasks={tasks} todayTasks={todayTasks} backlogTasks={backlogTasks} projects={projects} timeBlocks={projection?.timeBlocks ?? []} workHoursPerDay={workHoursPerDay} onSelectTask={onSelectTask} onUpdateTask={onUpdateTask} onUpdateTimeBlock={handleBlockProgress} onScheduleTask={handleScheduleTask} onClose={togglePanel} />}
       </div>

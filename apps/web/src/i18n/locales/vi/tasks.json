@@ -473,6 +473,7 @@
   },
   "repeatBadge": "Lặp lại",
   "notes": {
+    "selectHint": "Chọn một ghi chú để đọc hoặc sửa",
     "loading": "Đang tải ghi chú",
     "editor": "Trình soạn thảo ghi chú",
     "titleLabel": "Tiêu đề ghi chú",
@@ -626,6 +627,7 @@
     "workHoursHint": "Dùng để cho biết một ngày đã kín lịch đến đâu.",
     "notificationsSection": "Nhắc nhở",
     "googleHint": "Hiện sự kiện Google Calendar và sao lưu lên Google Drive.",
+    "googleDriveHint": "Sao lưu công việc lên Google Drive và khôi phục khi cần.",
     "dataHint": "Đưa task từ ứng dụng khác vào, hoặc lấy một bản sao dữ liệu của bạn."
   },
   "countdown": {
