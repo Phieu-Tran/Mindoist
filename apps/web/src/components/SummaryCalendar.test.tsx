@@ -125,6 +125,16 @@ describe('SummaryCalendar', () => {
     expect(screen.getByTestId('summary-monthly-list')).toBeInTheDocument();
   });
 
+  it('lays the month out Monday first, without a row from the next month', () => {
+    renderCalendar();
+    // July 2026: Wednesday the 1st to Friday the 31st, five Monday-Sunday weeks.
+    const days = [...document.querySelectorAll('[data-testid^="summary-calendar-day-"]')].map(day => day.getAttribute('data-testid'));
+    expect(days).toHaveLength(35);
+    expect(days[0]).toBe('summary-calendar-day-2026-06-29');
+    expect(days.at(-1)).toBe('summary-calendar-day-2026-08-02');
+    expect(document.querySelector('.summary-weekdays')).toHaveTextContent(/^Mon.*Sun$/);
+  });
+
   it('reviews Monday through Sunday and navigates one week at a time', () => {
     renderCalendar();
 

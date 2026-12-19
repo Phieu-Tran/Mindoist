@@ -105,7 +105,9 @@ function AccountPanel({ user, onSetPassword }: Pick<Props, 'user' | 'onSetPasswo
       </SettingsSection>
       <Separator />
       <Form onSubmit={handleSubmit} data-testid="settings-password-form">
+        {/* First child of the form, so the kit's first:pt-0 would press it against the separator. */}
         <SettingsSection
+          className="first:pt-6"
           title={t('settingsPage.password')}
           description={t('settingsPage.passwordHint')}
           footer={(
@@ -375,10 +377,11 @@ export function SettingsPage({
           orientation={wide ? 'vertical' : 'horizontal'}
           className="flex min-w-0 flex-col gap-6 md:flex-row"
         >
-          <Tabs.ListContainer className="min-w-0 md:w-48 md:shrink-0">
-            <Tabs.List aria-label={t('settingsPage.title')}>
+          {/* The rail is as tall as its tabs, and each tab fills it with its label at the start, like a menu. */}
+          <Tabs.ListContainer className="min-w-0 md:w-48 md:shrink-0 md:self-start">
+            <Tabs.List aria-label={t('settingsPage.title')} className="md:w-full">
               {CATEGORIES.map(id => (
-                <Tabs.Tab key={id} id={id} data-testid={`settings-tab-${id}`}>
+                <Tabs.Tab key={id} id={id} data-testid={`settings-tab-${id}`} className="md:justify-start md:text-start">
                   {labels[id]}
                   <Tabs.Indicator />
                 </Tabs.Tab>
@@ -408,10 +411,11 @@ export function SettingsPage({
           <Tabs.Panel id="google" className="min-w-0 flex-1">
             <div data-testid="settings-panel-google">
               <SettingsSection title={t('settingsPage.googleCalendar')} description={t('settingsPage.googleCalendarHint')}>
-                <div><GoogleConnectButton /></div>
+                {/* A real button here: the header-sized ghost link read as a caption next to Drive's primary button. */}
+                <div><GoogleConnectButton className="h-9 rounded-full bg-default px-3.5 text-sm font-medium text-foreground hover:bg-default-hover" /></div>
               </SettingsSection>
               <Separator />
-              <SettingsSection title="Google Drive" description={t('settingsPage.googleHint')}>
+              <SettingsSection title="Google Drive" description={t('settingsPage.googleDriveHint')}>
                 <GoogleDriveBackup gcalConnected={gcalConnected} onConnectGoogle={onConnectGoogle} />
               </SettingsSection>
             </div>

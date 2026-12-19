@@ -24,6 +24,7 @@ import { projectColorClass } from '@/lib/project-colors';
 import { cn } from '@/lib/utils';
 import { useSyncInvalidation } from '@/hooks/useSyncInvalidation';
 import { ThemeToggle } from './ThemeToggle';
+import { SyncCenter } from './SyncCenter';
 import type { SidebarView } from '@/hooks/useApi';
 import type { Project, Tag } from '@mindoist/shared/types';
 
@@ -279,6 +280,7 @@ export function WorkspaceLayout({
             <Plus />
             <span className="hidden sm:inline">{t('quickAdd.add')}</span>
           </Button>
+          <SyncCenter />
           <ThemeToggle />
           <UserMenu
             name={displayName}

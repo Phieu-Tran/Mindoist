@@ -51,6 +51,8 @@ Folders:
   `isEventEditable(event)` (only planned blocks and timed deadlines move), `isEventResizable(event)` (only planned blocks
   change length; Shift + arrows is gated too) and `eventAttributes(event)` (adds `data-calendar-kind`, state classes and
   `data-event-id` on each event). `height="fill"` makes the grid fill its parent and scroll inside it. `maxAllDay` caps the all-day row per day with a "+N more" / "Show less" toggle (`timegrid.showLess` message added).
+- `composites/event-calendar`: three extra props so the month can fit its card: `trimWeeks` (only the weeks that hold a day of the month: 4, 5 or 6 rows), `rowHeight` (px per week row instead of the fixed 7rem; Mindoist's MonthGrid measures the card and sets it, and derives `maxPerDay` from it) and `compact` (smaller day numbers, padding and gaps). Days outside the month get a faint background and a muted number.
+- `blocks/sidebar-layout`: the header's search slot has `min-w-0`, so the search button shrinks on a phone instead of pushing the last header item (the user menu) off the screen.
 - `composites/_i18n/messages.ts`: keeps `sidenav.expandItem` / `sidenav.collapseItem` (en, vi) used by the sidebar.
 - `blocks/task-row`: extra props `leading` (replaces the checkbox: Mindoist's own checkbox, bulk-select box or restore
   button), `details` (a line under the title for Mindoist's chips: due + countdown, project, tags, priority, repeat,

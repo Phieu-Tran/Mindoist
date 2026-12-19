@@ -475,6 +475,7 @@
   },
   "repeatBadge": "Recurring",
   "notes": {
+    "selectHint": "Select a note to read or edit it",
     "loading": "Loading notes",
     "editor": "Note editor",
     "titleLabel": "Note title",
@@ -628,6 +629,7 @@
     "workHoursHint": "Used to show how full a day is in the calendar.",
     "notificationsSection": "Reminders",
     "googleHint": "Show your Google Calendar events and back up to Google Drive.",
+    "googleDriveHint": "Back up your tasks to Google Drive and restore them later.",
     "dataHint": "Bring tasks in from another app, or take a copy of yours."
   },
   "countdown": {

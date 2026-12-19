@@ -67,7 +67,7 @@ export function SidebarLayout({ brand, sections, activeId, breadcrumbs, search, 
               </Breadcrumbs>
             )}
           </div>
-          {search && <div className="flex flex-1 justify-end md:flex-none">{search}</div>}
+          {search && <div className="flex min-w-0 flex-1 justify-end md:flex-none">{search}</div>}
           {actions}
         </>
       }

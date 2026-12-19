@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { CalendarDate } from '@internationalized/date';
 import type { Task } from '@mindoist/shared/types';
 import { EventCalendar, type CalendarEvent } from '@/ui/composites/event-calendar/component';
@@ -18,6 +18,20 @@ interface Props {
 }
 
 const MAX_PER_DAY = 3;
+/** A week row never gets shorter than the day number and one line; below that the month scrolls. */
+const MIN_ROW_HEIGHT = 58;
+/** Cell padding, the day number and the gap under it, in the compact month. */
+const ROW_CHROME = 35;
+/** One chip (or the "+N more" line) and the gap above the next one. */
+const LINE_HEIGHT = 22;
+const MAX_LINES = 6;
+
+/** Weeks (Monday first) that hold a day of the month: 4, 5 or 6. */
+function weeksInMonth(anchor: Date): number {
+  const first = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
+  const days = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 0).getDate();
+  return Math.ceil((((first.getDay() + 6) % 7) + days) / 7);
+}
 
 function itemAppearsOn(item: CalendarItem, key: string): boolean {
   if (item.kind === 'deadline') return item.date === key;
@@ -46,7 +60,7 @@ function MonthChip({ item, time, task, onSelectTask }: { item: CalendarItem; tim
     <button
       type="button"
       className={cn(
-        'mindoist-month-event flex w-full min-w-0 items-center gap-1.5 truncate rounded-md bg-surface-secondary py-0.5 ps-1.5 pe-1 text-start text-[11px] font-medium text-foreground hover:bg-surface-tertiary',
+        'mindoist-month-event flex w-full min-w-0 items-center gap-1.5 truncate rounded-md bg-surface-secondary py-0.5 ps-1.5 pe-1 text-start text-[11px] leading-4 font-medium text-foreground hover:bg-surface-tertiary',
         `is-${kind}`,
         completed && 'calendar-task-event-completed text-muted',
         kind === 'external' && 'cursor-default text-muted',
@@ -66,10 +80,29 @@ function MonthChip({ item, time, task, onSelectTask }: { item: CalendarItem; tim
  * The month view is the kit's EventCalendar with its own editing: double-click a
  * day (or its "+") to add an all-day task, drag a deadline or an all-day block to
  * another day (Alt + arrows from the keyboard), and drop a task from the planning
- * panel onto a day.
+ * panel onto a day. The whole month fits the card: its weeks share the height, and
+ * a day shows as many lines as its row has room for before "+N more".
  */
 export function MonthGrid({ anchorDate, items, tasksById, onSelectTask, onCreateAllDay, onTaskDrop, onMoveDeadline, onBlockMove }: Props) {
   const dates = useMemo(() => monthDates(anchorDate), [anchorDate]);
+  const weeks = weeksInMonth(anchorDate);
+  const frame = useRef<HTMLDivElement>(null);
+  const [rowHeight, setRowHeight] = useState<number | undefined>(undefined);
+
+  useLayoutEffect(() => {
+    const element = frame.current;
+    if (!element || typeof ResizeObserver === 'undefined') return undefined;
+    const measure = () => {
+      const available = element.clientHeight - (element.querySelector('thead')?.offsetHeight ?? 0);
+      // No layout (tests, a hidden tab): keep the kit's own fixed rows.
+      setRowHeight(available > 0 ? Math.max(MIN_ROW_HEIGHT, Math.floor(available / weeks)) : undefined);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [weeks]);
+  const maxPerDay = rowHeight ? Math.min(MAX_LINES, Math.max(1, Math.floor((rowHeight - ROW_CHROME) / LINE_HEIGHT))) : MAX_PER_DAY;
 
   // EventCalendar takes one event per day; a multi-day range appears on every day it covers.
   const { events, itemsByEventId } = useMemo(() => {
@@ -94,12 +127,15 @@ export function MonthGrid({ anchorDate, items, tasksById, onSelectTask, onCreate
   }, [dates, items]);
 
   return (
-    <div className="mindoist-month-view min-h-0 flex-1 overflow-y-auto">
+    <div ref={frame} className="mindoist-month-view min-h-0 flex-1 overflow-y-auto">
       <EventCalendar
         month={toCalendarDate(anchorDate)}
         today={toCalendarDate(new Date())}
         weekStartsOn="mon"
-        maxPerDay={MAX_PER_DAY}
+        maxPerDay={maxPerDay}
+        trimWeeks
+        compact
+        rowHeight={rowHeight}
         aria-label={anchorDate.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}
         events={events}
         renderEvent={event => {
